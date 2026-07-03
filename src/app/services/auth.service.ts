@@ -183,4 +183,69 @@ login(credentials: LoginRequest) {
       localStorage.removeItem('user');
     }
   }
+
+
 }
+
+
+// import { Injectable, inject } from '@angular/core';
+// import { HttpClient } from '@angular/common/http';
+// import { BehaviorSubject, Observable, tap } from 'rxjs';
+// import { User } from '../models/user.model';
+// import { environment } from '../../environments/environment';
+
+// @Injectable({ providedIn: 'root' })
+// export class AuthService {
+//   private http = inject(HttpClient);
+//   private apiUrl = environment.apiUrl;
+
+//   private currentUserSubject = new BehaviorSubject<User | null>(this.loadUserFromStorage());
+//   currentUser$ = this.currentUserSubject.asObservable();
+
+//   // ── Helpers ──────────────────────────────────────────────────
+//   private loadUserFromStorage(): User | null {
+//     try {
+//       const u = localStorage.getItem('aip_user');
+//       return u ? JSON.parse(u) : null;
+//     } catch {
+//       return null;
+//     }
+//   }
+
+//   getCurrentUser(): User | null {
+//     return this.currentUserSubject.value;
+//   }
+
+//   getToken(): string | null {
+//     return localStorage.getItem('aip_token');
+//   }
+
+//   isLoggedIn(): boolean {
+//     return !!this.getToken();
+//   }
+
+//   // ── API calls ─────────────────────────────────────────────────
+//   login(credentials: { email: string; password: string; remember?: boolean }): Observable<any> {
+//     return this.http.post(`${this.apiUrl}/admin/login`, credentials).pipe(
+//       tap((res: any) => {
+//         if (res.success) {
+//           localStorage.setItem('aip_token', res.token);
+//           localStorage.setItem('aip_user', JSON.stringify(res.user));
+//           this.currentUserSubject.next(res.user);
+//         }
+//       })
+//     );
+//   }
+
+//   logout(): Observable<any> {
+//     return this.http.post(`${this.apiUrl}/admin/logout`, {}).pipe(
+//       tap(() => this.clearSession())
+//     );
+//   }
+
+//   clearSession(): void {
+//     localStorage.removeItem('aip_token');
+//     localStorage.removeItem('aip_user');
+//     this.currentUserSubject.next(null);
+//   }
+// }

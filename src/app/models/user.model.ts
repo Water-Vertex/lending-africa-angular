@@ -1,9 +1,3 @@
-export interface User {
-  id: number;
-  first_name: string;
-  last_name: string;
-  email: string;
-}
 
 export interface LoginResponse {
   success: boolean;
@@ -29,3 +23,12 @@ export interface AuthResponse {
   message?: string;
 }
 
+export interface User {
+  id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone?: string;
+  role?: string;
+  status: string;
+}

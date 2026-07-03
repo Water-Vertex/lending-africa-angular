@@ -1,4 +1,5 @@
+// environment.production.ts
 export const environment = {
   production: true,
-  // apiUrl: 'https://dotbitz.com/api'
+  apiUrl: 'https://lending.watervertex.com/api',
 };

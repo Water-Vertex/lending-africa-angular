@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { AuthService } from '../../../services/auth.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-login',
@@ -12,6 +13,8 @@ import { AuthService } from '../../../services/auth.service';
 export class Login {
   private fb          = inject(FormBuilder);
   private authService = inject(AuthService);
+  private router      = inject(Router);
+
 
   loginForm: FormGroup;
   isLoading    = false;
@@ -38,8 +41,8 @@ export class Login {
       this.authService.login(this.loginForm.value).subscribe({
         next: (response) => {
           this.isLoading  = false;
-          this.successMsg = 'Login successful! Dashboard coming soon.';
-          // TODO: this.router.navigate(['/admin/dashboard']);
+          // this.successMsg = 'Login successful! Dashboard coming soon.';
+          this.router.navigate(['/admin/dashboard']);
         },
         error: (error) => {
           this.isLoading = false;

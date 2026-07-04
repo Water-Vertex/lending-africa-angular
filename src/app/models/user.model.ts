@@ -1,4 +1,16 @@
 
+import { Role } from './role.model';
+
+export interface UserPayload {
+  role_id: number | null;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone?: string;
+  password?: string;
+  status: string;
+} 
+
 export interface LoginResponse {
   success: boolean;
   user: User;
@@ -29,6 +41,8 @@ export interface User {
   last_name: string;
   email: string;
   phone?: string;
-  role?: string;
+  role?: Role;
   status: string;
+    created_at?: string;
+  updated_at?: string;
 }

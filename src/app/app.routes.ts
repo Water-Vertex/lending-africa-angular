@@ -13,6 +13,12 @@ import { RoleEdit } from './components/admin/pages/roles/role-edit/role-edit';
 import { UserList } from './components/admin/pages/users/user-list/user-list';
 import { UserAdd } from './components/admin/pages/users/user-add/user-add';
 import { UserEdit } from './components/admin/pages/users/user-edit/user-edit';
+import { CollateralTypesList } from './components/admin/pages/collaterals/collaterals-types-list/collaterals-types-list';
+import { CollateralTypesAdd } from './components/admin/pages/collaterals/collaterals-types-add/collaterals-types-add';
+import { CollateralTypesEdit } from './components/admin/pages/collaterals/collaterals-types-edit/collaterals-types-edit';
+import { CollateralsList } from './components/admin/pages/collaterals/collaterals-list/collaterals-list';
+import { CollateralsAdd } from './components/admin/pages/collaterals/collaterals-add/collaterals-add';
+import { CollateralsEdit } from './components/admin/pages/collaterals/collaterals-edit/collaterals-edit';
 
 export const routes: Routes = [
 
@@ -73,7 +79,14 @@ export const routes: Routes = [
       {
         path: 'users/edit/:id',
         component: UserEdit
-      }
+      },
+       { path: 'collateral-types', component: CollateralTypesList },
+      { path: 'collateral-types/add', component: CollateralTypesAdd },
+      { path: 'collateral-types/edit/:id', component: CollateralTypesEdit },
+
+      { path: 'collaterals', component: CollateralsList },
+      { path: 'collaterals/add', component: CollateralsAdd },
+      { path: 'collaterals/edit/:id', component: CollateralsEdit }
 
 
     ]

@@ -1,9 +1,9 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { DashboardService } from '../../../../services/dashboard.service';
 import { DashboardStats, DashboardResponse } from '../../../../models/dashboard.model';
 import { AuthService } from '../../../../services/auth.service';
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-dashboard',
@@ -68,3 +68,5 @@ export class Dashboard implements OnInit {
     return '₦' + amount.toLocaleString();
   }
 }
+
+

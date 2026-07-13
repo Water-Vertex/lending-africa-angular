@@ -91,6 +91,15 @@
         <span *ngIf="!sidebarCollapsed">Dashboard</span>
       </a>
 
+     <a routerLink="/admin/banks" 
+   routerLinkActive="bg-white/10 text-white border-[#4CAF50]" 
+   title="Banks"
+   [class.justify-center]="sidebarCollapsed"
+   class="flex items-center gap-3 px-3 py-2.5 rounded-r text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+  <i class="fas fa-university w-4 text-center text-sm flex-shrink-0"></i>
+  <span *ngIf="!sidebarCollapsed">Banks</span>
+</a>
+
       <a routerLink="/admin/roles" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="Roles"
          [class.justify-center]="sidebarCollapsed"
          class="flex items-center gap-3 px-3 py-2.5 rounded-r text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
@@ -125,6 +134,16 @@
         <i class="fas fa-users w-4 text-center text-sm flex-shrink-0"></i>
         <span *ngIf="!sidebarCollapsed">Customers</span>
       </a>
+
+     <a routerLink="/admin/staff" 
+   routerLinkActive="bg-white/10 text-white border-[#4CAF50]" 
+   title="Staff"
+   [class.justify-center]="sidebarCollapsed"
+   class="flex items-center gap-3 px-3 py-2.5 rounded-r text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+  <i class="fas fa-user-tie w-4 text-center text-sm flex-shrink-0"></i>
+  <span *ngIf="!sidebarCollapsed">Staff</span>
+</a>
+
 
       <!-- Loans Section -->
       <p *ngIf="!sidebarCollapsed" class="text-[10px] font-semibold text-white/30 uppercase tracking-wider px-3 pt-4 pb-2">Loans</p>

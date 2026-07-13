@@ -26,6 +26,12 @@ import { CustomerList } from './components/admin/pages/customers/customer-list/c
 import { CustomerAdd } from './components/admin/pages/customers/customer-add/customer-add';
 import { CustomerEdit } from './components/admin/pages/customers/customer-edit/customer-edit';
 import { CustomerDetail } from './components/admin/pages/customers/customer-detail/customer-detail';
+import { StaffList } from './components/admin/pages/staff/staff-list/staff-list';
+import { StaffAdd } from './components/admin/pages/staff/staff-add/staff-add';
+import { StaffEdit } from './components/admin/pages/staff/staff-edit/staff-edit';
+import { BankList } from './components/admin/pages/Bank/bank-list/bank-list';
+import { BankAdd } from './components/admin/pages/Bank/bank-add/bank-add';
+import { BankEdit } from './components/admin/pages/Bank/bank-edit/bank-edit';
 
 export const routes: Routes = [
 
@@ -86,6 +92,14 @@ export const routes: Routes = [
       { path: 'customers/add', component: CustomerAdd },
       { path: 'customers/:id', component: CustomerDetail },
       { path: 'customers/edit/:id', component: CustomerEdit },
+      { path: 'banks', component: BankList },
+{ path: 'banks/add', component: BankAdd },
+{ path: 'banks/edit/:id', component: BankEdit },
+
+    
+{ path: 'staff', component: StaffList },
+{ path: 'staff/add', component: StaffAdd },
+{ path: 'staff/edit/:id', component: StaffEdit },
 
     ]
   },

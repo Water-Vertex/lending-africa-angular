@@ -120,7 +120,7 @@ export class CustomerAdd {
     }
 
     cancel(): void {
-        this.router.navigate(['/customers/list']);
+        this.router.navigate(['/admin/customers/list']);
     }
 
     getDocumentTypeLabel(type: string): string {

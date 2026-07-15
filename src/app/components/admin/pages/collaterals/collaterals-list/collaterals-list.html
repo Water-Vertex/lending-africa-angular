@@ -11,8 +11,8 @@
         <button
           (click)="refreshData()"
           [disabled]="isLoading"
-          class="px-4 py-2 rounded-md transition-colors flex items-center justify-center space-x-2 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-          style="background-color: #3EE5CF; color: #007B77;"
+          class="px-4 py-2 text-white rounded-md transition-colors flex items-center justify-center space-x-2 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          style="background-color: #20242a;"
         >
           <i class="fas fa-sync-alt" [class.animate-spin]="isLoading"></i>
           <span>{{ isLoading ? 'Refreshing...' : 'Refresh' }}</span>
@@ -21,7 +21,7 @@
         <a
           routerLink="/admin/collaterals/add"
           class="px-4 py-2 text-white rounded-md hover:bg-[#005C59] transition-colors flex items-center justify-center space-x-2 text-sm font-medium"
-          style="background-color: #007B77;"
+          style="background-color: #4CAF50;"
         >
           <i class="fas fa-plus"></i>
           <span>Add New Collateral</span>

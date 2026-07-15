@@ -45,8 +45,9 @@ export class StaffAdd implements OnInit {
 
   ngOnInit(): void {
     this.loadBanks();
-    this.generateStaffCode();
+    // this.generateStaffCode();
     this.generatePassword();
+     this.generatedStaffCode = 'Select bank first';
   }
 
   loadBanks(): void {
@@ -78,33 +79,60 @@ export class StaffAdd implements OnInit {
     }
   }
 
-  generateStaffCode(): void {
-    this.generatedStaffCode = 'Loading...';
-    this.cdr.detectChanges();
+  // generateStaffCode(): void {
+  //   this.generatedStaffCode = 'Loading...';
+  //   this.cdr.detectChanges();
 
-    this.staffService.getLastStaffCode().subscribe({
-      next: (res) => {
-        console.log('Last Staff Code Response:', res);
-        if (res && res.success && res.data) {
-          const lastCode = res.data;
-          const num = parseInt(lastCode.replace('STF', ''));
-          const nextNum = num + 1;
-          this.generatedStaffCode = `STF${nextNum.toString().padStart(4, '0')}`;
-        } else {
-          this.generatedStaffCode = 'STF0001';
-        }
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        console.error('API Error:', err);
-        let counter = parseInt(localStorage.getItem('staff_counter') || '0');
-        counter++;
-        this.generatedStaffCode = `STF${counter.toString().padStart(4, '0')}`;
-        localStorage.setItem('staff_counter', counter.toString());
-        this.cdr.detectChanges();
-      }
-    });
+  //   this.staffService.getLastStaffCode().subscribe({
+  //     next: (res) => {
+  //       console.log('Last Staff Code Response:', res);
+  //       if (res && res.success && res.data) {
+  //         const lastCode = res.data;
+  //         const num = parseInt(lastCode.replace('STF', ''));
+  //         const nextNum = num + 1;
+  //         this.generatedStaffCode = `STF${nextNum.toString().padStart(4, '0')}`;
+  //       } else {
+  //         this.generatedStaffCode = 'STF0001';
+  //       }
+  //       this.cdr.detectChanges();
+  //     },
+  //     error: (err) => {
+  //       console.error('API Error:', err);
+  //       let counter = parseInt(localStorage.getItem('staff_counter') || '0');
+  //       counter++;
+  //       this.generatedStaffCode = `STF${counter.toString().padStart(4, '0')}`;
+  //       localStorage.setItem('staff_counter', counter.toString());
+  //       this.cdr.detectChanges();
+  //     }
+  //   });
+  // }
+
+
+  generateStaffCode(): void {
+  if (!this.form.bank_id) {
+    this.generatedStaffCode = 'Select bank first';
+    return;
   }
+
+  this.generatedStaffCode = 'Loading...';
+  this.cdr.detectChanges();
+
+  this.staffService.getLastStaffCode(this.form.bank_id).subscribe({
+    next: (res) => {
+      if (res && res.success && res.data) {
+        this.generatedStaffCode = res.data;
+      } else {
+        this.generatedStaffCode = 'STF0001';
+      }
+      this.cdr.detectChanges();
+    },
+    error: (err) => {
+      console.error('API Error:', err);
+      this.generatedStaffCode = 'Error generating code';
+      this.cdr.detectChanges();
+    }
+  });
+}
 
   generatePassword(): void {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';

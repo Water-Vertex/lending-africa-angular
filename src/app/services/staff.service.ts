@@ -79,9 +79,13 @@ export class StaffService {
     );
   }
 
-  // Service mein yeh method add karein
-getLastStaffCode(): Observable<any> {
-  return this.http.get(`${this.apiUrl}/last-code`);
+ 
+// getLastStaffCode(): Observable<any> {
+//   return this.http.get(`${this.apiUrl}/last-code`);
+// }
+
+getLastStaffCode(bankId: number): Observable<any> {
+  return this.http.get(`${this.apiUrl}/last-code?bank_id=${bankId}`);
 }
 
   /*

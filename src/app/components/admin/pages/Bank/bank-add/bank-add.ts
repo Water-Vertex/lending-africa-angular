@@ -14,8 +14,13 @@ import { BankPayload } from '../../../../../models/bank.model';
 })
 export class BankAdd {
 
+  // Form data model
   form: BankPayload = { name: '', code: '', status: 'active' };
+  
+  // Loading state for submit button
   isSubmitting = false;
+  
+  // Validation errors from API
   errors: { [key: string]: string[] } = {};
 
   constructor(
@@ -24,28 +29,39 @@ export class BankAdd {
     private router: Router
   ) {}
 
+  /**
+   * Handle form submission
+   * Validates required fields and sends data to API
+   */
   onSubmit(): void {
+    // Check if required fields are filled
     if (!this.form.name.trim() || !this.form.code.trim()) {
-      this.toast.error('Error', 'Fill the fields');
+      this.toast.error('Error', 'Please fill in all required fields');
       return;
     }
 
+    // Set loading state and clear previous errors
     this.isSubmitting = true;
     this.errors = {};
 
+    // Call API to create bank
     this.bankService.createBank(this.form).subscribe({
       next: (res) => {
+        // Success - redirect to bank list
         this.isSubmitting = false;
-        this.toast.success('Success', res.message || 'Bank added');
+        this.toast.success('Success', res.message || 'Bank added successfully');
         this.router.navigate(['/admin/banks']);
       },
       error: (err) => {
+        // Handle error response
         this.isSubmitting = false;
         if (err.status === 422) {
+          // Validation errors from backend
           this.errors = err.error.errors || {};
-          this.toast.error('Validation Error', err.error.message || 'Form check karein');
+          this.toast.error('Validation Error', err.error.message || 'Please check the form');
         } else {
-          this.toast.error('Error', 'Bank add nahi ho saka');
+          // General error
+          this.toast.error('Error', 'Failed to add bank');
         }
       }
     });

@@ -162,6 +162,13 @@
         <span *ngIf="!sidebarCollapsed">Loan Products</span>
       </a>
 
+         <a routerLink="/admin/loan-inquiries" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="Loan Inquiries"
+         [class.justify-center]="sidebarCollapsed"
+         class="flex items-center gap-3 px-3 py-2.5 rounded-r text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+        <i class="fas fa-box-open w-4 text-center text-sm flex-shrink-0"></i>
+        <span *ngIf="!sidebarCollapsed">Loan Inquiries</span>
+      </a>
+
       <a routerLink="/admin/disbursements" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="Disbursements"
          [class.justify-center]="sidebarCollapsed"
          class="flex items-center gap-3 px-3 py-2.5 rounded-r text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">

@@ -33,6 +33,7 @@ import { StaffEdit } from './components/admin/pages/staff/staff-edit/staff-edit'
 import { BankList } from './components/admin/pages/Bank/bank-list/bank-list';
 import { BankAdd } from './components/admin/pages/Bank/bank-add/bank-add';
 import { BankEdit } from './components/admin/pages/Bank/bank-edit/bank-edit';
+import { LoanInquiresListComponent } from './components/admin/pages/loan-inquires/loan-inquires-list/loan-inquires-list';
 
 export const routes: Routes = [
 
@@ -183,7 +184,12 @@ export const routes: Routes = [
       { 
         path: 'staff/edit/:id', 
         component: StaffEdit 
-      }
+      },
+      {
+  path: 'loan-inquiries',
+  component: LoanInquiresListComponent,
+  title: 'Loan Application Inquiries',
+}
 
     ]
   },

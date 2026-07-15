@@ -1,48 +1,71 @@
-<div class="p-4 lg:p-6 space-y-5">
+<div class="container mx-auto px-4 py-8">
 
-  <!-- ── Page Header ── -->
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <div>
-      <h1 class="text-xl font-bold text-gray-900">Loan Products</h1>
-      <p class="text-sm text-gray-500 mt-0.5">Manage the loan products available to customers.</p>
+  <!-- Header -->
+  <div class="bg-white rounded-lg border border-gray-200 p-6 mb-6">
+    <div class="flex flex-col md:flex-row md:justify-between md:items-center space-y-4 md:space-y-0">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900">Loan Products</h1>
+        <p class="text-gray-600 mt-1">Manage the loan products available to customers</p>
+      </div>
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center space-y-2 sm:space-y-0 sm:space-x-2">
+
+        <button
+          (click)="load()"
+          [disabled]="loading"
+          class="px-4 py-2 text-white rounded-md transition-colors flex items-center justify-center space-x-2 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          style="background-color: #20242a;"
+        >
+          <i class="fas fa-sync-alt" [class.animate-spin]="loading"></i>
+          <span>{{ loading ? 'Refreshing...' : 'Refresh' }}</span>
+        </button>
+
+      <a
+          routerLink="/admin/loan-products/add"
+          class="px-4 py-2 text-white rounded-md hover:bg-[#005C59] transition-colors flex items-center justify-center space-x-2 text-sm font-medium"
+          style="background-color: #4CAF50;"
+        >
+          <i class="fas fa-plus"></i>
+          <span>Add Loan Product</span>
+        </a>
+      </div>
     </div>
-    <a routerLink="/admin/loan-products/add"
-       class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-black transition-all hover:opacity-90 active:scale-95 shadow-sm"
-       style="background:#BAE82D;">
-      <i class="fas fa-plus text-xs"></i> Add Loan Product
-    </a>
   </div>
 
-  <!-- ── Error ── -->
-  <div *ngIf="error" class="flex items-center gap-3 bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700">
+  <!-- Error -->
+  <div *ngIf="error" class="bg-white rounded-lg border border-red-200 p-4 mb-6 flex items-center gap-3 text-sm text-red-700">
     <i class="fas fa-triangle-exclamation"></i> {{ error }}
     <button (click)="error=''" class="ml-auto text-red-400 hover:text-red-600"><i class="fas fa-times"></i></button>
   </div>
 
-  <!-- ── Filters ── -->
-  <div class="bg-white rounded-2xl border border-gray-100 p-4">
+  <!-- Loading -->
+  <div *ngIf="loading" class="bg-white rounded-lg border border-gray-200 p-8 text-center mb-6">
+    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-[#007B77] mx-auto"></div>
+    <p class="text-gray-500 mt-2">Loading Loan Products...</p>
+  </div>
+
+  <!-- Filters -->
+  <div *ngIf="!loading" class="bg-white rounded-lg border border-gray-200 p-6 mb-6">
     <div class="flex flex-col sm:flex-row gap-3">
-      <!-- Search -->
-      <div class="relative flex-1">
-        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+      <div class="flex items-center bg-gray-100 rounded-lg px-3 py-2 w-full">
+        <i class="fas fa-search text-gray-400 mr-2"></i>
         <input
           type="text"
           [(ngModel)]="search"
-          (input)="load()"
+          (ngModelChange)="load()"
           placeholder="Search by product name..."
-          class="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl outline-none focus:border-[#BAE82D] bg-gray-50 focus:bg-white transition-all"
-        />
+          class="bg-transparent border-none focus:outline-none focus:ring-0 w-full text-sm"
+        >
       </div>
-      <!-- Type filter -->
+
       <select [(ngModel)]="loanType" (change)="load()"
-              class="px-3 py-2.5 text-sm border border-gray-200 rounded-xl outline-none focus:border-[#BAE82D] bg-gray-50 focus:bg-white transition-all min-w-[140px]">
+              class="bg-gray-100 rounded-lg px-3 py-2 text-sm border-none focus:outline-none focus:ring-0 min-w-[140px]">
         <option value="">All Types</option>
         <option value="personal">Personal</option>
         <option value="sme">SME</option>
       </select>
-      <!-- Status filter -->
+
       <select [(ngModel)]="status" (change)="load()"
-              class="px-3 py-2.5 text-sm border border-gray-200 rounded-xl outline-none focus:border-[#BAE82D] bg-gray-50 focus:bg-white transition-all min-w-[140px]">
+              class="bg-gray-100 rounded-lg px-3 py-2 text-sm border-none focus:outline-none focus:ring-0 min-w-[140px]">
         <option value="">All Status</option>
         <option value="active">Active</option>
         <option value="inactive">Inactive</option>
@@ -50,151 +73,167 @@
     </div>
   </div>
 
-  <!-- ── Table ── -->
-  <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+  <div *ngIf="!loading">
 
-    <!-- Loading skeleton -->
-    <div *ngIf="loading" class="p-6 space-y-4">
-      <div *ngFor="let i of [1,2,3,4,5]" class="h-12 bg-gray-100 rounded-xl animate-pulse"></div>
-    </div>
-
-    <!-- Empty -->
-    <div *ngIf="!loading && products.length === 0" class="flex flex-col items-center justify-center py-20 text-center">
-      <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-4" style="background:#BAE82D20;">
-        <i class="fas fa-box-open text-2xl" style="color:#5A7A0D;"></i>
+    <!-- No Data -->
+    <div *ngIf="products.length === 0" class="bg-white rounded-lg border border-gray-200 p-8 text-center">
+      <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+        <i class="fas fa-box-open text-gray-400 text-2xl"></i>
       </div>
-      <h3 class="text-base font-bold text-gray-800 mb-1">No loan products found</h3>
-      <p class="text-sm text-gray-500 mb-4">Create your first loan product to get started.</p>
-      <a routerLink="/admin/loan-products/add"
-         class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-black"
-         style="background:#BAE82D;">
-        <i class="fas fa-plus text-xs"></i> Add Product
-      </a>
+      <h3 class="text-lg font-medium text-gray-900 mb-2">No Loan Products Found</h3>
+      <p class="text-gray-600 mb-4">Create your first loan product to get started</p>
+      <a routerLink="/admin/loan-products/add" class="font-medium text-sm hover:underline" style="color: #007B77;">+ Add Loan Product</a>
     </div>
 
     <!-- Table -->
-    <div *ngIf="!loading && products.length > 0" class="overflow-x-auto">
-      <table class="w-full text-sm">
-        <thead>
-          <tr class="bg-gray-50 border-b border-gray-100">
-            <th class="text-left px-5 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">#</th>
-            <th class="text-left px-5 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Product Name</th>
-            <th class="text-left px-5 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Type</th>
-            <th class="text-left px-5 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Amount Range</th>
-            <th class="text-left px-5 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Interest</th>
-            <th class="text-left px-5 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Duration</th>
-            <th class="text-left px-5 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Status</th>
-            <th class="text-right px-5 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Actions</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-50">
-          <tr *ngFor="let p of products; let i = index"
-              class="hover:bg-gray-50/60 transition-colors duration-100">
+    <div *ngIf="products.length > 0" class="bg-white rounded-lg border border-gray-200 overflow-hidden">
 
-            <td class="px-5 py-4 text-gray-400 text-xs font-mono">{{ i + 1 }}</td>
-
-            <td class="px-5 py-4">
-              <div class="font-semibold text-gray-900">{{ p.name }}</div>
-              <div *ngIf="p.description" class="text-xs text-gray-400 mt-0.5 truncate max-w-[200px]">{{ p.description }}</div>
-            </td>
-
-            <td class="px-5 py-4">
-              <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold"
-                    [ngClass]="p.loan_type === 'personal'
-                      ? 'bg-[#BAE82D]/15 text-[#5A7A0D]'
-                      : 'bg-[#3EE5CF]/15 text-[#007B77]'">
+      <!-- Mobile View -->
+      <div class="md:hidden divide-y divide-gray-200">
+        <div *ngFor="let p of products; let i = index" class="p-4 hover:bg-gray-50">
+          <div class="flex justify-between items-start mb-3">
+            <span class="text-xs font-semibold px-2 py-1 rounded" style="background-color: #E0F7F5; color: #007B77;">#{{ i + 1 }}</span>
+            <div class="flex space-x-2">
+              <a [routerLink]="['/admin/loan-products/edit', p.id]"
+                 class="px-3 py-1 rounded text-xs font-medium transition-colors"
+                 style="background-color: #3EE5CF; color: #007B77;">
+                <i class="fas fa-edit mr-1"></i> Edit
+              </a>
+              <button (click)="confirmDelete(p.id!)"
+                 [disabled]="deleting === p.id"
+                 class="px-3 py-1 rounded text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                 style="background-color: #FEF3C7; color: #92400E;">
+                <i class="fas mr-1" [ngClass]="deleting === p.id ? 'fa-spinner fa-spin' : 'fa-trash'"></i> Delete
+              </button>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div>
+              <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Product Name</h4>
+              <p class="text-sm font-medium text-gray-900">{{ p.name }}</p>
+              <p *ngIf="p.description" class="text-xs text-gray-400 mt-0.5">{{ p.description }}</p>
+            </div>
+            <div>
+              <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Type</h4>
+              <span class="px-2 py-1 rounded text-xs font-medium" style="background-color: #E0F7F5; color: #007B77;">
                 {{ p.loan_type === 'personal' ? 'Personal' : 'SME' }}
               </span>
-            </td>
-
-            <td class="px-5 py-4">
-              <span class="text-gray-700 font-medium">{{ formatCurrency(p.minimum_amount) }}</span>
-              <span class="text-gray-400 mx-1">–</span>
-              <span class="text-gray-700 font-medium">{{ formatCurrency(p.maximum_amount) }}</span>
-            </td>
-
-            <td class="px-5 py-4">
-              <span class="font-semibold text-gray-800">{{ p.interest_rate }}%</span>
-              <span class="text-gray-400 text-xs"> p.a.</span>
-            </td>
-
-            <td class="px-5 py-4 text-gray-700">
-              {{ p.duration_months }} <span class="text-gray-400 text-xs">months</span>
-            </td>
-
-            <td class="px-5 py-4">
-              <button (click)="toggleStatus(p)"
-                      [disabled]="toggling === p.id"
-                      class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all"
-                      [ngClass]="p.status === 'active'
-                        ? 'bg-green-50 text-green-700 hover:bg-green-100'
-                        : 'bg-gray-100 text-gray-500 hover:bg-gray-200'">
-                <span *ngIf="toggling !== p.id" class="w-1.5 h-1.5 rounded-full"
-                      [ngClass]="p.status === 'active' ? 'bg-green-500' : 'bg-gray-400'"></span>
-                <i *ngIf="toggling === p.id" class="fas fa-spinner fa-spin text-[10px]"></i>
-                {{ p.status === 'active' ? 'Active' : 'Inactive' }}
+            </div>
+            <div>
+              <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Amount Range</h4>
+              <p class="text-sm text-gray-600">{{ formatCurrency(p.minimum_amount) }} – {{ formatCurrency(p.maximum_amount) }}</p>
+            </div>
+            <div>
+              <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Interest / Duration</h4>
+              <p class="text-sm text-gray-600">{{ p.interest_rate }}% p.a. · {{ p.duration_months }} months</p>
+            </div>
+            <div>
+              <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Status</h4>
+              <button (click)="toggleStatus(p)" [disabled]="toggling === p.id"
+                class="px-2 py-1 rounded text-xs font-medium capitalize"
+                [ngClass]="p.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'">
+                <i *ngIf="toggling === p.id" class="fas fa-spinner fa-spin mr-1"></i>{{ p.status }}
               </button>
-            </td>
+            </div>
+          </div>
+        </div>
+      </div>
 
-            <td class="px-5 py-4">
-  <div class="flex items-center justify-end gap-2">
-    <!-- Edit -->
-    <a [routerLink]="['/admin/loan-products/edit', p.id]"
-       class="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:text-[#007B77] hover:bg-[#3EE5CF]/10 transition-all"
-       title="Edit">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-      </svg>
-    </a>
+      <!-- Desktop View -->
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">#</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product Name</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount Range</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Interest</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Duration</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200">
+            <tr *ngFor="let p of products; let i = index" class="hover:bg-gray-50">
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium" style="color: #007B77;">{{ i + 1 }}</td>
+              <td class="px-6 py-4 text-sm font-medium text-gray-900">
+                {{ p.name }}
+                <div *ngIf="p.description" class="text-xs text-gray-400 mt-0.5 truncate max-w-[200px]">{{ p.description }}</div>
+              </td>
+              <td class="px-6 py-4 text-sm">
+                <span class="px-2 py-1 rounded text-xs font-medium" style="background-color: #E0F7F5; color: #007B77;">
+                  {{ p.loan_type === 'personal' ? 'Personal' : 'SME' }}
+                </span>
+              </td>
+              <td class="px-6 py-4 text-sm text-gray-600">
+                {{ formatCurrency(p.minimum_amount) }} – {{ formatCurrency(p.maximum_amount) }}
+              </td>
+              <td class="px-6 py-4 text-sm text-gray-600">{{ p.interest_rate }}% p.a.</td>
+              <td class="px-6 py-4 text-sm text-gray-600">{{ p.duration_months }} months</td>
+              <td class="px-6 py-4 text-sm">
+                <button (click)="toggleStatus(p)" [disabled]="toggling === p.id"
+                  class="px-2 py-1 rounded text-xs font-medium capitalize"
+                  [ngClass]="p.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'">
+                  <i *ngIf="toggling === p.id" class="fas fa-spinner fa-spin mr-1"></i>{{ p.status }}
+                </button>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm">
+                <div class="flex space-x-2">
+                  <a [routerLink]="['/admin/loan-products/edit', p.id]"
+                     class="px-3 py-1 rounded text-xs font-medium transition-colors"
+                     style="background-color: #3EE5CF; color: #007B77;">
+                    <i class="fas fa-edit mr-1"></i> Edit
+                  </a>
+                  <button (click)="confirmDelete(p.id!)"
+                     [disabled]="deleting === p.id"
+                     class="px-3 py-1 rounded text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                     style="background-color: #FEF3C7; color: #92400E;">
+                    <i class="fas mr-1" [ngClass]="deleting === p.id ? 'fa-spinner fa-spin' : 'fa-trash'"></i> Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-    <!-- Delete -->
-    <button (click)="confirmDelete(p.id!)"
-            class="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:text-red-600 hover:bg-red-50 transition-all"
-            title="Delete">
-      <svg *ngIf="deleting !== p.id" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-      </svg>
-      <svg *ngIf="deleting === p.id" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-      </svg>
-    </button>
-  </div>
-</td>
-
-          </tr>
-        </tbody>
-      </table>
-
-      <!-- Table footer -->
-      <div class="px-5 py-3.5 border-t border-gray-100 flex items-center justify-between">
-        <p class="text-xs text-gray-500">
-          Showing <span class="font-semibold text-gray-700">{{ products.length }}</span> product{{ products.length !== 1 ? 's' : '' }}
-        </p>
+      <!-- Footer -->
+      <div class="border-t border-gray-200 px-6 py-4 bg-gray-50">
+        <div class="flex justify-between items-center">
+          <div class="text-sm text-gray-700">Showing {{ products.length }} Product{{ products.length !== 1 ? 's' : '' }}</div>
+          <button
+            (click)="load()"
+            [disabled]="loading"
+            class="text-sm font-medium flex items-center disabled:opacity-50 transition-colors"
+            style="color: #007B77;"
+          >
+            <i class="fas fa-sync-alt mr-2" [class.animate-spin]="loading"></i>
+            {{ loading ? 'Refreshing...' : 'Refresh List' }}
+          </button>
+        </div>
       </div>
     </div>
   </div>
-
 </div>
 
-<!-- ── Delete Confirm Modal ── -->
+<!-- Delete Confirm Modal -->
 <div *ngIf="confirmDeleteId" class="fixed inset-0 z-50 flex items-center justify-center p-4">
   <div class="absolute inset-0 bg-black/40" (click)="cancelDelete()"></div>
-  <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 z-10">
-    <div class="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center mx-auto mb-4">
+  <div class="relative bg-white rounded-lg border border-gray-200 shadow-xl w-full max-w-sm p-6 z-10">
+    <div class="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center mx-auto mb-4">
       <i class="fas fa-trash text-red-500 text-lg"></i>
     </div>
-    <h3 class="text-base font-bold text-gray-900 text-center mb-2">Delete Loan Product?</h3>
-    <p class="text-sm text-gray-500 text-center mb-6">This action cannot be undone. Products with existing applications cannot be deleted.</p>
+    <h3 class="text-lg font-medium text-gray-900 text-center mb-2">Delete Loan Product?</h3>
+    <p class="text-sm text-gray-600 text-center mb-6">This action cannot be undone. Products with existing applications cannot be deleted.</p>
     <div class="flex gap-3">
       <button (click)="cancelDelete()"
-              class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 transition-all">
+              class="flex-1 py-2 rounded-md text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors">
         Cancel
       </button>
       <button (click)="doDelete()"
-              class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-500 hover:bg-red-600 transition-all">
+              class="flex-1 py-2 rounded-md text-sm font-medium text-white transition-colors"
+              style="background-color: #92400E;">
         Delete
       </button>
     </div>

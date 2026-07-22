@@ -37,52 +37,37 @@ export class CollateralService {
   |--------------------------------------------------------------------------
   */
 
-  getCollaterals(): Observable<any> {
-    return this.http.get<any>(this.apiUrl, {
-      headers: this.getHeaders()
-    }).pipe(
-      catchError(error => throwError(() => error))
-    );
+   getCollaterals(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/collaterals`, { headers: this.getHeaders() })
+      .pipe(catchError(error => throwError(() => error)));
   }
 
   getCollateral(id: number): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/${id}`, {
-      headers: this.getHeaders()
-    }).pipe(
-      map(response => {
-        if (response.success !== undefined) return response;
-        else if (response.id) return { success: true, data: response };
-        else if (response.data) return { success: true, ...response };
-        else throw new Error('Invalid response structure');
-      }),
-      catchError(error => throwError(() => error))
-    );
+    return this.http.get(`${this.apiUrl}/collaterals/${id}`, { headers: this.getHeaders() })
+      .pipe(catchError(error => throwError(() => error)));
   }
 
-  createCollateral(data: CollateralPayload): Observable<any> {
-    return this.http.post<any>(this.apiUrl, data, {
-      headers: this.getHeaders()
-    }).pipe(
-      catchError(error => throwError(() => error))
-    );
+  createCollateral(payload: CollateralPayload): Observable<any> {
+    return this.http.post(`${this.apiUrl}/collaterals`, payload, { headers: this.getHeaders() })
+      .pipe(catchError(error => throwError(() => error)));
   }
 
-  updateCollateral(id: number, data: CollateralPayload): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/${id}`, data, {
-      headers: this.getHeaders()
-    }).pipe(
-      catchError(error => throwError(() => error))
-    );
+  updateCollateral(id: number, payload: CollateralPayload): Observable<any> {
+    return this.http.put(`${this.apiUrl}/collaterals/${id}`, payload, { headers: this.getHeaders() })
+      .pipe(catchError(error => throwError(() => error)));
   }
 
   deleteCollateral(id: number): Observable<any> {
-    return this.http.delete<any>(`${this.apiUrl}/${id}`, {
-      headers: this.getHeaders()
-    }).pipe(
-      catchError(error => throwError(() => error))
-    );
+    return this.http.delete(`${this.apiUrl}/collaterals/${id}`, { headers: this.getHeaders() })
+      .pipe(catchError(error => throwError(() => error)));
   }
 
+
+
+  getLoanApplications(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/collaterals-form/loan-applications`, { headers: this.getHeaders() })
+      .pipe(catchError(error => throwError(() => error)));
+  }
   /*
   |--------------------------------------------------------------------------
   | COLLATERAL TYPES (collateral_types table)

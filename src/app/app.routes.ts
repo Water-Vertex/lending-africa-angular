@@ -34,7 +34,11 @@ import { BankList } from './components/admin/pages/Bank/bank-list/bank-list';
 import { BankAdd } from './components/admin/pages/Bank/bank-add/bank-add';
 import { BankEdit } from './components/admin/pages/Bank/bank-edit/bank-edit';
 import { LoanInquiresListComponent } from './components/admin/pages/loan-inquires/loan-inquires-list/loan-inquires-list';
-
+import { FaqListComponent } from './components/admin/pages/faq/faq-list/faq-list';
+import { FaqAddComponent } from './components/admin/pages/faq/faq-add/faq-add';
+import { FaqEditComponent } from './components/admin/pages/faq/faq-edit/faq-edit';
+import { LoanApplicationsListComponent } from './components/admin/pages/loan-applications/loan-applications-list/loan-applications-list';
+import { PasswordReset } from './components/admin/pages/password/password-reset/password-reset';
 export const routes: Routes = [
 
   {
@@ -157,7 +161,23 @@ export const routes: Routes = [
         path: 'customers/edit/:id', 
         component: CustomerEdit 
       },
+// FAQ Routes
+{ path: 'faqs', component: FaqListComponent },
+{ path: 'faqs/add', component: FaqAddComponent },
+{ path: 'faqs/edit/:id', component: FaqEditComponent },
 
+
+// admin routes array ke andar:
+{
+  path: 'password',
+  component: PasswordReset,
+  title: 'Change Password',
+},
+{
+  path: 'loan-applications',
+  component: LoanApplicationsListComponent,
+  title: 'Loan Applications',
+},
       // Banks Routes
       { 
         path: 'banks', 

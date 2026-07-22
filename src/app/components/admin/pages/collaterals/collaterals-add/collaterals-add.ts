@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { CollateralService } from '../../../../../services/collateral.service';
 import { ToastService } from '../../../../../services/toast.service';
-import { CollateralPayload } from '../../../../../models/collateral.model';
+import { CollateralPayload, LoanApplicationOption } from '../../../../../models/collateral.model';
 import { CollateralType } from '../../../../../models/collateral-type.model';
 
 @Component({
@@ -25,8 +25,11 @@ export class CollateralsAdd implements OnInit {
   };
 
   types: CollateralType[] = [];
+  loanApplications: LoanApplicationOption[] = [];
+
   isSubmitting = false;
   isLoadingTypes = false;
+  isLoadingApplications = false;
   errors: { [key: string]: string[] } = {};
 
   constructor(
@@ -38,6 +41,7 @@ export class CollateralsAdd implements OnInit {
 
   ngOnInit(): void {
     this.loadTypes();
+    this.loadLoanApplications();
   }
 
   loadTypes(): void {
@@ -58,7 +62,30 @@ export class CollateralsAdd implements OnInit {
     });
   }
 
+  loadLoanApplications(): void {
+    this.isLoadingApplications = true;
+    this.collateralService.getLoanApplications().subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this.loanApplications = res.data;
+        }
+        this.isLoadingApplications = false;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.isLoadingApplications = false;
+        this.toast.error('Error', 'Failed to load loan applications');
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
   onSubmit(): void {
+    if (!this.form.application_id) {
+      this.toast.error('Error', 'Please select a loan application');
+      return;
+    }
+
     if (!this.form.collateral_type_id) {
       this.toast.error('Error', 'Please select a collateral type');
       return;

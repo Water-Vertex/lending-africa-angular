@@ -1,4 +1,3 @@
-
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
@@ -15,9 +14,9 @@ export class AdminLayout implements OnInit {
   private router      = inject(Router);
   currentUser: User | null = null;
   userInitials = 'A';
-  sidebarOpen      = false; // mobile off-canvas open/close
-  sidebarCollapsed = false; // desktop icon-only expand/collapse
-  userMenuOpen     = false;
+sidebarOpen      = false; // mobile off-canvas open/close
+sidebarCollapsed = true;  // default: compact view (icon + small label)
+userMenuOpen     = false;
   ngOnInit(): void {
     this.authService.currentUser$.subscribe(user => {
       this.currentUser = user;
@@ -53,6 +52,12 @@ export class AdminLayout implements OnInit {
   toggleCollapse(): void {
     this.sidebarCollapsed = !this.sidebarCollapsed;
   }
+  collapseSidebar(): void {
+    this.sidebarCollapsed = true;
+  }
+  expandSidebar(): void {
+    this.sidebarCollapsed = false;
+  }
   toggleUserMenu(): void {
     this.userMenuOpen = !this.userMenuOpen;
   }
@@ -66,4 +71,3 @@ export class AdminLayout implements OnInit {
     });
   }
 }
-

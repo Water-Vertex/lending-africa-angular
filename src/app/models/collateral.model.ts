@@ -17,7 +17,15 @@ export interface CollateralPayload {
   application_id: number | null;
   collateral_type_id: number | null;
   asset_name: string;
-  estimated_value?: number | null;
-  ownership_document_no?: string;
-  verification_status: string;
+  estimated_value: number | null;
+  ownership_document_no: string;
+  verification_status: 'pending' | 'verified' | 'rejected';
+}
+
+export interface LoanApplicationOption {
+  id: number;
+  application_no: string;
+  customer_name: string;
+  loan_amount: string;
+  status: string;
 }

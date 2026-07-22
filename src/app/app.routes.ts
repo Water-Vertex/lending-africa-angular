@@ -34,6 +34,13 @@ import { BankList } from './components/admin/pages/Bank/bank-list/bank-list';
 import { BankAdd } from './components/admin/pages/Bank/bank-add/bank-add';
 import { BankEdit } from './components/admin/pages/Bank/bank-edit/bank-edit';
 import { LoanInquiresListComponent } from './components/admin/pages/loan-inquires/loan-inquires-list/loan-inquires-list';
+import { StaffLogin } from './components/auth/staff-login/staff-login';
+import { StaffLayout } from './components/staff/layouts/staff-layout/staff-layout';
+import { staffAuthGuard } from './guards/staff-auth-guard';
+import { StaffLogout } from './components/auth/staff-logout/staff-logout';
+import { StaffDashboard } from './components/staff/pages/dashboard/dashboard';
+import { CustomerByStaff } from './components/staff/pages/customer/customer-add/customer-add';
+import { ProfileEdit } from './components/staff/pages/profile/profile-edit/profile-edit';
 
 export const routes: Routes = [
 
@@ -70,133 +77,79 @@ export const routes: Routes = [
         component: Dashboard
       },
 
-      // Roles Routes
-      {
-        path: 'roles',
-        component: RoleList
-      },
-      {
-        path: 'roles/add',
-        component: RoleAdd
-      },
-      {
-        path: 'roles/edit/:id',
-        component: RoleEdit
-      },
+     // Roles Routes
+{ path: 'roles', component: RoleList },
+{ path: 'roles/add', component: RoleAdd },
+{ path: 'roles/edit/:id', component: RoleEdit },
 
-      // Users Routes
-      {
-        path: 'users',
-        component: UserList
-      },
-      {
-        path: 'users/add',
-        component: UserAdd
-      },
-      {
-        path: 'users/edit/:id',
-        component: UserEdit
-      },
+// Users Routes
+{ path: 'users', component: UserList },
+{ path: 'users/add', component: UserAdd },
+{ path: 'users/edit/:id', component: UserEdit },
 
-      // Loan Products routes
-      { 
-        path: 'loan-products/list', 
-        component: LoanProductList 
-      },
-      { 
-        path: 'loan-products/add', 
-        component: LoanProductForm 
-      },
-      { 
-        path: 'loan-products/edit/:id', 
-        component: LoanProductForm 
-      },
+// Loan Products Routes
+{ path: 'loan-products/list', component: LoanProductList },
+{ path: 'loan-products/add', component: LoanProductForm },
+{ path: 'loan-products/edit/:id', component: LoanProductForm },
 
-      // Collateral Types Routes
-      { 
-        path: 'collateral-types', 
-        component: CollateralTypesList 
-      },
-      { 
-        path: 'collateral-types/add', 
-        component: CollateralTypesAdd 
-      },
-      { 
-        path: 'collateral-types/edit/:id', 
-        component: CollateralTypesEdit 
-      },
+// Collateral Types Routes
+{ path: 'collateral-types', component: CollateralTypesList },
+{ path: 'collateral-types/add', component: CollateralTypesAdd },
+{ path: 'collateral-types/edit/:id', component: CollateralTypesEdit },
 
-      // Collaterals Routes
-      { 
-        path: 'collaterals', 
-        component: CollateralsList 
-      },
-      { 
-        path: 'collaterals/add', 
-        component: CollateralsAdd 
-      },
-      { 
-        path: 'collaterals/edit/:id', 
-        component: CollateralsEdit 
-      },
+// Collaterals Routes
+{ path: 'collaterals', component: CollateralsList },
+{ path: 'collaterals/add', component: CollateralsAdd },
+{ path: 'collaterals/edit/:id', component: CollateralsEdit },
 
-      // Customers Routes
-      { 
-        path: 'customers/list', 
-        component: CustomerList 
-      },
-      { 
-        path: 'customers/add', 
-        component: CustomerAdd 
-      },
-      { 
-        path: 'customers/:id', 
-        component: CustomerDetail 
-      },
-      { 
-        path: 'customers/edit/:id', 
-        component: CustomerEdit 
-      },
+// Customers Routes
+{ path: 'customers/list', component: CustomerList },
+{ path: 'customers/add', component: CustomerAdd },
+{ path: 'customers/:id', component: CustomerDetail },
+{ path: 'customers/edit/:id', component: CustomerEdit },
 
-      // Banks Routes
-      { 
-        path: 'banks', 
-        component: BankList 
-      },
-      { 
-        path: 'banks/add', 
-        component: BankAdd 
-      },
-      { 
-        path: 'banks/edit/:id', 
-        component: BankEdit 
-      },
+// Banks Routes
+{ path: 'banks', component: BankList },
+{ path: 'banks/add', component: BankAdd },
+{ path: 'banks/edit/:id', component: BankEdit },
 
-      // Staff Routes
-      { 
-        path: 'staff', 
-        component: StaffList 
-      },
-      { 
-        path: 'staff/add', 
-        component: StaffAdd 
-      },
-      { 
-        path: 'staff/edit/:id', 
-        component: StaffEdit 
-      },
-      {
-  path: 'loan-inquiries',
-  component: LoanInquiresListComponent,
-  title: 'Loan Application Inquiries',
-}
+// Staff Routes
+{ path: 'staff', component: StaffList },
+{ path: 'staff/add', component: StaffAdd },
+{ path: 'staff/edit/:id', component: StaffEdit },
+
+// Loan Inquiries Routes
+{ path: 'loan-inquiries', component: LoanInquiresListComponent, title: 'Loan Application Inquiries' },
 
     ]
   },
 
+ 
+
+ { path: 'staff/login', component: StaffLogin },
+
   {
+    path: 'staff',
+    component: StaffLayout,
+    canActivate: [staffAuthGuard],
+    children: [
+      { path: 'logout', component: StaffLogout },
+      { path: 'dashboard', component:  StaffDashboard  },
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+        { path: 'customers/add', component: CustomerByStaff, title: 'Register Customer' },
+        {  path: 'customers/detail', component: CustomerDetail},
+       { path: 'customers/success',component: CustomerDetail,},
+       { path: 'profile', component: ProfileEdit, title: 'My Profile' },
+    ],
+  },
+
+
+
+
+ {
     path: '**',
     redirectTo: 'login'
-  }
+  },
+
 
 ];

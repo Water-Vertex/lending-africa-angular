@@ -1,0 +1,553 @@
+<!-- src/app/components/staff/pages/customer/customer-add/customer-add.html -->
+
+<div class="w-full px-4 py-8">
+    <!-- Header -->
+    <div class="bg-white rounded-lg border border-gray-200 p-6 mb-6">
+        <div class="flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Add New Customer</h1>
+                <p class="text-gray-600 mt-1">Create new customer with documents</p>
+            </div>
+            <button
+                (click)="cancel()"
+                class="px-4 py-2 text-white rounded-md transition-colors flex items-center space-x-2 text-sm font-medium"
+                style="background-color: #4CAF50;"
+                onmouseover="this.style.backgroundColor='#43A047'" onmouseout="this.style.backgroundColor='#4CAF50'"
+            >
+                <i class="fas fa-arrow-left"></i>
+                <span>Back to Form</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    <div *ngIf="successMessage" class="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
+        <div class="flex items-center">
+            <i class="fas fa-check-circle text-green-600 mr-2"></i>
+            <span class="text-green-800">{{ successMessage }}</span>
+        </div>
+    </div>
+
+    <div *ngIf="errorMessages.length" class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+        <div class="flex items-center">
+            <i class="fas fa-exclamation-circle text-red-600 mr-2"></i>
+            <span class="text-red-800">{{ errorMessages.join('. ') }}</span>
+        </div>
+    </div>
+
+    <!-- Form Content -->
+    <div class="space-y-6">
+        <!-- Form Card -->
+        <div class="bg-white rounded-lg border border-gray-200 p-6">
+
+            <!-- STEP INDICATOR -->
+            <div class="flex items-center justify-center mb-6 overflow-x-auto">
+                <ng-container *ngFor="let step of steps; let i = index; let last = last">
+                    <div class="flex items-center flex-shrink-0">
+                        <div class="flex flex-col items-center">
+                            <div class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold border-2 transition-colors"
+                                [ngStyle]="i < currentStepIndex ? {'background-color':'#4CAF50','border-color':'#4CAF50','color':'#fff'} :
+                                           i === currentStepIndex ? {'border-color':'#4CAF50','color':'#4CAF50','background-color':'#fff'} :
+                                           {'border-color':'#d1d5db','color':'#9ca3af','background-color':'#fff'}">
+                                <i *ngIf="i < currentStepIndex" class="fas fa-check text-xs"></i>
+                                <span *ngIf="i >= currentStepIndex">{{ i + 1 }}</span>
+                            </div>
+                            <span class="mt-2 text-xs font-medium text-center max-w-[120px] leading-tight"
+                                [ngStyle]="i === currentStepIndex ? {'color':'#4CAF50'} : {'color':'#6b7280'}">
+                                {{ step.label }}
+                            </span>
+                        </div>
+                        <div *ngIf="!last" class="w-10 sm:w-16 h-0.5 mx-2 mb-6 flex-shrink-0"
+                            [ngStyle]="i < currentStepIndex ? {'background-color':'#4CAF50'} : {'background-color':'#d1d5db'}"></div>
+                    </div>
+                </ng-container>
+            </div>
+
+            <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-5">
+
+                <!-- ==================== STEP: CUSTOMER INFORMATION ==================== -->
+                <ng-container *ngIf="isCurrentStep('customer')">
+
+                    <!-- Personal Information -->
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Personal Information</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Customer Type <span class="text-red-500">*</span>
+                                </label>
+                                <select formControlName="customer_type"
+                                    [ngClass]="isFieldInvalid('customer_type') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                    <option value="personal">Personal</option>
+                                    <option value="sme">SME</option>
+                                </select>
+                                <p *ngIf="isFieldInvalid('customer_type')" class="text-red-500 text-xs mt-1">This field is required.</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    First Name <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="first_name" placeholder="Enter first name"
+                                    [ngClass]="isFieldInvalid('first_name') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <p *ngIf="isFieldInvalid('first_name')" class="text-red-500 text-xs mt-1">This field is required.</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Last Name <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="last_name" placeholder="Enter last name"
+                                    [ngClass]="isFieldInvalid('last_name') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <p *ngIf="isFieldInvalid('last_name')" class="text-red-500 text-xs mt-1">This field is required.</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Middle Name</label>
+                                <input type="text" formControlName="middle_name" placeholder="Enter middle name"
+                                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Date of Birth</label>
+                                <input type="date" formControlName="date_of_birth"
+                                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Gender</label>
+                                <select formControlName="gender"
+                                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+                                    <option value="">Select Gender</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact Information -->
+                    <div class="border-t border-gray-200 pt-5">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Contact Information</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                <input type="email" formControlName="email" placeholder="Enter email address"
+                                    [ngClass]="isFieldInvalid('email') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <p *ngIf="isFieldInvalid('email')" class="text-red-500 text-xs mt-1">Please enter a valid email address.</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">National ID</label>
+                                <input type="text" formControlName="national_id" placeholder="Enter national ID"
+                                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Primary Phone <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="phone_primary" placeholder="Enter primary phone number"
+                                    [ngClass]="isFieldInvalid('phone_primary') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <p *ngIf="isFieldInvalid('phone_primary')" class="text-red-500 text-xs mt-1">This field is required.</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Secondary Phone</label>
+                                <input type="text" formControlName="phone_secondary" placeholder="Enter secondary phone number"
+                                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Professional Information -->
+                    <div class="border-t border-gray-200 pt-5">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Professional Information</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Occupation</label>
+                                <input type="text" formControlName="occupation" placeholder="Enter occupation"
+                                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Monthly Income</label>
+                                <input type="number" step="0.01" formControlName="monthly_income" placeholder="Enter monthly income"
+                                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Address Information -->
+                    <div class="border-t border-gray-200 pt-5">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Address Information</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Country</label>
+                                <input type="text" formControlName="country" placeholder="Enter country"
+                                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">State</label>
+                                <input type="text" formControlName="state" placeholder="Enter state"
+                                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">City</label>
+                                <input type="text" formControlName="city" placeholder="Enter city"
+                                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">LGA</label>
+                                <input type="text" formControlName="local_government_area" placeholder="Enter LGA"
+                                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+                            </div>
+                            <div class="md:col-span-3">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Address</label>
+                                <textarea formControlName="address" rows="2" placeholder="Enter full address"
+                                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50] resize-none"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="border-t border-gray-200 pt-5">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Status</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                                <select formControlName="status"
+                                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Inactive</option>
+                                    <option value="blacklisted">Blacklisted</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Documents Section -->
+                    <div class="border-t border-gray-200 pt-5">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Documents</h3>
+
+                        <!-- Add Document -->
+                        <div class="bg-gray-50 rounded-lg border border-gray-200 p-4 mb-4">
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Document Type</label>
+                                    <select [(ngModel)]="newDocument.document_type" [ngModelOptions]="{standalone: true}"
+                                        class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50]">
+                                        <option value="national_id">National ID</option>
+                                        <option value="passport">Passport</option>
+                                        <option value="driver_license">Driver License</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">File</label>
+                                    <input type="file" accept=".jpg,.jpeg,.png,.pdf" (change)="onFileSelected($event)"
+                                        class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50]">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Verification Status</label>
+                                    <select [(ngModel)]="newDocument.verification_status" [ngModelOptions]="{standalone: true}"
+                                        class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50]">
+                                        <option value="pending">Pending</option>
+                                        <option value="verified">Verified</option>
+                                        <option value="rejected">Rejected</option>
+                                    </select>
+                                </div>
+                                <div class="flex items-end">
+                                    <button type="button" (click)="addDocument()"
+                                        class="w-full px-4 py-2 text-white rounded-lg transition-colors text-sm font-medium"
+                                        style="background-color: #4CAF50;"
+                                        onmouseover="this.style.backgroundColor='#43A047'" onmouseout="this.style.backgroundColor='#4CAF50'">
+                                        <i class="fas fa-plus mr-2"></i> Add Document
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Document List -->
+                        <div *ngIf="customerDocuments.length > 0">
+                            <h4 class="text-sm font-medium text-gray-700 mb-3">Uploaded Documents</h4>
+                            <div class="space-y-2">
+                                <div *ngFor="let doc of customerDocuments; let i = index"
+                                    class="flex items-center justify-between bg-gray-50 rounded-lg border border-gray-200 p-3">
+                                    <div class="flex items-center space-x-3">
+                                        <i class="fas fa-file-alt text-gray-400"></i>
+                                        <div>
+                                            <p class="text-sm font-medium text-gray-900">{{ getDocumentTypeLabel(doc.document_type) }}</p>
+                                            <p class="text-xs text-gray-500">{{ doc.file_path }}</p>
+                                        </div>
+                                        <span class="px-2 py-1 rounded-full text-xs font-medium"
+                                            [class]="doc.verification_status === 'verified' ? 'bg-green-100 text-green-800' :
+                                                    doc.verification_status === 'rejected' ? 'bg-red-100 text-red-800' :
+                                                    'bg-yellow-100 text-yellow-800'">
+                                            {{ getVerificationStatusLabel(doc.verification_status || 'pending') }}
+                                        </span>
+                                    </div>
+                                    <button type="button" (click)="removeDocument(i)"
+                                        class="text-red-600 hover:text-red-800 transition-colors">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </ng-container>
+
+                <!-- ==================== STEP: BUSINESS INFORMATION (SME only) ==================== -->
+                <ng-container *ngIf="isCurrentStep('business')">
+                    <div *ngIf="isSme" class="border-t border-gray-200 pt-5">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Business Information</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Business Name <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="business_name" placeholder="Enter business name"
+                                    [ngClass]="isFieldInvalid('business_name') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <p *ngIf="isFieldInvalid('business_name')" class="text-red-500 text-xs mt-1">This field is required.</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Business Type</label>
+                                <input type="text" formControlName="business_type" placeholder="e.g. Retail, Services"
+                                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Registration Number</label>
+                                <input type="text" formControlName="registration_number" placeholder="Enter registration number"
+                                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Tax Number</label>
+                                <input type="text" formControlName="tax_number" placeholder="Enter tax number"
+                                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+                            </div>
+                        </div>
+                    </div>
+                </ng-container>
+
+                <!-- ==================== STEP: LOAN APPLICATION ==================== -->
+                <ng-container *ngIf="isCurrentStep('loan')">
+                    <div class="border-t border-gray-200 pt-5">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Loan Application</h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Loan Product <span class="text-red-500">*</span>
+                                </label>
+                                <select formControlName="loan_product_id"
+                                    [ngClass]="isFieldInvalid('loan_product_id') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                    <option [ngValue]="null">Select Loan Product</option>
+                                    <option *ngFor="let product of filteredLoanProducts" [ngValue]="product.id">
+                                        {{ product.name }} (₦{{ product.minimum_amount | number }} – ₦{{ product.maximum_amount | number }})
+                                    </option>
+                                </select>
+                                <p *ngIf="isFieldInvalid('loan_product_id')" class="text-red-500 text-xs mt-1">This field is required.</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Loan Amount (₦) <span class="text-red-500">*</span>
+                                </label>
+                                <input type="number" step="0.01" formControlName="loan_amount" placeholder="Enter loan amount"
+                                    [attr.min]="selectedProduct?.minimum_amount" [attr.max]="selectedProduct?.maximum_amount"
+                                    [ngClass]="isFieldInvalid('loan_amount') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <p *ngIf="selectedProduct" class="text-xs text-gray-500 mt-1">
+                                    Allowed range: ₦{{ selectedProduct.minimum_amount | number }} – ₦{{ selectedProduct.maximum_amount | number }}
+                                </p>
+                                <p *ngIf="isFieldInvalid('loan_amount')" class="text-red-500 text-xs mt-1">
+                                    {{ form.get('loan_amount')?.errors?.['required'] ? 'This field is required.' : 'Please enter an amount within the allowed range.' }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Duration (Months) <span class="text-red-500">*</span>
+                                </label>
+                                <input type="number" formControlName="duration_months" placeholder="e.g. 12"
+                                    [ngClass]="isFieldInvalid('duration_months') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <p *ngIf="isFieldInvalid('duration_months')" class="text-red-500 text-xs mt-1">This field is required.</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Loan Purpose <span class="text-red-500">*</span>
+                            </label>
+                            <textarea formControlName="purpose" rows="3" placeholder="Briefly describe what the loan is for..."
+                                [ngClass]="isFieldInvalid('purpose') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2 resize-none"></textarea>
+                            <p *ngIf="isFieldInvalid('purpose')" class="text-red-500 text-xs mt-1">This field is required.</p>
+                        </div>
+                    </div>
+                </ng-container>
+
+                <!-- Form Actions (dynamic based on step) -->
+                <div class="flex justify-between items-center pt-5 border-t border-gray-200">
+
+                    <!-- Left side: Cancel (step 1) or Back (other steps) -->
+                    <div>
+                        <button *ngIf="isFirstStep" type="button" (click)="cancel()"
+                            class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                            [disabled]="isSubmitting">
+                            <i class="fas fa-times"></i>
+                            <span>Cancel</span>
+                        </button>
+
+                        <button *ngIf="!isFirstStep" type="button" (click)="goToPreviousStep()"
+                            class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                            [disabled]="isSubmitting">
+                            <i class="fas fa-arrow-left"></i>
+                            <span>Back</span>
+                        </button>
+                    </div>
+
+                    <!-- Right side: Next (not last step) or Create Customer (last step) -->
+                    <div>
+                        <button *ngIf="!isLastStep" type="button" (click)="goToNextStep()"
+                            class="px-4 py-2 text-white rounded-md transition-colors flex items-center space-x-2 text-sm font-medium"
+                            style="background-color: #4CAF50;"
+                            onmouseover="this.style.backgroundColor='#43A047'" onmouseout="this.style.backgroundColor='#4CAF50'">
+                            <span>Next</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+
+                        <button *ngIf="isLastStep" type="submit" [disabled]="isSubmitting"
+                            class="px-4 py-2 text-white rounded-md transition-colors flex items-center space-x-2 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                            style="background-color: #4CAF50;"
+                            onmouseover="this.style.backgroundColor='#43A047'" onmouseout="this.style.backgroundColor='#4CAF50'">
+                            <span *ngIf="!isSubmitting" class="flex items-center space-x-2">
+                                <i class="fas fa-save"></i>
+                                <span>Create Customer</span>
+                            </span>
+                            <span *ngIf="isSubmitting" class="flex items-center space-x-2">
+                                <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                                <span>Creating...</span>
+                            </span>
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- Help Information (hamesha visible, kisi step se bound nahi) -->
+                <div class="bg-green-50 rounded-lg border border-green-100 p-6">
+                    <div class="flex items-start space-x-3">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-info-circle text-lg" style="color: #4CAF50;"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-medium mb-1" style="color: #2E7D32;">Tips for creating customer records</h3>
+                            <ul class="text-xs space-y-1" style="color: #388E3C;">
+                                <li class="flex items-start space-x-2">
+                                    <i class="fas fa-check text-xs mt-0.5" style="color: #4CAF50;"></i>
+                                    <span>Fill in all required fields marked with <span class="text-red-500">*</span></span>
+                                </li>
+                                <li class="flex items-start space-x-2">
+                                    <i class="fas fa-check text-xs mt-0.5" style="color: #4CAF50;"></i>
+                                    <span>Upload clear and legible document copies</span>
+                                </li>
+                                <li class="flex items-start space-x-2">
+                                    <i class="fas fa-check text-xs mt-0.5" style="color: #4CAF50;"></i>
+                                    <span>Verify customer contact information for accuracy</span>
+                                </li>
+                                <li class="flex items-start space-x-2">
+                                    <i class="fas fa-check text-xs mt-0.5" style="color: #4CAF50;"></i>
+                                    <span>Select appropriate loan product and amount</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+     <div *ngIf="showSuccessModal"
+        class="fixed inset-0 flex items-center justify-center z-50 p-4"
+        style="background-color: rgba(0, 0, 0, 0.5);">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+            <div class="flex flex-col items-center text-center mb-4">
+                <div class="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mb-3">
+                    <i class="fas fa-check text-green-600 text-2xl"></i>
+                </div>
+                <h2 class="text-lg font-bold text-gray-900">Customer Created Successfully</h2>
+                <p class="text-sm text-gray-500 mt-1">Loan application has been submitted.</p>
+            </div>
+
+            <div class="bg-gray-50 rounded-lg border border-gray-200 p-4 space-y-2 text-sm" *ngIf="successData">
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Customer Name</span>
+                    <span class="font-medium text-gray-900">{{ successData.customer_name }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Customer Code</span>
+                    <span class="font-medium text-gray-900">{{ successData.customer_code }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Customer Type</span>
+                    <span class="font-medium text-gray-900 capitalize">{{ successData.customer_type }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Phone</span>
+                    <span class="font-medium text-gray-900">{{ successData.phone_primary }}</span>
+                </div>
+                <div class="flex justify-between" *ngIf="successData.email !== '-'">
+                    <span class="text-gray-500">Email</span>
+                    <span class="font-medium text-gray-900">{{ successData.email }}</span>
+                </div>
+                <div class="border-t border-gray-200 my-2"></div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Loan Application No.</span>
+                    <span class="font-semibold" style="color: #4CAF50;">{{ successData.application_no }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Loan Amount</span>
+                    <span class="font-medium text-gray-900">₦{{ successData.loan_amount | number }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Duration</span>
+                    <span class="font-medium text-gray-900">{{ successData.duration_months }} months</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Status</span>
+                    <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 capitalize">
+                        {{ successData.status }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="flex space-x-3 mt-6">
+                <button type="button" (click)="goToCustomerList()"
+                    class="flex-1 px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                    Back to Customer List
+                </button>
+                <button type="button" (click)="closeSuccessModal()"
+                    class="flex-1 px-4 py-2 text-white rounded-md transition-colors text-sm font-medium"
+                    style="background-color: #4CAF50;"
+                    onmouseover="this.style.backgroundColor='#43A047'" onmouseout="this.style.backgroundColor='#4CAF50'">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

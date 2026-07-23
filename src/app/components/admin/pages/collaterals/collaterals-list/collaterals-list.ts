@@ -36,8 +36,8 @@ export class CollateralsList implements OnInit {
     this.collateralService.getCollaterals().subscribe({
       next: (res) => {
         if (res.success && res.data) {
-          this.collaterals = res.data;
-          this.filteredCollaterals = [...res.data];
+          this.collaterals = res.data.data;
+    this.filteredCollaterals = [...res.data.data];
         }
         this.isLoading = false;
         this.cdr.detectChanges();

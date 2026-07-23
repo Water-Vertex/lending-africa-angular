@@ -12,7 +12,7 @@ import { CollateralTypePayload } from '../models/collateral-type.model';
 export class CollateralService {
 
   // Collaterals table ka URL
-  private apiUrl = environment.adminApiUrl + '/collaterals';
+  private apiUrl = environment.adminApiUrl;
 
   // Collateral Types table ka URL
   private typesApiUrl = environment.adminApiUrl + '/collateral-types';

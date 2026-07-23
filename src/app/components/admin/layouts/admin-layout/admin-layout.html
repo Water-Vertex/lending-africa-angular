@@ -227,6 +227,26 @@
     <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">FAQs</span>
   </a>
 
+<!-- Contact Link -->
+<a routerLink="/admin/contacts" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="Contact Us"
+     [ngClass]="sidebarCollapsed
+       ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
+       : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
+     class="flex items-center text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+    <i class="fas fa-envelope text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
+    <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Contact</span>
+</a>
+
+<!-- Policies Link -->
+<a routerLink="/admin/policies" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="Policies"
+     [ngClass]="sidebarCollapsed
+       ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
+       : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
+     class="flex items-center text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+    <i class="fas fa-file-lines text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
+    <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Policies</span>
+</a>
+
   <a routerLink="/admin/pages" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="CMS Pages"
      [ngClass]="sidebarCollapsed
        ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'

@@ -39,13 +39,13 @@ export class PolicyList implements OnInit {
 
     this.policyService.getPolicies().subscribe({
       next: (res) => {
-        this.policies = res.data;
+        this.policies = res.data || res || [];
         this.applySearch();
         this.isLoading = false;
         this.cdr.detectChanges();
       },
       error: (err) => {
-        this.error = err?.error?.message || 'Failed to load policies';
+        this.error = err?.error?.message || err?.message || 'Failed to load policies';
         this.isLoading = false;
         this.cdr.detectChanges();
       }
@@ -68,44 +68,53 @@ export class PolicyList implements OnInit {
       return;
     }
     this.filteredPolicies = this.policies.filter(p =>
-      p.title.toLowerCase().includes(term)
+      p.title?.toLowerCase().includes(term) || false
     );
   }
 
   confirmDelete(id: number): void {
     this.confirmDeleteId = id;
+    this.deleting = null;
     this.cdr.detectChanges();
   }
 
   cancelDelete(): void {
     this.confirmDeleteId = null;
+    this.deleting = null;
     this.cdr.detectChanges();
   }
 
   doDelete(): void {
     if (!this.confirmDeleteId) return;
+    
     const id = this.confirmDeleteId;
     this.deleting = id;
     this.cdr.detectChanges();
 
+    console.log('Deleting policy with ID:', id);
+
     this.policyService.deletePolicy(id).subscribe({
-      next: () => {
+      next: (response) => {
+        console.log('Delete response:', response);
+        // Remove from list
         this.policies = this.policies.filter(p => p.id !== id);
         this.applySearch();
         this.deleting = null;
         this.confirmDeleteId = null;
+        this.error = '';
         this.cdr.detectChanges();
       },
       error: (err) => {
-        this.error = err?.error?.message || 'Failed to delete policy';
+        console.error('Delete error:', err);
+        this.error = err?.error?.message || err?.message || 'Failed to delete policy';
         this.deleting = null;
-        this.confirmDeleteId = null;
+        // Don't close modal on error so user can try again
         this.cdr.detectChanges();
       }
     });
   }
 
   trackById(index: number, item: Policy): number {
-    return item.id ?? index;
+    return item?.id ?? index;
   }
 }

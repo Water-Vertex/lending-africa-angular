@@ -130,6 +130,8 @@ export interface Customer {
   documents?: CustomerDocument[];
   created_at?: string;
   updated_at?: string;
+    loanApplications?: LoanApplication[];  // ✅ CamelCase (existing)
+  loan_applications?: LoanApplication[];
 }
 
 export interface LoanApplication {

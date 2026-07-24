@@ -1,6 +1,3 @@
-
-// // src/app/components/staff/pages/customer/customer-add/customer-add.component.ts
-
 // import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 // import { CommonModule } from '@angular/common';
 // import { Router } from '@angular/router';
@@ -10,6 +7,9 @@
 //   ReactiveFormsModule,
 //   Validators,
 //   FormsModule,
+//   AbstractControl,
+//   ValidationErrors,
+//   ValidatorFn,
 // } from '@angular/forms';
 
 // import { CustomerByStaffService } from '../../../../../services/CustomerByStaff.service';
@@ -54,7 +54,7 @@
 //     verification_status: 'pending' as VerificationStatus,
 //   };
 
-//   // 🆕 Success Modal state
+//   // Success Modal state
 //   showSuccessModal = false;
 //   successData: {
 //     customer_name: string;
@@ -68,10 +68,10 @@
 //     status: string;
 //   } | null = null;
 
-//   // 🆕 STEP FORM STATE
+//   // STEP FORM STATE
 //   currentStepIndex = 0;
 
-//   // Fields belonging to each visual step (used only to validate that step before "Next")
+//   // Fields belonging to each visual step
 //   private customerFields = [
 //     'customer_type', 'first_name', 'last_name', 'middle_name', 'date_of_birth',
 //     'gender', 'email', 'national_id', 'phone_primary', 'phone_secondary',
@@ -102,8 +102,6 @@
 
 //     this.form.get('customer_type')?.valueChanges.subscribe(() => {
 //       this.filterLoanProductsByType();
-//       // agar customer_type badalne se steps ki tadaad kam ho jaye (sme->personal)
-//       // to currentStepIndex ko range ke andar rakho
 //       if (this.currentStepIndex >= this.steps.length) {
 //         this.currentStepIndex = this.steps.length - 1;
 //       }
@@ -111,6 +109,15 @@
 
 //     this.form.get('loan_product_id')?.valueChanges.subscribe((id) => {
 //       this.onLoanProductChange(id);
+//     });
+
+//     // Clear email exists error when user types
+//     this.form.get('email')?.valueChanges.subscribe(() => {
+//       const emailCtrl = this.form.get('email');
+//       if (emailCtrl?.errors?.['emailExists']) {
+//         const { emailExists, ...rest } = emailCtrl.errors;
+//         emailCtrl.setErrors(Object.keys(rest).length ? rest : null);
+//       }
 //     });
 //   }
 
@@ -126,7 +133,7 @@
 //       date_of_birth: [''],
 //       gender: [''],
 //       national_id: [''],
-//       email: ['', Validators.email],
+//       email: ['', [Validators.email]],  // No required validator, but email format
 //       phone_primary: ['', Validators.required],
 //       phone_secondary: [''],
 //       occupation: [''],
@@ -159,7 +166,7 @@
 //   }
 
 //   // ---------------------------------------------------------------
-//   // 🆕 STEP NAVIGATION
+//   // STEP NAVIGATION
 //   // ---------------------------------------------------------------
 //   get steps(): { key: string; label: string }[] {
 //     if (this.isSme) {
@@ -192,6 +199,11 @@
 //     if (key === 'customer') return this.customerFields;
 //     if (key === 'business') return this.businessFields;
 //     return this.loanFields;
+//   }
+
+//   isFieldInvalid(field: string): boolean {
+//     const ctrl = this.form.get(field);
+//     return !!ctrl && ctrl.invalid && (ctrl.touched || ctrl.dirty);
 //   }
 
 //   goToNextStep(): void {
@@ -331,8 +343,6 @@
 //   // Submit
 //   // ---------------------------------------------------------------
 //   onSubmit(): void {
-//     // 🆕 safety guard: agar kisi wajah se (jese Enter key press) form submit
-//     // trigger ho jaye aur hum last step pe na hon, to submit mat karo
 //     if (!this.isLastStep) {
 //       this.goToNextStep();
 //       return;
@@ -391,12 +401,35 @@
 //       },
 //       error: (err) => {
 //         this.isSubmitting = false;
-//         const errors = err?.error?.errors;
-//         if (errors) {
-//           this.errorMessages = Object.values(errors).flat() as string[];
+        
+//         // 🆕 Handle email exists error specifically
+//         const errorMessage = err?.error?.message || '';
+//         const errorErrors = err?.error?.errors;
+        
+//         // Check if this is an email duplicate error
+//         if (errorMessage && errorMessage.toLowerCase().includes('email already exists')) {
+//           // Set custom error on email field
+//           const emailCtrl = this.form.get('email');
+//           emailCtrl?.setErrors({ 
+//             ...emailCtrl?.errors, 
+//             emailExists: true 
+//           });
+//           emailCtrl?.markAsTouched();
+          
+//           this.errorMessages = ['The email address you entered is already registered. Please use a different email address.'];
+          
+//           // Scroll to email field
+//           const emailElement = document.querySelector('input[formcontrolname="email"]');
+//           if (emailElement) {
+//             emailElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+//             (emailElement as HTMLElement).focus();
+//           }
+//         } else if (errorErrors) {
+//           this.errorMessages = Object.values(errorErrors).flat() as string[];
 //         } else {
-//           this.errorMessages = [err?.error?.message || 'Failed to create customer. Please try again.'];
+//           this.errorMessages = [errorMessage || 'Failed to create customer. Please try again.'];
 //         }
+        
 //         window.scrollTo({ top: 0, behavior: 'smooth' });
 //       },
 //     });
@@ -406,7 +439,7 @@
 //     this.showSuccessModal = false;
 //     this.successData = null;
 //     this.customerDocuments = [];
-//     this.currentStepIndex = 0; // 🆕 stepper ko wapis step 1 pe reset karo
+//     this.currentStepIndex = 0;
 //     this.form.reset({
 //       customer_type: 'personal',
 //       country: 'Nigeria',
@@ -420,13 +453,10 @@
 //   }
 
 //   cancel(): void {
-//     this.router.navigate(['/staff/dashboard']);
+//     this.router.navigate(['customers/add']);
 //   }
 // }
 
-
-
-// src/app/components/staff/pages/customer/customer-add/customer-add.component.ts
 
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -438,6 +468,7 @@ import {
   Validators,
   FormsModule,
 } from '@angular/forms';
+import { debounceTime, distinctUntilChanged, switchMap, catchError, of } from 'rxjs';
 
 import { CustomerByStaffService } from '../../../../../services/CustomerByStaff.service';
 import {
@@ -462,6 +493,9 @@ export class CustomerByStaff implements OnInit {
   successMessage = '';
   errorMessages: string[] = [];
 
+  // 🆕 Real-time email check
+  checkingEmail = false;
+
   // Loan products
   loanProducts: LoanProduct[] = [];
   filteredLoanProducts: LoanProduct[] = [];
@@ -481,7 +515,7 @@ export class CustomerByStaff implements OnInit {
     verification_status: 'pending' as VerificationStatus,
   };
 
-  // 🆕 Success Modal state
+  // Success Modal state
   showSuccessModal = false;
   successData: {
     customer_name: string;
@@ -495,10 +529,10 @@ export class CustomerByStaff implements OnInit {
     status: string;
   } | null = null;
 
-  // 🆕 STEP FORM STATE
+  // STEP FORM STATE
   currentStepIndex = 0;
 
-  // Fields belonging to each visual step (used only to validate that step before "Next")
+  // Fields belonging to each visual step
   private customerFields = [
     'customer_type', 'first_name', 'last_name', 'middle_name', 'date_of_birth',
     'gender', 'email', 'national_id', 'phone_primary', 'phone_secondary',
@@ -529,8 +563,6 @@ export class CustomerByStaff implements OnInit {
 
     this.form.get('customer_type')?.valueChanges.subscribe(() => {
       this.filterLoanProductsByType();
-      // agar customer_type badalne se steps ki tadaad kam ho jaye (sme->personal)
-      // to currentStepIndex ko range ke andar rakho
       if (this.currentStepIndex >= this.steps.length) {
         this.currentStepIndex = this.steps.length - 1;
       }
@@ -539,6 +571,107 @@ export class CustomerByStaff implements OnInit {
     this.form.get('loan_product_id')?.valueChanges.subscribe((id) => {
       this.onLoanProductChange(id);
     });
+
+    // 🆕 REAL-TIME EMAIL CHECK - JESE HI USER TYPE KARE
+    this.form.get('email')?.valueChanges
+      .pipe(
+        debounceTime(500), // 500ms wait kare after user stops typing
+        distinctUntilChanged(), // Same value repeat na ho
+        switchMap((email) => {
+          if (!email || email.length < 3 || !this.isValidEmail(email)) {
+            this.clearEmailError();
+            this.checkingEmail = false;
+            return of(null);
+          }
+          this.checkingEmail = true;
+          this.cdr.detectChanges();
+          
+          return this.customerByStaffService.checkEmailExists(email).pipe(
+            catchError(() => {
+              this.checkingEmail = false;
+              this.cdr.detectChanges();
+              return of(null);
+            })
+          );
+        })
+      )
+      .subscribe((response) => {
+        this.checkingEmail = false;
+        
+        if (response && response.exists === true) {
+          // Email already exists
+          const emailCtrl = this.form.get('email');
+          emailCtrl?.setErrors({ 
+            ...emailCtrl?.errors, 
+            emailExists: true 
+          });
+          emailCtrl?.markAsDirty();
+        } else if (response && response.exists === false) {
+          // Email available - clear error
+          this.clearEmailError();
+        }
+        
+        this.cdr.detectChanges();
+      });
+
+    // Clear email exists error when user types (additional safety)
+    this.form.get('email')?.valueChanges.subscribe(() => {
+      const emailCtrl = this.form.get('email');
+      if (emailCtrl?.errors?.['emailExists'] && emailCtrl.dirty) {
+        // Only clear if user is actively typing
+        if (emailCtrl.value && emailCtrl.value.length > 0) {
+          // Don't clear immediately, let the debounced check handle it
+        }
+      }
+    });
+  }
+
+  // 🆕 Helper method to validate email format
+  private isValidEmail(email: string): boolean {
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    return emailRegex.test(email);
+  }
+
+  // 🆕 Clear email exists error
+  private clearEmailError(): void {
+    const emailCtrl = this.form.get('email');
+    if (emailCtrl?.errors?.['emailExists']) {
+      const { emailExists, ...rest } = emailCtrl.errors;
+      emailCtrl.setErrors(Object.keys(rest).length ? rest : null);
+    }
+  }
+
+  // 🆕 Check email on blur (jab user field se focus hataye)
+  checkEmailExists(): void {
+    const email = this.form.get('email')?.value;
+    if (!email || email.length < 3 || !this.isValidEmail(email)) {
+      return;
+    }
+    
+    // Agar already checked nahi hai to check karein
+    if (!this.form.get('email')?.errors?.['emailExists']) {
+      this.checkingEmail = true;
+      this.cdr.detectChanges();
+      
+      this.customerByStaffService.checkEmailExists(email).subscribe({
+        next: (response) => {
+          this.checkingEmail = false;
+          if (response && response.exists === true) {
+            const emailCtrl = this.form.get('email');
+            emailCtrl?.setErrors({ 
+              ...emailCtrl?.errors, 
+              emailExists: true 
+            });
+            emailCtrl?.markAsDirty();
+          }
+          this.cdr.detectChanges();
+        },
+        error: () => {
+          this.checkingEmail = false;
+          this.cdr.detectChanges();
+        }
+      });
+    }
   }
 
   // ---------------------------------------------------------------
@@ -553,7 +686,7 @@ export class CustomerByStaff implements OnInit {
       date_of_birth: [''],
       gender: [''],
       national_id: [''],
-      email: ['', Validators.email],
+      email: ['', [Validators.email]],
       phone_primary: ['', Validators.required],
       phone_secondary: [''],
       occupation: [''],
@@ -586,7 +719,7 @@ export class CustomerByStaff implements OnInit {
   }
 
   // ---------------------------------------------------------------
-  // 🆕 STEP NAVIGATION
+  // STEP NAVIGATION
   // ---------------------------------------------------------------
   get steps(): { key: string; label: string }[] {
     if (this.isSme) {
@@ -621,9 +754,6 @@ export class CustomerByStaff implements OnInit {
     return this.loanFields;
   }
 
-  // 🆕 Returns true when a control is invalid AND the user has already
-  // interacted with it (touched) or tried to submit/advance (dirty).
-  // Used purely to decide whether to show the red border + message.
   isFieldInvalid(field: string): boolean {
     const ctrl = this.form.get(field);
     return !!ctrl && ctrl.invalid && (ctrl.touched || ctrl.dirty);
@@ -766,8 +896,6 @@ export class CustomerByStaff implements OnInit {
   // Submit
   // ---------------------------------------------------------------
   onSubmit(): void {
-    // 🆕 safety guard: agar kisi wajah se (jese Enter key press) form submit
-    // trigger ho jaye aur hum last step pe na hon, to submit mat karo
     if (!this.isLastStep) {
       this.goToNextStep();
       return;
@@ -826,12 +954,31 @@ export class CustomerByStaff implements OnInit {
       },
       error: (err) => {
         this.isSubmitting = false;
-        const errors = err?.error?.errors;
-        if (errors) {
-          this.errorMessages = Object.values(errors).flat() as string[];
+        
+        const errorMessage = err?.error?.message || '';
+        const errorErrors = err?.error?.errors;
+        
+        if (errorMessage && errorMessage.toLowerCase().includes('email already exists')) {
+          const emailCtrl = this.form.get('email');
+          emailCtrl?.setErrors({ 
+            ...emailCtrl?.errors, 
+            emailExists: true 
+          });
+          emailCtrl?.markAsTouched();
+          
+          this.errorMessages = ['The email address you entered is already registered. Please use a different email address.'];
+          
+          const emailElement = document.querySelector('input[formcontrolname="email"]');
+          if (emailElement) {
+            emailElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            (emailElement as HTMLElement).focus();
+          }
+        } else if (errorErrors) {
+          this.errorMessages = Object.values(errorErrors).flat() as string[];
         } else {
-          this.errorMessages = [err?.error?.message || 'Failed to create customer. Please try again.'];
+          this.errorMessages = [errorMessage || 'Failed to create customer. Please try again.'];
         }
+        
         window.scrollTo({ top: 0, behavior: 'smooth' });
       },
     });
@@ -841,7 +988,7 @@ export class CustomerByStaff implements OnInit {
     this.showSuccessModal = false;
     this.successData = null;
     this.customerDocuments = [];
-    this.currentStepIndex = 0; // 🆕 stepper ko wapis step 1 pe reset karo
+    this.currentStepIndex = 0;
     this.form.reset({
       customer_type: 'personal',
       country: 'Nigeria',
@@ -851,10 +998,10 @@ export class CustomerByStaff implements OnInit {
 
   goToCustomerList(): void {
     this.showSuccessModal = false;
-    this.router.navigate(['customers/add']);
+    this.router.navigate(['/staff/customers']);
   }
 
   cancel(): void {
-    this.router.navigate(['customers/add']);
+    this.router.navigate(['/staff/customers']);
   }
 }

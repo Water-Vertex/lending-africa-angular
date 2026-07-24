@@ -50,6 +50,7 @@ import { ContactList } from './components/admin/pages/contact/contact-list/conta
 import { PolicyList } from './components/admin/pages/policy/policy-list/policy-list';
 import { PolicyAdd} from './components/admin/pages/policy/policy-add/policy-add';
 import { PolicyEdit} from './components/admin/pages/policy/policy-edit/policy-edit';
+import { CustomerListStaff } from './components/staff/pages/customer/customer-list/customer-list';
 
 export const routes: Routes = [
 
@@ -185,7 +186,8 @@ export const routes: Routes = [
         { path: 'customers/add', component: CustomerByStaff, title: 'Register Customer' },
         {  path: 'customers/detail', component: CustomerDetail},
        { path: 'customers/success',component: CustomerDetail,},
-       { path: 'profile', component: ProfileEdit, title: 'My Profile' },
+       { path: 'profile', component: ProfileEdit },
+       { path: 'customers', component: CustomerListStaff},
     ],
   },
 

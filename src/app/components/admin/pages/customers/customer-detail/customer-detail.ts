@@ -123,24 +123,45 @@ export class CustomerDetail implements OnInit {
         };
         return labels[type as keyof typeof labels] || type;
     }
+    getVerificationStatusLabel(status: string | undefined): string {
+    const labels = {
+        pending: 'Pending',
+        verified: 'Verified',
+        rejected: 'Rejected'
+    };
 
-    getVerificationStatusLabel(status: string): string {
-        const labels = {
-            'pending': 'Pending',
-            'verified': 'Verified',
-            'rejected': 'Rejected'
-        };
-        return labels[status as keyof typeof labels] || status;
-    }
+    return status ? (labels[status as keyof typeof labels] || status) : 'N/A';
+}
 
-    getVerificationClass(status: string): string {
-        const classes = {
-            'pending': 'bg-yellow-100 text-yellow-800',
-            'verified': 'bg-green-100 text-green-800',
-            'rejected': 'bg-red-100 text-red-800'
-        };
-        return classes[status as keyof typeof classes] || 'bg-gray-100 text-gray-800';
-    }
+getVerificationClass(status: string | undefined): string {
+    const classes = {
+        pending: 'bg-yellow-100 text-yellow-800',
+        verified: 'bg-green-100 text-green-800',
+        rejected: 'bg-red-100 text-red-800'
+    };
+
+    return status
+        ? (classes[status as keyof typeof classes] || 'bg-gray-100 text-gray-800')
+        : 'bg-gray-100 text-gray-800';
+}
+
+    // getVerificationStatusLabel(status: string): string {
+    //     const labels = {
+    //         'pending': 'Pending',
+    //         'verified': 'Verified',
+    //         'rejected': 'Rejected'
+    //     };
+    //     return labels[status as keyof typeof labels] || status;
+    // }
+
+    // getVerificationClass(status: string): string {
+    //     const classes = {
+    //         'pending': 'bg-yellow-100 text-yellow-800',
+    //         'verified': 'bg-green-100 text-green-800',
+    //         'rejected': 'bg-red-100 text-red-800'
+    //     };
+    //     return classes[status as keyof typeof classes] || 'bg-gray-100 text-gray-800';
+    // }
 
     formatDate(date: string | null | undefined): string {
         if (!date) return 'N/A';
@@ -168,4 +189,13 @@ export class CustomerDetail implements OnInit {
             return 'N/A';
         }
     }
+
+    formatDocPath(path: string): string {
+    // Agar aapko storage URL prefix chahiye, yahan adjust kar sakte ho
+    return path;
+}
+
+getRelationshipLabel(relationship: string | undefined): string {
+    return relationship || 'N/A';
+}
 }

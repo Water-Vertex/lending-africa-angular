@@ -90,18 +90,26 @@
     <!-- Filters - Show only when not loading -->
     <div *ngIf="!isLoading" class="bg-white rounded-lg border border-gray-200 p-6 mb-6">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div class="relative">
-                <div class="flex items-center bg-gray-100 rounded-lg px-3 py-2 w-full">
-                    <i class="fas fa-search text-gray-400 mr-2"></i>
-                    <input
-                        type="text"
-                        [(ngModel)]="searchTerm"
-                        (ngModelChange)="onSearch()"
-                        placeholder="Search customers..."
-                        class="bg-transparent border-none focus:outline-none focus:ring-0 w-full text-sm"
-                    >
-                </div>
-            </div>
+          <div class="relative">
+    <div class="flex items-center bg-gray-100 rounded-lg px-3 py-2 w-full">
+        <i class="fas fa-search text-gray-400 mr-2"></i>
+        <input
+            type="text"
+            [(ngModel)]="searchTerm"
+            (keyup.enter)="onSearch()"
+            placeholder="Search customers... (press Enter)"
+            class="bg-transparent border-none focus:outline-none focus:ring-0 w-full text-sm"
+        >
+        <button
+            (click)="onSearch()"
+            type="button"
+            class="text-gray-400 hover:text-gray-600 ml-2"
+            title="Search"
+        >
+            <i class="fas fa-arrow-right"></i>
+        </button>
+    </div>
+</div>
             <div>
                 <select
                     [(ngModel)]="selectedStatus"

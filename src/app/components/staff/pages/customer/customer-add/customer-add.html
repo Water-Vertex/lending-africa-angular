@@ -20,7 +20,11 @@
         </div>
     </div>
 
-    <!-- Messages -->
+    <!-- ============================================================ -->
+    <!-- ===== MESSAGES SECTION ===== -->
+    <!-- ============================================================ -->
+
+    <!-- ✅ SUCCESS MESSAGE -->
     <div *ngIf="successMessage" class="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
         <div class="flex items-center">
             <i class="fas fa-check-circle text-green-600 mr-2"></i>
@@ -28,14 +32,31 @@
         </div>
     </div>
 
+    <!-- ❌ GENERAL ERROR MESSAGES -->
     <div *ngIf="errorMessages.length" class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
-        <div class="flex items-center">
-            <i class="fas fa-exclamation-circle text-red-600 mr-2"></i>
-            <span class="text-red-800">{{ errorMessages.join('. ') }}</span>
+        <div class="flex items-start">
+            <i class="fas fa-exclamation-circle text-red-600 mr-2 mt-0.5"></i>
+            <div class="text-red-800 text-sm">
+                <p *ngFor="let error of errorMessages" class="mb-1 last:mb-0">{{ error }}</p>
+            </div>
         </div>
     </div>
 
-    <!-- Form Content -->
+    <!-- ❌ SPECIFIC EMAIL EXISTS ERROR - TOP BANNER -->
+    <div *ngIf="form.get('email')?.errors?.['emailExists']" 
+         class="bg-red-50 border border-red-200 rounded-lg p-3 mb-4">
+        <div class="flex items-center">
+            <i class="fas fa-exclamation-circle text-red-600 mr-2"></i>
+            <span class="text-red-800 text-sm font-medium">
+                ⚠️ This email address is already registered in our system. Please use a different email or contact support.
+            </span>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ===== FORM CONTENT ===== -->
+    <!-- ============================================================ -->
+
     <div class="space-y-6">
         <!-- Form Card -->
         <div class="bg-white rounded-lg border border-gray-200 p-6">
@@ -128,16 +149,37 @@
                         </div>
                     </div>
 
-                    <!-- Contact Information -->
+                    <!-- ========================================================== -->
+                    <!-- ===== CONTACT INFORMATION - EMAIL FIELD FIXED ===== -->
+                    <!-- ========================================================== -->
                     <div class="border-t border-gray-200 pt-5">
                         <h3 class="text-lg font-semibold text-gray-900 mb-4">Contact Information</h3>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
-                                <input type="email" formControlName="email" placeholder="Enter email address"
-                                    [ngClass]="isFieldInvalid('email') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
-                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
-                                <p *ngIf="isFieldInvalid('email')" class="text-red-500 text-xs mt-1">Please enter a valid email address.</p>
+                                <input type="email" 
+                                       formControlName="email" 
+                                       placeholder="Enter email address"
+                                       (blur)="checkEmailExists()"
+                                       [ngClass]="(isFieldInvalid('email') || form.get('email')?.errors?.['emailExists']) ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                       class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                
+                                <!-- ⏳ LOADING INDICATOR -->
+                                <div *ngIf="checkingEmail" class="text-xs text-gray-500 mt-1">
+                                    <i class="fas fa-spinner fa-spin mr-1"></i> Checking email...
+                                </div>
+                                
+                                <!-- ✅ EMAIL EXISTS ERROR -->
+                                <p *ngIf="form.get('email')?.errors?.['emailExists'] && form.get('email')?.dirty" 
+                                   class="text-red-500 text-xs mt-1 font-medium">
+                                    ⚠️ This email is already registered. Please use a different email.
+                                </p>
+                                
+                                <!-- ✅ EMAIL FORMAT ERROR -->
+                                <p *ngIf="isFieldInvalid('email') && !form.get('email')?.errors?.['emailExists']" 
+                                   class="text-red-500 text-xs mt-1">
+                                    Please enter a valid email address.
+                                </p>
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-2">National ID</label>
@@ -304,40 +346,84 @@
 
                 </ng-container>
 
-                <!-- ==================== STEP: BUSINESS INFORMATION (SME only) ==================== -->
-                <ng-container *ngIf="isCurrentStep('business')">
-                    <div *ngIf="isSme" class="border-t border-gray-200 pt-5">
-                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Business Information</h3>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">
-                                    Business Name <span class="text-red-500">*</span>
-                                </label>
-                                <input type="text" formControlName="business_name" placeholder="Enter business name"
-                                    [ngClass]="isFieldInvalid('business_name') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
-                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
-                                <p *ngIf="isFieldInvalid('business_name')" class="text-red-500 text-xs mt-1">This field is required.</p>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Business Type</label>
-                                <input type="text" formControlName="business_type" placeholder="e.g. Retail, Services"
-                                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Registration Number</label>
-                                <input type="text" formControlName="registration_number" placeholder="Enter registration number"
-                                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Tax Number</label>
-                                <input type="text" formControlName="tax_number" placeholder="Enter tax number"
-                                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
-                            </div>
-                        </div>
-                    </div>
-                </ng-container>
+             <!-- ==================== STEP: BUSINESS INFORMATION (SME only) ==================== -->
+<ng-container *ngIf="isCurrentStep('business')">
+    <div *ngIf="isSme" class="border-t border-gray-200 pt-5">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Business Information</h3>
+        
+        <!-- Business Name & Type -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Business Name <span class="text-red-500">*</span>
+                </label>
+                <input type="text" formControlName="business_name" placeholder="Enter business name"
+                    [ngClass]="isFieldInvalid('business_name') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                <p *ngIf="isFieldInvalid('business_name')" class="text-red-500 text-xs mt-1">This field is required.</p>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Business Type</label>
+                <input type="text" formControlName="business_type" placeholder="e.g. Retail, Services, Manufacturing"
+                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+            </div>
+        </div>
+
+        <!-- Registration & Tax Numbers -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Registration Number</label>
+                <input type="text" formControlName="registration_number" placeholder="Enter registration number"
+                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Tax Number</label>
+                <input type="text" formControlName="tax_number" placeholder="Enter tax number"
+                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+            </div>
+        </div>
+
+        <!-- Monthly Revenue & Expense -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Monthly Revenue (₦)</label>
+                <input type="number" step="0.01" formControlName="business_monthly_revenue" placeholder="Enter monthly revenue"
+                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Monthly Expense (₦)</label>
+                <input type="number" step="0.01" formControlName="business_monthly_expense" placeholder="Enter monthly expense"
+                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+            </div>
+        </div>
+
+        <!-- Business Address -->
+        <div class="mt-4">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Business Address</label>
+            <textarea formControlName="business_address" rows="2" placeholder="Enter business address"
+                class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50] resize-none"></textarea>
+        </div>
+
+        <!-- City, State, LGA -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">City</label>
+                <input type="text" formControlName="business_city" placeholder="Enter city"
+                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">State</label>
+                <input type="text" formControlName="business_state" placeholder="Enter state"
+                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">LGA</label>
+                <input type="text" formControlName="business_local_government_area" placeholder="Enter LGA"
+                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+            </div>
+        </div>
+    </div>
+</ng-container>
 
                 <!-- ==================== STEP: LOAN APPLICATION ==================== -->
                 <ng-container *ngIf="isCurrentStep('loan')">
@@ -400,10 +486,8 @@
                     </div>
                 </ng-container>
 
-                <!-- Form Actions (dynamic based on step) -->
+                <!-- Form Actions -->
                 <div class="flex justify-between items-center pt-5 border-t border-gray-200">
-
-                    <!-- Left side: Cancel (step 1) or Back (other steps) -->
                     <div>
                         <button *ngIf="isFirstStep" type="button" (click)="cancel()"
                             class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -420,7 +504,6 @@
                         </button>
                     </div>
 
-                    <!-- Right side: Next (not last step) or Create Customer (last step) -->
                     <div>
                         <button *ngIf="!isLastStep" type="button" (click)="goToNextStep()"
                             class="px-4 py-2 text-white rounded-md transition-colors flex items-center space-x-2 text-sm font-medium"
@@ -444,10 +527,9 @@
                             </span>
                         </button>
                     </div>
-
                 </div>
 
-                <!-- Help Information (hamesha visible, kisi step se bound nahi) -->
+                <!-- Help Information -->
                 <div class="bg-green-50 rounded-lg border border-green-100 p-6">
                     <div class="flex items-start space-x-3">
                         <div class="flex-shrink-0">
@@ -482,7 +564,7 @@
     </div>
 
     <!-- Success Modal -->
-     <div *ngIf="showSuccessModal"
+    <div *ngIf="showSuccessModal"
         class="fixed inset-0 flex items-center justify-center z-50 p-4"
         style="background-color: rgba(0, 0, 0, 0.5);">
         <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-6">

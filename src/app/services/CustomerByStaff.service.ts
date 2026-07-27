@@ -48,6 +48,20 @@ export class CustomerByStaffService {
       .pipe(catchError((error) => throwError(() => error)));
   }
 
+
+   checkEmailExists(email: string): Observable<{ exists: boolean }> {
+    const url = `${this.apiUrl}/check-email?email=${encodeURIComponent(email)}`;
+    return this.http
+      .get<{ exists: boolean }>(url, {
+        headers: this.getAuthHeaders(),
+      })
+      .pipe(catchError((error) => {
+        console.error('Email check failed:', error);
+        return throwError(() => error);
+      }));
+  }
+
+
   /**
    * GET /api/staff/customers
    * Logged-in staff ke through register kiye gaye customers ki list.

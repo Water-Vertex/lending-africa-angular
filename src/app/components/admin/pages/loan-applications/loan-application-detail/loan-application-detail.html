@@ -1,0 +1,297 @@
+<div class="container mx-auto px-4 py-8">
+
+  <!-- Header -->
+  <div class="bg-white rounded-lg border border-gray-200 p-6 mb-6">
+    <div class="flex flex-col md:flex-row md:justify-between md:items-center space-y-4 md:space-y-0">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900">Loan Application Details</h1>
+        <p class="text-gray-600 mt-1">View complete loan application information</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+     <a   
+          routerLink="/admin/loan-applications/list"
+          class="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition-colors flex items-center space-x-2 text-sm font-medium"
+        >
+          <i class="fas fa-arrow-left"></i>
+          <span>Back to List</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="bg-white rounded-lg border border-gray-200 p-8 text-center">
+    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-[#007B77] mx-auto"></div>
+    <p class="text-gray-500 mt-2">Loading application details...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !isLoading" class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+    <div class="flex items-center">
+      <i class="fas fa-exclamation-circle text-red-600 mr-2"></i>
+      <span class="text-red-800">{{ error }}</span>
+    </div>
+    <button
+      (click)="loadApplication()"
+      class="mt-2 px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors text-sm"
+    >
+      <i class="fas fa-sync-alt mr-2"></i> Retry
+    </button>
+  </div>
+
+  <!-- Main Content -->
+  <div *ngIf="!isLoading && application" class="space-y-6">
+
+    <!-- Status Banner -->
+    <div class="bg-gray-50 rounded-lg border border-gray-200 p-4">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center space-x-4">
+          <span class="text-sm font-medium text-gray-700">Application No:</span>
+          <span class="text-sm font-mono font-bold" style="color:#007B77;">{{ application.application_no }}</span>
+        </div>
+        <div class="flex items-center space-x-4">
+          <span class="text-sm font-medium text-gray-700">Status:</span>
+          <span class="px-3 py-1 rounded-full text-sm font-medium capitalize" [ngClass]="statusBadgeClass(application.status)">
+            {{ application.status.replace('_', ' ') }}
+          </span>
+        </div>
+        <div class="flex items-center space-x-4">
+          <span class="text-sm font-medium text-gray-700">Change Status:</span>
+          <div class="flex items-center gap-2">
+            <select
+              [ngModel]="application.status"
+              (ngModelChange)="onStatusChange($event)"
+              [disabled]="updatingStatus"
+              class="px-2 py-1.5 rounded text-xs font-medium capitalize border border-gray-300 focus:outline-none focus:ring-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>
+            </select>
+            <i *ngIf="updatingStatus" class="fas fa-spinner fa-spin text-gray-400 text-xs"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loan Product Info -->
+    <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-900">
+          <i class="fas fa-hand-holding-usd mr-2" style="color:#007B77;"></i>
+          Loan Information
+        </h3>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Loan Product</label>
+            <p class="mt-1 text-sm font-medium text-gray-900">{{ application.loan_product?.name || 'N/A' }}</p>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Loan Type</label>
+            <span class="mt-1 px-2 py-1 rounded text-xs font-medium inline-block" style="background-color: #E0F7F5; color: #007B77;">
+              {{ loanTypeLabel(application.loan_product?.loan_type) }}
+            </span>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Loan Amount</label>
+            <p class="mt-1 text-sm font-bold" style="color:#007B77;">{{ formatAmount(application.loan_amount) }}</p>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Duration</label>
+            <p class="mt-1 text-sm text-gray-900">{{ application.duration_months }} Months</p>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Application Date</label>
+            <p class="mt-1 text-sm text-gray-900">{{ formatDate(application.application_date) }}</p>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Submitted At</label>
+            <p class="mt-1 text-sm text-gray-900">{{ formatDate(application.created_at) }}</p>
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Purpose</label>
+            <p class="mt-1 text-sm text-gray-900">{{ application.purpose || 'N/A' }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Customer Info -->
+    <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-900">
+          <i class="fas fa-user mr-2 text-orange-600"></i>
+          Customer Information
+        </h3>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Full Name</label>
+            <p class="mt-1 text-sm font-medium text-gray-900">
+              {{ application.customer?.first_name }} {{ application.customer?.last_name }}
+            </p>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Email</label>
+            <p class="mt-1 text-sm text-gray-900">{{ application.customer?.email || 'N/A' }}</p>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</label>
+            <p class="mt-1 text-sm text-gray-900">{{ application.customer?.phone_primary || 'N/A' }}</p>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Customer Code</label>
+            <p class="mt-1 text-sm font-mono text-gray-900">{{ application.customer?.customer_code || 'N/A' }}</p>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Customer Type</label>
+            <span class="mt-1 px-2 py-1 rounded-full text-xs font-medium inline-block"
+              [ngClass]="application.customer?.customer_type === 'sme' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'">
+              {{ application.customer?.customer_type === 'sme' ? 'SME' : 'Personal' }}
+            </span>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Status</label>
+            <span class="mt-1 px-2 py-1 rounded-full text-xs font-medium inline-block"
+              [ngClass]="application.customer?.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
+              {{ application.customer?.status | titlecase }}
+            </span>
+          </div>
+        </div>
+
+        <!-- View Customer Link -->
+        <div class="mt-4 pt-4 border-t border-gray-100">
+    <a      
+            [routerLink]="['/admin/customers', application.customer?.id]"
+            class="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+            style="background-color: #E0F7F5; color: #007B77;"
+          >
+            <i class="fas fa-external-link-alt text-xs"></i>
+            View Full Customer Profile
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Business Info (SME only) -->
+    <div *ngIf="application.business" class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-900">
+          <i class="fas fa-building mr-2 text-purple-600"></i>
+          Business Information
+        </h3>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Business Name</label>
+            <p class="mt-1 text-sm font-medium text-gray-900">{{ application.business.business_name }}</p>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Business Type</label>
+            <p class="mt-1 text-sm text-gray-900">{{ application.business.business_type || 'N/A' }}</p>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Registration No</label>
+            <p class="mt-1 text-sm text-gray-900">{{ application.business.registration_number || 'N/A' }}</p>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Tax No (TIN)</label>
+            <p class="mt-1 text-sm text-gray-900">{{ application.business.tax_number || 'N/A' }}</p>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Monthly Revenue</label>
+            <p class="mt-1 text-sm text-gray-900">{{ formatAmount(application.business.monthly_revenue) }}</p>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Monthly Expense</label>
+            <p class="mt-1 text-sm text-gray-900">{{ formatAmount(application.business.monthly_expense) }}</p>
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Business Address</label>
+            <p class="mt-1 text-sm text-gray-900">
+              {{ application.business.address || 'N/A' }}
+              {{ application.business.city ? ', ' + application.business.city : '' }}
+              {{ application.business.state ? ', ' + application.business.state : '' }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Co-Signers -->
+    <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+        <h3 class="text-lg font-semibold text-gray-900">
+          <i class="fas fa-user-shield mr-2 text-indigo-600"></i>
+          Co-Signer / Guarantor
+        </h3>
+        <span class="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm font-medium">
+          {{ application.co_signers?.length || 0 }} Co-Signer(s)
+        </span>
+      </div>
+      <div class="p-6">
+        <div *ngIf="application.co_signers && application.co_signers.length > 0; else noCoSigners" class="space-y-4">
+          <div *ngFor="let cs of application.co_signers" class="bg-gray-50 rounded-lg border border-gray-200 p-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Full Name</label>
+                <p class="mt-1 text-sm font-medium text-gray-900">
+                  {{ cs.first_name }} {{ cs.middle_name || '' }} {{ cs.last_name }}
+                </p>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Relationship</label>
+                <p class="mt-1 text-sm text-gray-900">{{ cs.relationship || 'N/A' }}</p>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">BVN</label>
+                <p class="mt-1 text-sm text-gray-900">{{ cs.bvn || 'N/A' }}</p>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</label>
+                <p class="mt-1 text-sm text-gray-900">{{ cs.phone_primary }}</p>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Email</label>
+                <p class="mt-1 text-sm text-gray-900">{{ cs.email || 'N/A' }}</p>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Occupation</label>
+                <p class="mt-1 text-sm text-gray-900">{{ cs.occupation || 'N/A' }}</p>
+              </div>
+              <div class="md:col-span-3">
+                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Address</label>
+                <p class="mt-1 text-sm text-gray-900">
+                  {{ cs.address || 'N/A' }}{{ cs.city ? ', ' + cs.city : '' }}{{ cs.state ? ', ' + cs.state : '' }}{{ cs.country ? ', ' + cs.country : '' }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ng-template #noCoSigners>
+          <div class="text-center py-6">
+            <i class="fas fa-user-shield text-gray-300 text-3xl mb-2"></i>
+            <p class="text-gray-500 text-sm">No co-signer recorded for this application</p>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+
+    <!-- Timestamps -->
+    <div class="bg-white rounded-lg border border-gray-200 p-4">
+      <div class="flex flex-wrap justify-between text-sm text-gray-500 gap-2">
+        <div>
+          <span class="font-medium">Submitted: </span>
+          <span>{{ formatDate(application.created_at) }}</span>
+        </div>
+        <div>
+          <span class="font-medium">Last Updated: </span>
+          <span>{{ formatDate(application.updated_at) }}</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

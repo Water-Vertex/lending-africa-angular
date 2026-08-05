@@ -51,6 +51,7 @@ import { PolicyList } from './components/admin/pages/policy/policy-list/policy-l
 import { PolicyAdd} from './components/admin/pages/policy/policy-add/policy-add';
 import { PolicyEdit} from './components/admin/pages/policy/policy-edit/policy-edit';
 import { CustomerListStaff } from './components/staff/pages/customer/customer-list/customer-list';
+import { LoanApplicationDetailComponent } from './components/admin/pages/loan-applications/loan-application-detail/loan-application-detail';
 
 export const routes: Routes = [
 
@@ -164,7 +165,10 @@ export const routes: Routes = [
 { path: 'staff', component: StaffList },
 { path: 'staff/add', component: StaffAdd },
 { path: 'staff/edit/:id', component: StaffEdit },
-
+{
+  path: 'loan-applications/:id',
+  component: LoanApplicationDetailComponent,
+},
 // Loan Inquiries Routes
 { path: 'loan-inquiries', component: LoanInquiresListComponent, title: 'Loan Application Inquiries' },
 

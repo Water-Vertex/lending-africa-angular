@@ -1,6 +1,8 @@
 import { Component, OnInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
+
 import {
   LoanApplicationService,
 } from '../../../../../services/loan-application.service';
@@ -12,7 +14,7 @@ import {
 @Component({
   selector: 'app-loan-applications-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './loan-applications-list.html',
   changeDetection: ChangeDetectionStrategy.Default,
 })

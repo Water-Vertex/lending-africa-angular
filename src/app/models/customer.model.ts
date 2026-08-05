@@ -1,39 +1,95 @@
-// src/app/models/customer.model.ts
-
 export interface Customer {
-    id?: number;
-    customer_code: string;
-    customer_type: 'personal' | 'sme';
-    first_name: string;
-    last_name: string;
-    middle_name?: string | null;
-    date_of_birth?: string | null;
-    gender?: 'male' | 'female' | 'other' | null;
-    national_id?: string | null;
-    email?: string | null;
-    phone_primary: string;
-    phone_secondary?: string | null;
-    occupation?: string | null;
-    monthly_income?: number | null;
-    country: string;
-    state?: string | null;
-    city?: string | null;
-    local_government_area?: string | null;
-    address?: string | null;
-    status: 'active' | 'inactive' | 'blacklisted';
-    documents?: CustomerDocument[];
-    created_at?: string;
-    updated_at?: string;
+  id?: number;
+  customer_code?: string;
+  customer_type: string;
+  first_name: string;
+  last_name: string;
+  middle_name?: string;
+  date_of_birth?: string;
+  gender?: string;
+  national_id?: string;
+  email?: string;
+  phone_primary: string;
+  phone_secondary?: string;
+  occupation?: string;
+  monthly_income?: number;
+  country?: string;
+  state?: string;
+  city?: string;
+  local_government_area?: string;
+  address?: string;
+  status: string;
+  documents?: CustomerDocument[];
+  businesses?: Business[];
+  bank_accounts?: CustomerBankAccount[];
+  loan_applications?: LoanApplication[];
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface CustomerDocument {
-    id?: number;
-    customer_id?: number;
-    document_type: 'national_id' | 'passport' | 'driver_license' | 'other';
-    file_path: string;
-    verification_status: 'pending' | 'verified' | 'rejected';
-    created_at?: string;
-    updated_at?: string;
+  id?: number;
+  document_type: string;
+  file_path: string;
+  verification_status?: string;
+  created_at?: string;
+}
+
+export interface Business {
+  id: number;
+  business_name: string;
+  registration_number?: string;
+  tax_number?: string;
+  business_type?: string;
+  monthly_revenue?: string;
+  monthly_expense?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  local_government_area?: string;
+  status: string;
+}
+
+export interface CustomerBankAccount {
+  id: number;
+  bank_id: number;
+  account_name: string;
+  account_number: string;
+  bank?: { id: number; name: string; code?: string };
+}
+
+export interface CoSigner {
+  id: number;
+  application_id: number;
+  first_name: string;
+  last_name: string;
+  middle_name?: string;
+  date_of_birth?: string;
+  occupation?: string;
+  evidence_of_occupation?: string;
+  email?: string;
+  phone_primary: string;
+  phone_secondary?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  bvn?: string;
+  photo_id?: string;
+  relationship?: string;
+}
+
+export interface LoanApplication {
+  id: number;
+  application_no: string;
+  loan_amount: string;
+  duration_months: number;
+  purpose: string;
+  status: string;
+  application_date: string;
+  loan_product?: { id: number; name: string; loan_type: string };
+  business?: Business;
+  co_signers?: CoSigner[];
 }
 
 export interface CustomerStats {

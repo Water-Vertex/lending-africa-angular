@@ -238,7 +238,192 @@
                 </ng-template>
             </div>
         </div>
+<!-- Business Information (SME only) -->
+<div *ngIf="customer.customer_type === 'sme' && customer.businesses && customer.businesses.length > 0"
+     class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-900">
+            <i class="fas fa-building mr-2 text-purple-600"></i>
+            Business Information
+        </h3>
+    </div>
+    <div class="p-6" *ngFor="let biz of customer.businesses">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Business Name</label>
+                <p class="mt-1 text-sm font-medium text-gray-900">{{ biz.business_name }}</p>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Business Type</label>
+                <p class="mt-1 text-sm text-gray-900">{{ biz.business_type || 'N/A' }}</p>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Registration Number</label>
+                <p class="mt-1 text-sm text-gray-900">{{ biz.registration_number || 'N/A' }}</p>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Tax Number (TIN)</label>
+                <p class="mt-1 text-sm text-gray-900">{{ biz.tax_number || 'N/A' }}</p>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Monthly Revenue</label>
+                <p class="mt-1 text-sm text-gray-900">{{ formatCurrency(biz.monthly_revenue ? +biz.monthly_revenue : null) }}</p>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Monthly Expense</label>
+                <p class="mt-1 text-sm text-gray-900">{{ formatCurrency(biz.monthly_expense ? +biz.monthly_expense : null) }}</p>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">State / City</label>
+                <p class="mt-1 text-sm text-gray-900">{{ biz.state || 'N/A' }}, {{ biz.city || 'N/A' }}</p>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">LGA</label>
+                <p class="mt-1 text-sm text-gray-900">{{ biz.local_government_area || 'N/A' }}</p>
+            </div>
+            <div class="md:col-span-3">
+                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Business Address</label>
+                <p class="mt-1 text-sm text-gray-900">{{ biz.address || 'N/A' }}</p>
+            </div>
+        </div>
+    </div>
+</div>
 
+<!-- Bank Account Details -->
+<div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+        <h3 class="text-lg font-semibold text-gray-900">
+            <i class="fas fa-university mr-2 text-teal-600"></i>
+            Bank Account Details
+        </h3>
+        <span class="px-3 py-1 bg-teal-100 text-teal-800 rounded-full text-sm font-medium">
+            {{ customer.bank_accounts?.length || 0 }} Account(s)
+        </span>
+    </div>
+    <div class="p-6">
+        <div *ngIf="customer.bank_accounts && customer.bank_accounts.length > 0; else noBankAccounts">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div *ngFor="let acc of customer.bank_accounts"
+                     class="bg-gray-50 rounded-lg border border-gray-200 p-4">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-university text-teal-600"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-900">{{ acc.bank?.name || 'Unknown Bank' }}</p>
+                            <p class="text-xs text-gray-500 mt-1">{{ acc.account_name }}</p>
+                            <p class="text-xs font-mono text-gray-700 mt-1">{{ acc.account_number }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <ng-template #noBankAccounts>
+            <div class="text-center py-6">
+                <i class="fas fa-university text-gray-300 text-3xl mb-2"></i>
+                <p class="text-gray-500 text-sm">No bank account added for this customer</p>
+            </div>
+        </ng-template>
+    </div>
+</div>
+
+<!-- Loan Applications & Co-Signers -->
+<div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+        <h3 class="text-lg font-semibold text-gray-900">
+            <i class="fas fa-hand-holding-usd mr-2 text-indigo-600"></i>
+            Loan Applications
+        </h3>
+        <span class="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm font-medium">
+            {{ customer.loan_applications?.length || 0 }} Application(s)
+        </span>
+    </div>
+    <div class="p-6 space-y-6">
+        <div *ngIf="!customer.loan_applications || customer.loan_applications.length === 0" class="text-center py-6">
+            <i class="fas fa-hand-holding-usd text-gray-300 text-3xl mb-2"></i>
+            <p class="text-gray-500 text-sm">No loan applications submitted yet</p>
+        </div>
+
+        <div *ngFor="let app of customer.loan_applications" class="border border-gray-200 rounded-lg overflow-hidden">
+            <div class="px-4 py-3 bg-indigo-50 border-b border-indigo-100 flex flex-wrap justify-between items-center gap-2">
+                <div>
+                    <p class="text-sm font-semibold text-gray-900">{{ app.application_no }}</p>
+                    <p class="text-xs text-gray-500">{{ app.loan_product?.name || 'N/A' }}</p>
+                </div>
+                <span class="px-2 py-1 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 capitalize">
+                    {{ app.status }}
+                </span>
+            </div>
+
+            <div class="p-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Loan Amount</label>
+                        <p class="mt-1 text-sm text-gray-900">{{ formatCurrency(+app.loan_amount) }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Duration</label>
+                        <p class="mt-1 text-sm text-gray-900">{{ app.duration_months }} Months</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Application Date</label>
+                        <p class="mt-1 text-sm text-gray-900">{{ formatDate(app.application_date) }}</p>
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Purpose</label>
+                        <p class="mt-1 text-sm text-gray-900">{{ app.purpose }}</p>
+                    </div>
+                </div>
+
+                <!-- Co-Signers for this application -->
+                <div *ngIf="app.co_signers && app.co_signers.length > 0" class="border-t border-gray-100 pt-4">
+                    <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
+                        <i class="fas fa-user-shield mr-1"></i> Co-Signer / Guarantor
+                    </h4>
+                    <div *ngFor="let cs of app.co_signers" class="bg-gray-50 rounded-lg border border-gray-200 p-4">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Full Name</label>
+                                <p class="mt-1 text-sm font-medium text-gray-900">
+                                    {{ cs.first_name }} {{ cs.middle_name || '' }} {{ cs.last_name }}
+                                </p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Relationship</label>
+                                <p class="mt-1 text-sm text-gray-900">{{ getRelationshipLabel(cs.relationship) }}</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">BVN</label>
+                                <p class="mt-1 text-sm text-gray-900">{{ cs.bvn || 'N/A' }}</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</label>
+                                <p class="mt-1 text-sm text-gray-900">{{ cs.phone_primary }}</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Email</label>
+                                <p class="mt-1 text-sm text-gray-900">{{ cs.email || 'N/A' }}</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Occupation</label>
+                                <p class="mt-1 text-sm text-gray-900">{{ cs.occupation || 'N/A' }}</p>
+                            </div>
+                            <div class="md:col-span-3">
+                                <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider">Address</label>
+                                <p class="mt-1 text-sm text-gray-900">
+                                    {{ cs.address || 'N/A' }}{{ cs.city ? ', ' + cs.city : '' }}{{ cs.state ? ', ' + cs.state : '' }}{{ cs.country ? ', ' + cs.country : '' }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div *ngIf="!app.co_signers || app.co_signers.length === 0" class="text-xs text-gray-400 italic pt-2 border-t border-gray-100">
+                    No co-signer recorded for this application.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
         <!-- Timestamps -->
         <div class="bg-white rounded-lg border border-gray-200 p-4">
             <div class="flex flex-wrap justify-between text-sm text-gray-500">

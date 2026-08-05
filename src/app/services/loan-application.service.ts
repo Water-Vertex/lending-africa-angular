@@ -47,4 +47,5 @@ export class LoanApplicationService {
   updateStatus(id: number, status: string): Observable<LoanApplicationSingleResponse> {
     return this.http.patch<LoanApplicationSingleResponse>(`${this.baseUrl}/${id}/status`, { status });
   }
+
 }

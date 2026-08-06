@@ -1,4 +1,5 @@
 import { Bank } from './bank.model';
+import { User } from './user.model';  
 
 export interface Staff {
   id: number;
@@ -13,6 +14,8 @@ export interface Staff {
   employee_id?: string;
   status: string;
   bank?: Bank;
+  created_by?: number | null;        
+  creator?: User;                   
   created_at?: string;
   updated_at?: string;
 }
@@ -27,7 +30,7 @@ export interface StaffPayload {
   designation?: string;
   employee_id?: string;
   status: string;
-   staff_code?: string; // Added - auto-generated
+  staff_code?: string; // Added - auto-generated
   password?: string; // Added - auto-generated
   regenerate_password?: boolean;
 }

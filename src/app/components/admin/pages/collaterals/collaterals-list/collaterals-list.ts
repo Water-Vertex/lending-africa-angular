@@ -18,6 +18,11 @@ export class CollateralsList implements OnInit {
   filteredCollaterals: Collateral[] = [];
   isLoading = false;
   searchTerm = '';
+  error = '';
+
+  // ✅ Delete confirmation
+  confirmDeleteId: number | null = null;
+  deleting: number | null = null;
 
   constructor(
     private collateralService: CollateralService,
@@ -31,19 +36,21 @@ export class CollateralsList implements OnInit {
 
   loadCollaterals(): void {
     this.isLoading = true;
+    this.error = '';
     this.cdr.detectChanges();
 
     this.collateralService.getCollaterals().subscribe({
       next: (res) => {
         if (res.success && res.data) {
-          this.collaterals = res.data.data;
-    this.filteredCollaterals = [...res.data.data];
+          this.collaterals = res.data.data || [];
+          this.filteredCollaterals = [...this.collaterals];
         }
         this.isLoading = false;
         this.cdr.detectChanges();
       },
       error: (err) => {
         this.isLoading = false;
+        this.error = 'Failed to load collaterals';
         this.cdr.detectChanges();
         this.toast.error('Error', 'Failed to load collaterals');
         console.error('Error loading collaterals:', err);
@@ -70,20 +77,62 @@ export class CollateralsList implements OnInit {
     this.cdr.detectChanges();
   }
 
-  deleteCollateral(id: number): void {
-    if (!confirm('Are you sure you want to delete this collateral?')) return;
+  /**
+   * ✅ Show delete confirmation modal
+   */
+  confirmDelete(id: number): void {
+    this.confirmDeleteId = id;
+    this.cdr.detectChanges();
+  }
+
+  /**
+   * ✅ Cancel delete
+   */
+  cancelDelete(): void {
+    this.confirmDeleteId = null;
+    this.deleting = null;
+    this.cdr.detectChanges();
+  }
+
+  /**
+   * ✅ Execute delete
+   */
+  doDelete(): void {
+    if (!this.confirmDeleteId) return;
+
+    const id = this.confirmDeleteId;
+    this.deleting = id;
+    this.cdr.detectChanges();
 
     this.collateralService.deleteCollateral(id).subscribe({
       next: (res) => {
-        this.toast.success('Success', res.message || 'Collateral deleted successfully');
+        // ✅ Remove from both arrays
         this.collaterals = this.collaterals.filter(c => c.id !== id);
         this.filteredCollaterals = this.filteredCollaterals.filter(c => c.id !== id);
+
+        // ✅ Clear delete state
+        this.deleting = null;
+        this.confirmDeleteId = null;
+
+        this.toast.success('Success', res.message || 'Collateral deleted successfully');
         this.cdr.detectChanges();
       },
       error: (err) => {
-        this.toast.error('Error', err.error?.message || 'Failed to delete collateral');
-        console.error('Error deleting collateral:', err);
+        this.deleting = null;
+        this.confirmDeleteId = null;
         this.cdr.detectChanges();
+
+        let errorMessage = 'Failed to delete collateral';
+        if (err.error?.message) {
+          errorMessage = err.error.message;
+        } else if (err.status === 422) {
+          errorMessage = 'Cannot delete collateral with associated records';
+        } else if (err.status === 500) {
+          errorMessage = 'Server error. Please try again later.';
+        }
+
+        this.toast.error('Error', errorMessage);
+        console.error('Error deleting collateral:', err);
       }
     });
   }

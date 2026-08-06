@@ -4,7 +4,9 @@ import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { StaffService } from '../../../../../services/staff.service';
 import { ToastService } from '../../../../../services/toast.service';
+import { AuthService } from '../../../../../services/auth.service';
 import { Staff } from '../../../../../models/staff.model';
+import { Bank } from '../../../../../models/bank.model';
 
 @Component({
   selector: 'app-staff-list',
@@ -18,33 +20,63 @@ export class StaffList implements OnInit {
   filteredStaff: Staff[] = [];
   isLoading = false;
   searchTerm = '';
+  error = '';
+
+  // ✅ Delete confirmation
+  confirmDeleteId: number | null = null;
+  deleting: number | null = null;
+
+  // 👈 Filter variables
+  selectedStatus: string = '';  // '' = All, 'active', 'inactive'
+  selectedBank: string = '';    // '' = All Banks, or bank ID
+  banks: Bank[] = [];
+  isAdmin = false;
 
   constructor(
     private staffService: StaffService,
     private toast: ToastService,
+    private authService: AuthService,
     private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
+    const currentUser = this.authService.getCurrentUser();
+    this.isAdmin = !(currentUser && currentUser.role && currentUser.role.name === 'Branch Manager');
+    this.loadBanks();
     this.loadStaff();
+  }
+
+  loadBanks(): void {
+    this.staffService.getBanks().subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this.banks = res.data;
+          this.cdr.detectChanges();
+        }
+      },
+      error: () => {
+        console.error('Failed to load banks for filter');
+      }
+    });
   }
 
   loadStaff(): void {
     this.isLoading = true;
+    this.error = '';
     this.cdr.detectChanges();
 
     this.staffService.getStaffList().subscribe({
       next: (res) => {
         if (res.success && res.data) {
-          // 🔥 Create new array references to trigger change detection
           this.staffList = res.data.slice();
-          this.filteredStaff = res.data.slice();
+          this.applyFilters();
         }
         this.isLoading = false;
         this.cdr.detectChanges();
       },
       error: (err) => {
         this.isLoading = false;
+        this.error = 'Failed to load staff';
         this.cdr.detectChanges();
         this.toast.error('Error', 'Failed to load staff');
         console.error('Error loading staff:', err);
@@ -54,15 +86,24 @@ export class StaffList implements OnInit {
 
   refreshData(): void {
     this.searchTerm = '';
+    this.selectedStatus = '';
+    this.selectedBank = '';
     this.loadStaff();
   }
 
-  onSearch(): void {
+  // 👈 Real-time search - called on every input change
+  onSearchChange(): void {
+    this.applyFilters();
+  }
+
+  // 👈 Apply all filters
+  applyFilters(): void {
+    let result = [...this.staffList];
+
+    // 1️⃣ Real-time Search filter (name, email, staff_code, bank)
     const term = this.searchTerm.trim().toLowerCase();
-    if (!term) {
-      this.filteredStaff = this.staffList.slice();
-    } else {
-      this.filteredStaff = this.staffList.filter(s =>
+    if (term) {
+      result = result.filter(s =>
         s.first_name.toLowerCase().includes(term) ||
         s.last_name.toLowerCase().includes(term) ||
         s.email.toLowerCase().includes(term) ||
@@ -70,30 +111,85 @@ export class StaffList implements OnInit {
         (s.bank?.name || '').toLowerCase().includes(term)
       );
     }
+
+    // 2️⃣ Status filter
+    if (this.selectedStatus) {
+      result = result.filter(s => s.status === this.selectedStatus);
+    }
+
+    // 3️⃣ Bank filter
+    if (this.selectedBank) {
+      result = result.filter(s => s.bank_id === Number(this.selectedBank));
+    }
+
+    this.filteredStaff = result;
     this.cdr.detectChanges();
   }
 
-  deleteStaff(id: number): void {
-    if (!confirm('Are you sure you want to delete this staff member?')) return;
+  // 👈 Reset filters
+  resetFilters(): void {
+    this.searchTerm = '';
+    this.selectedStatus = '';
+    this.selectedBank = '';
+    this.applyFilters();
+    this.toast.success('Success', 'Filters reset successfully');
+  }
 
-    this.isLoading = true;
+  // 👈 Get unique banks for filter dropdown
+  getUniqueBanks(): Bank[] {
+    const bankMap = new Map<number, Bank>();
+    this.staffList.forEach(s => {
+      if (s.bank && !bankMap.has(s.bank.id)) {
+        bankMap.set(s.bank.id, s.bank);
+      }
+    });
+    return Array.from(bankMap.values());
+  }
+
+  confirmDelete(id: number): void {
+    this.confirmDeleteId = id;
+    this.cdr.detectChanges();
+  }
+
+  cancelDelete(): void {
+    this.confirmDeleteId = null;
+    this.deleting = null;
+    this.cdr.detectChanges();
+  }
+
+  doDelete(): void {
+    if (!this.confirmDeleteId) return;
+
+    this.deleting = this.confirmDeleteId;
     this.cdr.detectChanges();
 
-    this.staffService.deleteStaff(id).subscribe({
+    this.staffService.deleteStaff(this.confirmDeleteId).subscribe({
       next: (res) => {
+        const deletedId = this.confirmDeleteId;
+        
+        this.staffList = this.staffList.filter(s => s.id !== deletedId);
+        this.applyFilters();
+        
+        this.confirmDeleteId = null;
+        this.deleting = null;
+        
         this.toast.success('Success', res.message || 'Staff deleted successfully');
-        
-        // 🔥 Remove from local arrays directly
-        this.staffList = this.staffList.filter(s => s.id !== id);
-        this.filteredStaff = this.filteredStaff.filter(s => s.id !== id);
-        
-        this.isLoading = false;
         this.cdr.detectChanges();
       },
       error: (err) => {
-        this.isLoading = false;
+        this.deleting = null;
         this.cdr.detectChanges();
-        this.toast.error('Error', err.error?.message || 'Failed to delete staff');
+        
+        let errorMessage = 'Failed to delete staff';
+        if (err.error?.message) {
+          errorMessage = err.error.message;
+        } else if (err.status === 422) {
+          errorMessage = 'Cannot delete staff with associated records';
+        } else if (err.status === 500) {
+          errorMessage = 'Server error. Please try again later.';
+        }
+        
+        this.toast.error('Error', errorMessage);
         console.error('Error deleting staff:', err);
       }
     });

@@ -6,11 +6,11 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { UserService } from '../../../../../services/user.service';
 import { RoleService } from '../../../../../services/role.service';
-import { BankService } from '../../../../../services/bank.service'; // Add this
+import { BankService } from '../../../../../services/bank.service';
 import { ToastService } from '../../../../../services/toast.service';
 import { UserPayload } from '../../../../../models/user.model';
 import { Role } from '../../../../../models/role.model';
-import { Bank } from '../../../../../models/bank.model'; // Add this
+import { Bank } from '../../../../../models/bank.model';
 
 @Component({
   selector: 'app-user-add',
@@ -22,52 +22,82 @@ export class UserAdd implements OnInit {
 
   form: UserPayload = {
     role_id: null,
-    bank_id: null,  // Add this
-    branch: null,
-    first_name: '',
-    last_name: '',
-    email: '',
-    phone: '',
-    password: '',
-    status: 'active'
-  };
-
-  roles: Role[] = [];
-  banks: Bank[] = [];  // Add this
-  isSubmitting = false;
-  isLoadingRoles = false;
-  isLoadingBanks = false;  // Add this
-  errors: { [key: string]: string[] } = {};
-
-  constructor(
-    private userService: UserService,
-    private roleService: RoleService,
-    private bankService: BankService,  // Add this
-    private toast: ToastService,
-    private router: Router,
-    private cdr: ChangeDetectorRef
-  ) {}
-
-  ngOnInit(): void {
-      this.resetForm();
-    this.loadRoles();
-    this.loadBanks();  // Add this
-  }
-
-  resetForm(): void {
-  this.form = {
-    role_id: null,
     bank_id: null,
     branch: null,
     first_name: '',
     last_name: '',
     email: '',
     phone: '',
-    password: '',
+    password: '',  // Auto-generated
     status: 'active'
   };
-  this.errors = {};
-}
+
+  roles: Role[] = [];
+  banks: Bank[] = [];
+  isSubmitting = false;
+  isLoadingRoles = false;
+  isLoadingBanks = false;
+  errors: { [key: string]: string[] } = {};
+
+  // 👈 NEW: Auto-generated password variables
+  generatedPassword = '';
+  showPassword = false;
+
+  constructor(
+    private userService: UserService,
+    private roleService: RoleService,
+    private bankService: BankService,
+    private toast: ToastService,
+    private router: Router,
+    private cdr: ChangeDetectorRef
+  ) {}
+
+  ngOnInit(): void {
+    this.resetForm();
+    this.loadRoles();
+    this.loadBanks();
+    this.generatePassword();  // 👈 Generate password on load
+  }
+
+  resetForm(): void {
+    this.form = {
+      role_id: null,
+      bank_id: null,
+      branch: null,
+      first_name: '',
+      last_name: '',
+      email: '',
+      phone: '',
+      password: '',
+      status: 'active'
+    };
+    this.errors = {};
+    this.generatePassword();  // 👈 Generate new password on reset
+  }
+
+  // 👈 NEW: Generate random password
+  generatePassword(): void {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let password = '';
+    for (let i = 0; i < 10; i++) {
+      password += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    this.generatedPassword = password;
+    this.form.password = password;  // 👈 Set form password
+    this.cdr.detectChanges();
+  }
+
+  // 👈 NEW: Regenerate password
+  regeneratePassword(): void {
+    this.generatePassword();
+    this.toast.success('Success', 'Password regenerated successfully');
+  }
+
+  // 👈 NEW: Toggle password visibility
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
+    this.cdr.detectChanges();
+  }
 
   loadRoles(): void {
     this.isLoadingRoles = true;
@@ -87,7 +117,6 @@ export class UserAdd implements OnInit {
     });
   }
 
-  // Add this method
   loadBanks(): void {
     this.isLoadingBanks = true;
     this.bankService.getBanks().subscribe({
@@ -110,6 +139,11 @@ export class UserAdd implements OnInit {
     if (!this.form.role_id) {
       this.toast.error('Error', 'Please select a role');
       return;
+    }
+
+    // 👈 Ensure password is set
+    if (!this.form.password) {
+      this.generatePassword();
     }
 
     this.isSubmitting = true;

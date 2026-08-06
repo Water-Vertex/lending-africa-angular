@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -31,7 +31,8 @@ export class BankEdit implements OnInit {
     private bankService: BankService,
     private toast: ToastService,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private cdr: ChangeDetectorRef  // ✅ Added ChangeDetectorRef
   ) {}
 
   /**
@@ -49,6 +50,7 @@ export class BankEdit implements OnInit {
    */
   loadBank(): void {
     this.isLoading = true;
+    this.cdr.detectChanges(); // ✅ Force detect changes
     
     this.bankService.getBank(this.bankId).subscribe({
       next: (res) => {
@@ -61,11 +63,13 @@ export class BankEdit implements OnInit {
             status: res.data.status
           };
         }
+        this.cdr.detectChanges(); // ✅ Force detect changes after data load
       },
       error: (err) => {
         this.isLoading = false;
         this.toast.error('Error', 'Failed to load bank');
         console.error('Error loading bank:', err);
+        this.cdr.detectChanges(); // ✅ Force detect changes on error
       }
     });
   }
@@ -84,6 +88,7 @@ export class BankEdit implements OnInit {
     // Set loading state and clear previous errors
     this.isSubmitting = true;
     this.errors = {};
+    this.cdr.detectChanges(); // ✅ Force detect changes
 
     // Call API to update bank
     this.bankService.updateBank(this.bankId, this.form).subscribe({
@@ -91,6 +96,7 @@ export class BankEdit implements OnInit {
         // Success - redirect to bank list
         this.isSubmitting = false;
         this.toast.success('Success', res.message || 'Bank updated successfully');
+        this.cdr.detectChanges(); // ✅ Force detect changes
         this.router.navigate(['/admin/banks']);
       },
       error: (err) => {
@@ -104,6 +110,7 @@ export class BankEdit implements OnInit {
           // General error
           this.toast.error('Error', 'Failed to update bank');
         }
+        this.cdr.detectChanges(); // ✅ Force detect changes on error
       }
     });
   }

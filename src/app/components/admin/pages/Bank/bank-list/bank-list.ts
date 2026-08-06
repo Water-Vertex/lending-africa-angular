@@ -18,6 +18,11 @@ export class BankList implements OnInit {
   filteredBanks: Bank[] = [];
   isLoading = false;
   searchTerm = '';
+  error = ''; // ✅ Added error property
+
+  // Delete confirmation
+  confirmDeleteId: number | null = null;
+  deleting: number | null = null;
 
   constructor(
     private bankService: BankService,
@@ -31,6 +36,7 @@ export class BankList implements OnInit {
 
   loadBanks(): void {
     this.isLoading = true;
+    this.error = ''; // ✅ Clear error
     this.cdr.detectChanges();
 
     this.bankService.getBanks().subscribe({
@@ -44,6 +50,7 @@ export class BankList implements OnInit {
       },
       error: (err) => {
         this.isLoading = false;
+        this.error = 'Failed to load banks'; // ✅ Set error
         this.cdr.detectChanges();
         this.toast.error('Error', 'Failed to load banks');
         console.error('Error loading banks:', err);
@@ -69,17 +76,43 @@ export class BankList implements OnInit {
     this.cdr.detectChanges();
   }
 
-  deleteBank(id: number): void {
-    if (!confirm('Are you sure you want to delete this bank?')) return;
+  /**
+   * ✅ Show delete confirmation modal
+   */
+  confirmDelete(id: number): void {
+    this.confirmDeleteId = id;
+    this.cdr.detectChanges();
+  }
 
-    this.bankService.deleteBank(id).subscribe({
+  /**
+   * ✅ Cancel delete
+   */
+  cancelDelete(): void {
+    this.confirmDeleteId = null;
+    this.deleting = null;
+    this.cdr.detectChanges();
+  }
+
+  /**
+   * ✅ Execute delete
+   */
+  doDelete(): void {
+    if (!this.confirmDeleteId) return;
+
+    this.deleting = this.confirmDeleteId;
+    this.cdr.detectChanges();
+
+    this.bankService.deleteBank(this.confirmDeleteId).subscribe({
       next: (res) => {
         this.toast.success('Success', res.message || 'Bank deleted successfully');
-        this.banks = this.banks.filter(b => b.id !== id);
-        this.filteredBanks = this.filteredBanks.filter(b => b.id !== id);
+        this.banks = this.banks.filter(b => b.id !== this.confirmDeleteId);
+        this.filteredBanks = this.filteredBanks.filter(b => b.id !== this.confirmDeleteId);
+        this.confirmDeleteId = null;
+        this.deleting = null;
         this.cdr.detectChanges();
       },
       error: (err) => {
+        this.deleting = null;
         this.toast.error('Error', err.error?.message || 'Failed to delete bank');
         console.error('Error deleting bank:', err);
         this.cdr.detectChanges();

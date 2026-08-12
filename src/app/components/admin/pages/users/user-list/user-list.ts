@@ -8,9 +8,9 @@ import { UserService } from '../../../../../services/user.service';
 import { ToastService } from '../../../../../services/toast.service';
 import { User } from '../../../../../models/user.model';
 import { Role } from '../../../../../models/role.model';
-import { Bank } from '../../../../../models/bank.model';
+// import { Bank } from '../../../../../models/bank.model';
 import { RoleService } from '../../../../../services/role.service';
-import { BankService } from '../../../../../services/bank.service';
+// import { BankService } from '../../../../../services/bank.service';
 
 @Component({
   selector: 'app-user-list',
@@ -30,23 +30,23 @@ export class UserList implements OnInit {
   confirmDeleteId: number | null = null;
   deleting: number | null = null;
 
-  // 👈 NEW: Filter variables
+  // 👈 Filter variables
   selectedRole: string = '';      // '' = All Roles
-  selectedBank: string = '';      // '' = All Banks
+  // selectedBank: string = '';      // '' = All Banks
   roles: Role[] = [];
-  banks: Bank[] = [];
+  // banks: Bank[] = [];
 
   constructor(
     private userService: UserService,
     private roleService: RoleService,
-    private bankService: BankService,
+    // private bankService: BankService,
     private toast: ToastService,
     private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
     this.loadRoles();
-    this.loadBanks();
+    // this.loadBanks();
     this.loadUsers();
   }
 
@@ -64,19 +64,19 @@ export class UserList implements OnInit {
     });
   }
 
-  loadBanks(): void {
-    this.bankService.getBanks().subscribe({
-      next: (res) => {
-        if (res.success && res.data) {
-          this.banks = res.data;
-          this.cdr.detectChanges();
-        }
-      },
-      error: () => {
-        console.error('Failed to load banks for filter');
-      }
-    });
-  }
+  // loadBanks(): void {
+  //   this.bankService.getBanks().subscribe({
+  //     next: (res) => {
+  //       if (res.success && res.data) {
+  //         this.banks = res.data;
+  //         this.cdr.detectChanges();
+  //       }
+  //     },
+  //     error: () => {
+  //       console.error('Failed to load banks for filter');
+  //     }
+  //   });
+  // }
 
   loadUsers(): void {
     this.isLoading = true;
@@ -105,16 +105,16 @@ export class UserList implements OnInit {
   refreshData(): void {
     this.searchTerm = '';
     this.selectedRole = '';
-    this.selectedBank = '';
+    // this.selectedBank = '';
     this.loadUsers();
   }
 
-  // 👈 NEW: Real-time search
+  // 👈 Real-time search
   onSearchChange(): void {
     this.applyFilters();
   }
 
-  // 👈 NEW: Apply all filters
+  // 👈 Apply all filters
   applyFilters(): void {
     let result = [...this.users];
 
@@ -125,8 +125,8 @@ export class UserList implements OnInit {
         u.first_name.toLowerCase().includes(term) ||
         u.last_name.toLowerCase().includes(term) ||
         u.email.toLowerCase().includes(term) ||
-        (u.role?.name || '').toLowerCase().includes(term) ||
-        (u.bank?.name || '').toLowerCase().includes(term)
+        (u.role?.name || '').toLowerCase().includes(term)
+        // || (u.bank?.name || '').toLowerCase().includes(term)
       );
     }
 
@@ -135,20 +135,20 @@ export class UserList implements OnInit {
       result = result.filter(u => u.role_id === Number(this.selectedRole));
     }
 
-    // 3️⃣ Bank filter
-    if (this.selectedBank) {
-      result = result.filter(u => u.bank_id === Number(this.selectedBank));
-    }
+    // 3️⃣ Bank filter (disabled for now)
+    // if (this.selectedBank) {
+    //   result = result.filter(u => u.bank_id === Number(this.selectedBank));
+    // }
 
     this.filteredUsers = result;
     this.cdr.detectChanges();
   }
 
-  // 👈 NEW: Reset filters
+  // 👈 Reset filters
   resetFilters(): void {
     this.searchTerm = '';
     this.selectedRole = '';
-    this.selectedBank = '';
+    // this.selectedBank = '';
     this.applyFilters();
     this.toast.success('Success', 'Filters reset successfully');
   }

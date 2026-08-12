@@ -1,3 +1,5 @@
+<!-- src/app/components/staff/pages/profile/profile-edit/profile-edit.html -->
+
 <div class="bg-white rounded-lg border border-gray-200 p-6 mb-6">
   <h1 class="text-2xl font-bold text-gray-900">My Profile</h1>
   <p class="text-gray-600 mt-1">Update your account information</p>
@@ -9,10 +11,6 @@
 </div>
 
 <div *ngIf="!isLoading" class="space-y-6">
-<!-- 
-  <div *ngIf="successMessage" class="bg-green-50 border border-green-200 text-green-700 text-sm rounded-lg px-4 py-3">
-    <i class="fas fa-check-circle mr-2"></i>{{ successMessage }}
-  </div> -->
 
   <div *ngIf="errors['general']" class="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-4 py-3">
     <i class="fas fa-exclamation-circle mr-2"></i>{{ errors['general'][0] }}
@@ -32,15 +30,17 @@
             class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm font-mono font-semibold text-gray-900 cursor-not-allowed">
         </div>
 
-        <!-- Bank - LOCKED -->
+        <!-- Branch Name - LOCKED (Replaced Bank) -->
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-2">
-            Bank <span class="text-xs text-gray-500">(Cannot be changed)</span>
+            Branch <span class="text-xs text-gray-500">(Cannot be changed)</span>
           </label>
-          <input type="text" [value]="profile?.bank?.name" disabled
+          <input type="text" [value]="profile?.branch_name || 'N/A'" disabled
             class="w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm text-gray-900 cursor-not-allowed">
         </div>
 
+        <!-- Branch Name - Editable (Removed this since branch is locked) -->
+        <!-- 
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-2">Branch Name</label>
           <input type="text" name="branch_name" [(ngModel)]="form.branch_name"
@@ -48,6 +48,7 @@
             [class.border-red-300]="errors['branch_name']">
           <p *ngIf="errors['branch_name']" class="mt-2 text-xs text-red-600">{{ errors['branch_name'][0] }}</p>
         </div>
+        -->
 
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-2">First Name <span class="text-red-500">*</span></label>
@@ -89,54 +90,9 @@
           <p *ngIf="errors['designation']" class="mt-2 text-xs text-red-600">{{ errors['designation'][0] }}</p>
         </div>
 
-
-
       </div>
 
-      <!-- Password change -->
-      <div class="border-t border-gray-200 pt-6">
-        <label class="flex items-center space-x-2 cursor-pointer">
-          <input type="checkbox" [(ngModel)]="changePassword" name="changePassword"
-            class="rounded border-gray-300 text-[#007B77] focus:ring-[#007B77]">
-          <span class="text-sm font-medium text-gray-700">Change Password</span>
-        </label>
-
-        <div *ngIf="changePassword" class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Current Password</label>
-            <div class="relative">
-              <input [type]="showCurrentPassword ? 'text' : 'password'" name="current_password"
-                [(ngModel)]="current_password"
-                class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm pr-12 focus:outline-none focus:ring-2 focus:ring-[#007B77] focus:border-[#007B77]">
-              <button type="button" (click)="toggleCurrentPassword()"
-                class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500 hover:text-[#007B77]">
-                <i [ngClass]="showCurrentPassword ? 'fas fa-eye-slash' : 'fas fa-eye'" class="text-sm"></i>
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">New Password</label>
-            <div class="relative">
-              <input [type]="showNewPassword ? 'text' : 'password'" name="new_password"
-                [(ngModel)]="new_password"
-                class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm pr-12 focus:outline-none focus:ring-2 focus:ring-[#007B77] focus:border-[#007B77]">
-              <button type="button" (click)="toggleNewPassword()"
-                class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500 hover:text-[#007B77]">
-                <i [ngClass]="showNewPassword ? 'fas fa-eye-slash' : 'fas fa-eye'" class="text-sm"></i>
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Confirm New Password</label>
-            <input type="password" name="new_password_confirmation" [(ngModel)]="new_password_confirmation"
-              class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#007B77] focus:border-[#007B77]">
-          </div>
-
-          <p *ngIf="errors['new_password']" class="text-xs text-red-600 md:col-span-2">{{ errors['new_password'][0] }}</p>
-        </div>
-      </div>
+      
 
       <div class="flex justify-end space-x-3 pt-6 border-t border-gray-200">
         <button type="submit" [disabled]="isSubmitting"

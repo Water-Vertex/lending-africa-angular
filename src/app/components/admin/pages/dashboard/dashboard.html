@@ -1,8 +1,6 @@
 <div class="p-4 lg:p-6 space-y-6">
 
-  <!-- ============================================================
-       HEADER
-  ============================================================ -->
+  <!-- HEADER -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div>
       <h1 class="text-xl lg:text-2xl font-bold text-gray-900">Dashboard</h1>
@@ -18,9 +16,7 @@
     <i class="fas fa-exclamation-triangle"></i> {{ error }}
   </div>
 
-  <!-- ============================================================
-       TOP STAT CARDS — 4 primary metrics
-  ============================================================ -->
+  <!-- TOP STAT CARDS -->
   <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
 
     <!-- Total Customers -->
@@ -69,7 +65,7 @@
           <span><span class="font-semibold text-green-600">{{ stats.approved_loans }}</span> Approved</span>
           <span><span class="font-semibold text-red-500">{{ stats.rejected_loans }}</span> Rejected</span>
         </div>
-        <a routerLink="/admin/loan-applications" class="text-xs font-semibold text-blue-600 hover:underline">
+        <a routerLink="/admin/loan-applications/list" class="text-xs font-semibold text-blue-600 hover:underline">
           View all <i class="fas fa-arrow-right ml-1 text-[10px]"></i>
         </a>
       </div>
@@ -92,7 +88,7 @@
       <p class="text-sm text-gray-500">Total Disbursed</p>
       <div class="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between">
         <span class="text-xs text-gray-500">Repaid: <span class="font-semibold text-gray-700">{{ formatCurrency(stats.total_repaid) }}</span></span>
-        <a routerLink="/admin/disbursements" class="text-xs font-semibold text-purple-600 hover:underline">
+        <a routerLink="/admin/loan-applications/list" class="text-xs font-semibold text-purple-600 hover:underline">
           View all <i class="fas fa-arrow-right ml-1 text-[10px]"></i>
         </a>
       </div>
@@ -120,25 +116,113 @@
       </div>
     </div>
 
+    <!-- Loan Inquiries -->
+    <div class="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-md transition-shadow duration-200">
+      <div class="flex items-center justify-between mb-3">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-amber-50">
+          <i class="fas fa-envelope-open-text text-amber-600"></i>
+        </div>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700">
+          {{ stats.pending_inquiries }} Pending
+        </span>
+      </div>
+      <div class="text-2xl font-bold text-gray-900 mb-1">
+        <span *ngIf="!loading">{{ stats.total_inquiries | number }}</span>
+        <span *ngIf="loading" class="animate-pulse bg-gray-200 rounded w-16 h-8 inline-block"></span>
+      </div>
+      <p class="text-sm text-gray-500">Loan Inquiries</p>
+      <div class="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between">
+        <div class="flex items-center gap-3 text-xs text-gray-500">
+          <span><span class="font-semibold text-blue-600">{{ stats.email_sent_inquiries }}</span> Email Sent</span>
+        </div>
+        <a routerLink="/admin/loan-inquiries" class="text-xs font-semibold text-amber-600 hover:underline">
+          View all <i class="fas fa-arrow-right ml-1 text-[10px]"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- KYC Documents -->
+    <div class="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-md transition-shadow duration-200">
+      <div class="flex items-center justify-between mb-3">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-purple-50">
+          <i class="fas fa-file-shield text-purple-600"></i>
+        </div>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-yellow-50 text-yellow-700">
+          {{ stats.pending_documents }} Pending
+        </span>
+      </div>
+      <div class="text-2xl font-bold text-gray-900 mb-1">
+        <span *ngIf="!loading">{{ stats.total_documents | number }}</span>
+        <span *ngIf="loading" class="animate-pulse bg-gray-200 rounded w-16 h-8 inline-block"></span>
+      </div>
+      <p class="text-sm text-gray-500">KYC Documents</p>
+      <div class="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between">
+        <span class="text-xs text-gray-500">Pending verification</span>
+        <a routerLink="/admin/customers/list" class="text-xs font-semibold text-purple-600 hover:underline">
+          View all <i class="fas fa-arrow-right ml-1 text-[10px]"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Total Staff -->
+    <div class="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-md transition-shadow duration-200">
+      <div class="flex items-center justify-between mb-3">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-teal-50">
+          <i class="fas fa-user-tie text-teal-600"></i>
+        </div>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-100 text-teal-700">
+          Staff
+        </span>
+      </div>
+      <div class="text-2xl font-bold text-gray-900 mb-1">
+        <span *ngIf="!loading">{{ stats.total_staff | number }}</span>
+        <span *ngIf="loading" class="animate-pulse bg-gray-200 rounded w-12 h-8 inline-block"></span>
+      </div>
+      <p class="text-sm text-gray-500">Total Staff</p>
+      <div class="mt-4 pt-4 border-t border-gray-100 flex items-center justify-end">
+        <a routerLink="/admin/staff" class="text-xs font-semibold text-teal-600 hover:underline">
+          Manage <i class="fas fa-arrow-right ml-1 text-[10px]"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Blacklisted Customers -->
+    <div class="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-md transition-shadow duration-200">
+      <div class="flex items-center justify-between mb-3">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-red-50">
+          <i class="fas fa-user-slash text-red-500"></i>
+        </div>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-red-100 text-red-700">
+          Blacklisted
+        </span>
+      </div>
+      <div class="text-2xl font-bold text-red-600 mb-1">
+        <span *ngIf="!loading">{{ stats.blacklisted | number }}</span>
+        <span *ngIf="loading" class="animate-pulse bg-gray-200 rounded w-12 h-8 inline-block"></span>
+      </div>
+      <p class="text-sm text-gray-500">Blacklisted Customers</p>
+      <div class="mt-4 pt-4 border-t border-gray-100 flex items-center justify-end">
+        <a routerLink="/admin/customers/list" class="text-xs font-semibold text-red-500 hover:underline">
+          View all <i class="fas fa-arrow-right ml-1 text-[10px]"></i>
+        </a>
+      </div>
+    </div>
+
   </div>
 
-  <!-- ============================================================
-       SECOND ROW — Application Pipeline + Financial Summary
-  ============================================================ -->
+  <!-- SECOND ROW — Application Pipeline + Financial Summary -->
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
     <!-- Application Pipeline -->
     <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 p-5">
       <h3 class="text-base font-bold text-gray-900 mb-4">Application Pipeline</h3>
-
       <div class="space-y-4">
-
         @for (item of [
-          { label: 'Disbursed', count: stats.disbursed_loans, total: stats.total_applications, color: '#4CAF50', bg: '#E8F5E9' },
-          { label: 'Approved', count: stats.approved_loans, total: stats.total_applications, color: '#2196F3', bg: '#E3F2FD' },
+          { label: 'Disbursed',    count: stats.disbursed_loans,     total: stats.total_applications, color: '#4CAF50', bg: '#E8F5E9' },
+          { label: 'Approved',     count: stats.approved_loans,      total: stats.total_applications, color: '#2196F3', bg: '#E3F2FD' },
           { label: 'Under Review', count: stats.pending_applications, total: stats.total_applications, color: '#FF9800', bg: '#FFF3E0' },
-          { label: 'Rejected', count: stats.rejected_loans, total: stats.total_applications, color: '#F44336', bg: '#FFEBEE' },
-          { label: 'Closed', count: stats.closed_loans, total: stats.total_applications, color: '#9E9E9E', bg: '#F5F5F5' }
+          { label: 'Rejected',     count: stats.rejected_loans,      total: stats.total_applications, color: '#F44336', bg: '#FFEBEE' },
+          { label: 'Closed',       count: stats.closed_loans,        total: stats.total_applications, color: '#9E9E9E', bg: '#F5F5F5' }
         ]; track item.label) {
           <div>
             <div class="flex items-center justify-between mb-1.5">
@@ -162,20 +246,17 @@
             </div>
           </div>
         }
-
       </div>
     </div>
 
     <!-- Financial Summary -->
     <div class="bg-[#263238] rounded-xl p-5 text-white">
       <h3 class="text-base font-bold text-white mb-4">Financial Summary</h3>
-
       <div class="space-y-3">
         <div class="bg-white/10 rounded-lg p-4">
           <p class="text-xs text-white/50 mb-1">Total Disbursed</p>
           <p class="text-2xl font-bold text-[#4CAF50]">{{ formatCurrency(stats.total_disbursed) }}</p>
         </div>
-
         <div class="grid grid-cols-2 gap-3">
           <div class="bg-white/10 rounded-lg p-3">
             <p class="text-[11px] text-white/50 mb-1">Total Repaid</p>
@@ -186,7 +267,6 @@
             <p class="text-lg font-bold text-amber-400">{{ formatCurrency(stats.pending_repayments) }}</p>
           </div>
         </div>
-
         <div class="bg-white/10 rounded-lg p-3">
           <div class="flex justify-between items-center mb-2">
             <p class="text-[11px] text-white/50">Recovery Rate</p>
@@ -201,14 +281,31 @@
             ></div>
           </div>
         </div>
+
+        <!-- Inquiries Summary -->
+        <div class="bg-white/10 rounded-lg p-3">
+          <p class="text-[11px] text-white/50 mb-2">Loan Inquiries</p>
+          <div class="flex items-center justify-between">
+            <div class="text-center">
+              <p class="text-lg font-bold text-white">{{ stats.total_inquiries }}</p>
+              <p class="text-[10px] text-white/50">Total</p>
+            </div>
+            <div class="text-center">
+              <p class="text-lg font-bold text-amber-400">{{ stats.pending_inquiries }}</p>
+              <p class="text-[10px] text-white/50">Pending</p>
+            </div>
+            <div class="text-center">
+              <p class="text-lg font-bold text-blue-300">{{ stats.email_sent_inquiries }}</p>
+              <p class="text-[10px] text-white/50">Email Sent</p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
   </div>
 
-  <!-- ============================================================
-       BOTTOM ROW — Customer Breakdown + Quick Actions
-  ============================================================ -->
+  <!-- BOTTOM ROW -->
   <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
 
     <!-- Customer Breakdown -->
@@ -220,7 +317,10 @@
             <div class="w-8 h-8 rounded-lg flex items-center justify-center bg-green-100">
               <i class="fas fa-user text-green-600"></i>
             </div>
-            <span class="text-sm font-medium text-gray-700">Personal</span>
+            <div>
+              <span class="text-sm font-medium text-gray-700">Personal</span>
+              <p class="text-xs text-gray-400">Individual customers</p>
+            </div>
           </div>
           <span class="font-bold text-gray-900">{{ stats.personal_customers }}</span>
         </div>
@@ -229,16 +329,34 @@
             <div class="w-8 h-8 rounded-lg flex items-center justify-center bg-blue-100">
               <i class="fas fa-briefcase text-blue-600"></i>
             </div>
-            <span class="text-sm font-medium text-gray-700">SME</span>
+            <div>
+              <span class="text-sm font-medium text-gray-700">SME</span>
+              <p class="text-xs text-gray-400">Business customers</p>
+            </div>
           </div>
           <span class="font-bold text-gray-900">{{ stats.sme_customers }}</span>
+        </div>
+        <div class="flex items-center justify-between p-3 rounded-lg bg-yellow-50">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center bg-yellow-100">
+              <i class="fas fa-user-check text-yellow-600"></i>
+            </div>
+            <div>
+              <span class="text-sm font-medium text-gray-700">Active</span>
+              <p class="text-xs text-gray-400">Currently active</p>
+            </div>
+          </div>
+          <span class="font-bold text-gray-900">{{ stats.active_customers }}</span>
         </div>
         <div class="flex items-center justify-between p-3 rounded-lg bg-red-50">
           <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-lg flex items-center justify-center bg-red-100">
               <i class="fas fa-ban text-red-500"></i>
             </div>
-            <span class="text-sm font-medium text-gray-700">Blacklisted</span>
+            <div>
+              <span class="text-sm font-medium text-gray-700">Blacklisted</span>
+              <p class="text-xs text-gray-400">Restricted access</p>
+            </div>
           </div>
           <span class="font-bold text-red-600">{{ stats.blacklisted }}</span>
         </div>
@@ -248,19 +366,28 @@
     <!-- Loan Status Summary -->
     <div class="bg-white rounded-xl border border-gray-200 p-5">
       <h3 class="text-base font-bold text-gray-900 mb-4">Loan Status Summary</h3>
-      <div class="space-y-3">
+      <div class="space-y-2">
         @for (item of [
-          { label: 'Disbursed', value: stats.disbursed_loans, cls: 'bg-green-50 text-green-700' },
-          { label: 'Approved', value: stats.approved_loans, cls: 'bg-blue-50 text-blue-700' },
-          { label: 'Under Review', value: stats.pending_applications, cls: 'bg-amber-50 text-amber-700' },
-          { label: 'Rejected', value: stats.rejected_loans, cls: 'bg-red-50 text-red-700' },
-          { label: 'Closed', value: stats.closed_loans, cls: 'bg-gray-50 text-gray-700' }
+          { label: 'Disbursed',    value: stats.disbursed_loans,     cls: 'bg-green-50 text-green-700',  dot: '#4CAF50' },
+          { label: 'Approved',     value: stats.approved_loans,      cls: 'bg-blue-50 text-blue-700',    dot: '#2196F3' },
+          { label: 'Under Review', value: stats.pending_applications, cls: 'bg-amber-50 text-amber-700',  dot: '#FF9800' },
+          { label: 'Rejected',     value: stats.rejected_loans,      cls: 'bg-red-50 text-red-700',      dot: '#F44336' },
+          { label: 'Closed',       value: stats.closed_loans,        cls: 'bg-gray-50 text-gray-700',    dot: '#9E9E9E' }
         ]; track item.label) {
-          <div class="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
-            <span class="text-sm text-gray-600">{{ item.label }}</span>
+          <div class="flex items-center justify-between py-2.5 border-b border-gray-50 last:border-0">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full" [style.background]="item.dot"></span>
+              <span class="text-sm text-gray-600">{{ item.label }}</span>
+            </div>
             <span class="text-sm font-bold px-2.5 py-0.5 rounded-full {{ item.cls }}">{{ item.value }}</span>
           </div>
         }
+      </div>
+
+      <!-- Total -->
+      <div class="mt-4 pt-4 border-t border-gray-200 flex items-center justify-between">
+        <span class="text-sm font-semibold text-gray-700">Total Applications</span>
+        <span class="text-sm font-bold text-gray-900">{{ stats.total_applications }}</span>
       </div>
     </div>
 
@@ -269,15 +396,7 @@
       <h3 class="text-base font-bold text-gray-900 mb-4">Quick Actions</h3>
       <div class="grid grid-cols-2 gap-3">
 
-        <a routerLink="/admin/loan-applications/create"
-           class="flex flex-col items-center gap-2 p-4 rounded-lg border-2 border-dashed border-gray-200 hover:border-[#4CAF50] hover:bg-green-50 transition-all duration-200 group">
-          <div class="w-9 h-9 rounded-lg flex items-center justify-center bg-green-50 group-hover:bg-green-100 transition">
-            <i class="fas fa-plus text-green-600"></i>
-          </div>
-          <span class="text-xs font-semibold text-gray-600 text-center leading-tight">New Application</span>
-        </a>
-
-        <a routerLink="/admin/customers/create"
+        <a routerLink="/admin/customers/add"
            class="flex flex-col items-center gap-2 p-4 rounded-lg border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all duration-200 group">
           <div class="w-9 h-9 rounded-lg flex items-center justify-center bg-blue-50 group-hover:bg-blue-100 transition">
             <i class="fas fa-user-plus text-blue-600"></i>
@@ -285,20 +404,44 @@
           <span class="text-xs font-semibold text-gray-600 text-center leading-tight">Add Customer</span>
         </a>
 
-        <a routerLink="/admin/payments"
-           class="flex flex-col items-center gap-2 p-4 rounded-lg border-2 border-dashed border-gray-200 hover:border-amber-400 hover:bg-amber-50 transition-all duration-200 group">
-          <div class="w-9 h-9 rounded-lg flex items-center justify-center bg-amber-50 group-hover:bg-amber-100 transition">
-            <i class="fas fa-money-bill-wave text-amber-600"></i>
+        <a routerLink="/admin/loan-applications/list"
+           class="flex flex-col items-center gap-2 p-4 rounded-lg border-2 border-dashed border-gray-200 hover:border-[#4CAF50] hover:bg-green-50 transition-all duration-200 group">
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center bg-green-50 group-hover:bg-green-100 transition">
+            <i class="fas fa-file-alt text-green-600"></i>
           </div>
-          <span class="text-xs font-semibold text-gray-600 text-center leading-tight">Record Payment</span>
+          <span class="text-xs font-semibold text-gray-600 text-center leading-tight">Applications</span>
         </a>
 
-        <a routerLink="/admin/reports/loans"
-           class="flex flex-col items-center gap-2 p-4 rounded-lg border-2 border-dashed border-gray-200 hover:border-gray-400 hover:bg-gray-50 transition-all duration-200 group">
-          <div class="w-9 h-9 rounded-lg flex items-center justify-center bg-gray-100 group-hover:bg-gray-200 transition">
-            <i class="fas fa-chart-bar text-gray-600"></i>
+        <a routerLink="/admin/loan-inquiries"
+           class="flex flex-col items-center gap-2 p-4 rounded-lg border-2 border-dashed border-gray-200 hover:border-amber-400 hover:bg-amber-50 transition-all duration-200 group">
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center bg-amber-50 group-hover:bg-amber-100 transition">
+            <i class="fas fa-envelope-open-text text-amber-600"></i>
           </div>
-          <span class="text-xs font-semibold text-gray-600 text-center leading-tight">View Reports</span>
+          <span class="text-xs font-semibold text-gray-600 text-center leading-tight">Inquiries</span>
+        </a>
+
+        <a routerLink="/admin/loan-products/list"
+           class="flex flex-col items-center gap-2 p-4 rounded-lg border-2 border-dashed border-gray-200 hover:border-indigo-400 hover:bg-indigo-50 transition-all duration-200 group">
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center bg-indigo-50 group-hover:bg-indigo-100 transition">
+            <i class="fas fa-box-open text-indigo-600"></i>
+          </div>
+          <span class="text-xs font-semibold text-gray-600 text-center leading-tight">Loan Products</span>
+        </a>
+
+        <a routerLink="/admin/customers/list"
+           class="flex flex-col items-center gap-2 p-4 rounded-lg border-2 border-dashed border-gray-200 hover:border-green-400 hover:bg-green-50 transition-all duration-200 group">
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center bg-green-50 group-hover:bg-green-100 transition">
+            <i class="fas fa-users text-green-600"></i>
+          </div>
+          <span class="text-xs font-semibold text-gray-600 text-center leading-tight">All Customers</span>
+        </a>
+
+        <a routerLink="/admin/staff"
+           class="flex flex-col items-center gap-2 p-4 rounded-lg border-2 border-dashed border-gray-200 hover:border-teal-400 hover:bg-teal-50 transition-all duration-200 group">
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center bg-teal-50 group-hover:bg-teal-100 transition">
+            <i class="fas fa-user-tie text-teal-600"></i>
+          </div>
+          <span class="text-xs font-semibold text-gray-600 text-center leading-tight">Manage Staff</span>
         </a>
 
       </div>

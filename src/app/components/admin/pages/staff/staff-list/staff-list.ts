@@ -1,3 +1,5 @@
+// src/app/components/admin/pages/staff/staff-list/staff-list.ts
+
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -6,7 +8,7 @@ import { StaffService } from '../../../../../services/staff.service';
 import { ToastService } from '../../../../../services/toast.service';
 import { AuthService } from '../../../../../services/auth.service';
 import { Staff } from '../../../../../models/staff.model';
-import { Bank } from '../../../../../models/bank.model';
+// import { Bank } from '../../../../../models/bank.model'; // Commented out - not needed
 
 @Component({
   selector: 'app-staff-list',
@@ -28,8 +30,8 @@ export class StaffList implements OnInit {
 
   // 👈 Filter variables
   selectedStatus: string = '';  // '' = All, 'active', 'inactive'
-  selectedBank: string = '';    // '' = All Banks, or bank ID
-  banks: Bank[] = [];
+  // selectedBank: string = '';    // Removed - bank filter not needed
+  // banks: Bank[] = []; // Removed - not needed
   isAdmin = false;
 
   constructor(
@@ -42,23 +44,23 @@ export class StaffList implements OnInit {
   ngOnInit(): void {
     const currentUser = this.authService.getCurrentUser();
     this.isAdmin = !(currentUser && currentUser.role && currentUser.role.name === 'Branch Manager');
-    this.loadBanks();
+    // this.loadBanks(); // Removed - not needed
     this.loadStaff();
   }
 
-  loadBanks(): void {
-    this.staffService.getBanks().subscribe({
-      next: (res) => {
-        if (res.success && res.data) {
-          this.banks = res.data;
-          this.cdr.detectChanges();
-        }
-      },
-      error: () => {
-        console.error('Failed to load banks for filter');
-      }
-    });
-  }
+  // loadBanks(): void { // Removed - not needed
+  //   this.staffService.getBanks().subscribe({
+  //     next: (res) => {
+  //       if (res.success && res.data) {
+  //         this.banks = res.data;
+  //         this.cdr.detectChanges();
+  //       }
+  //     },
+  //     error: () => {
+  //       console.error('Failed to load banks for filter');
+  //     }
+  //   });
+  // }
 
   loadStaff(): void {
     this.isLoading = true;
@@ -87,7 +89,7 @@ export class StaffList implements OnInit {
   refreshData(): void {
     this.searchTerm = '';
     this.selectedStatus = '';
-    this.selectedBank = '';
+    // this.selectedBank = ''; // Removed
     this.loadStaff();
   }
 
@@ -100,7 +102,7 @@ export class StaffList implements OnInit {
   applyFilters(): void {
     let result = [...this.staffList];
 
-    // 1️⃣ Real-time Search filter (name, email, staff_code, bank)
+    // 1️⃣ Real-time Search filter (name, email, staff_code, branch)
     const term = this.searchTerm.trim().toLowerCase();
     if (term) {
       result = result.filter(s =>
@@ -108,7 +110,7 @@ export class StaffList implements OnInit {
         s.last_name.toLowerCase().includes(term) ||
         s.email.toLowerCase().includes(term) ||
         s.staff_code.toLowerCase().includes(term) ||
-        (s.bank?.name || '').toLowerCase().includes(term)
+        (s.branch_name || '').toLowerCase().includes(term) // Changed from bank to branch_name
       );
     }
 
@@ -117,10 +119,10 @@ export class StaffList implements OnInit {
       result = result.filter(s => s.status === this.selectedStatus);
     }
 
-    // 3️⃣ Bank filter
-    if (this.selectedBank) {
-      result = result.filter(s => s.bank_id === Number(this.selectedBank));
-    }
+    // 3️⃣ Bank filter - REMOVED
+    // if (this.selectedBank) {
+    //   result = result.filter(s => s.bank_id === Number(this.selectedBank));
+    // }
 
     this.filteredStaff = result;
     this.cdr.detectChanges();
@@ -130,21 +132,21 @@ export class StaffList implements OnInit {
   resetFilters(): void {
     this.searchTerm = '';
     this.selectedStatus = '';
-    this.selectedBank = '';
+    // this.selectedBank = ''; // Removed
     this.applyFilters();
     this.toast.success('Success', 'Filters reset successfully');
   }
 
-  // 👈 Get unique banks for filter dropdown
-  getUniqueBanks(): Bank[] {
-    const bankMap = new Map<number, Bank>();
-    this.staffList.forEach(s => {
-      if (s.bank && !bankMap.has(s.bank.id)) {
-        bankMap.set(s.bank.id, s.bank);
-      }
-    });
-    return Array.from(bankMap.values());
-  }
+  // 👈 Get unique banks for filter dropdown - REMOVED
+  // getUniqueBanks(): Bank[] {
+  //   const bankMap = new Map<number, Bank>();
+  //   this.staffList.forEach(s => {
+  //     if (s.bank && !bankMap.has(s.bank.id)) {
+  //       bankMap.set(s.bank.id, s.bank);
+  //     }
+  //   });
+  //   return Array.from(bankMap.values());
+  // }
 
   confirmDelete(id: number): void {
     this.confirmDeleteId = id;

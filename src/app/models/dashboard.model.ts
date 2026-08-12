@@ -6,7 +6,7 @@ export interface DashboardStats {
   personal_customers: number;
   sme_customers: number;
 
-  // Applications
+  // Loan Applications
   total_applications: number;
   pending_applications: number;
   approved_loans: number;
@@ -19,8 +19,19 @@ export interface DashboardStats {
   total_repaid: number;
   pending_repayments: number;
 
-  // Products & Staff
+  // Products
   total_products: number;
+
+  // Inquiries
+  total_inquiries: number;
+  pending_inquiries: number;
+  email_sent_inquiries: number;
+
+  // Documents
+  total_documents: number;
+  pending_documents: number;
+
+  // Staff
   total_staff: number;
 }
 

@@ -1,9 +1,9 @@
 import { Role } from './role.model';
-import { Bank } from './bank.model';
+// import { Bank } from './bank.model';
 
 export interface UserPayload {
   role_id: number | null;
-  bank_id: number | null; 
+  // bank_id: number | null; 
   branch: string | null;
   first_name: string;
   last_name: string;
@@ -42,10 +42,10 @@ export interface User {
   email: string;
   phone?: string;
   role_id: number;             
-  bank_id: number | null;      
+  // bank_id: number | null;      
   branch: string | null;      
   role?: Role;                  
-  bank?: Bank;                
+  // bank?: Bank;                
   status: string;
   created_at?: string;
   updated_at?: string;

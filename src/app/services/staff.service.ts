@@ -1,7 +1,3 @@
-
-
-
-
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
@@ -16,7 +12,7 @@ export class StaffService {
 
   private apiUrl = environment.adminApiUrl + '/staff';
   private banksApiUrl = environment.adminApiUrl + '/banks';
-  private staffApiUrl = environment.StaffApiUrl; // 👈 staff self-service base
+  private staffApiUrl = environment.StaffApiUrl;
 
   constructor(private http: HttpClient) {}
 
@@ -35,7 +31,6 @@ export class StaffService {
 
   // ---------- Staff token headers (self-service) ----------
   private getStaffHeaders(): HttpHeaders {
-    // ⚠️ check kar lena staffAuthGuard/staffLogin token isi key se save karta hai
     const token = localStorage.getItem('staff_token');
     let headers = new HttpHeaders({
       'Content-Type': 'application/json',
@@ -52,6 +47,15 @@ export class StaffService {
   | STAFF (ADMIN SIDE)
   |--------------------------------------------------------------------------
   */
+
+  // ✅ NEW: Get next staff code from backend
+  getNextStaffCode(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/next-code`, {
+      headers: this.getHeaders()
+    }).pipe(
+      catchError(error => throwError(() => error))
+    );
+  }
 
   getStaffList(): Observable<any> {
     return this.http.get<any>(this.apiUrl, {
@@ -99,6 +103,7 @@ export class StaffService {
     );
   }
 
+  // Deprecated - keeping for compatibility
   getLastStaffCode(bankId: number): Observable<any> {
     return this.http.get(`${this.apiUrl}/last-code?bank_id=${bankId}`, {
       headers: this.getHeaders()

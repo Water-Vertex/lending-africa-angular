@@ -47,10 +47,10 @@
     <p class="text-gray-500 mt-2">Loading Users...</p>
   </div>
 
-  <!-- 👈 NEW: Filters Section -->
+  <!-- Filters Section -->
   <div *ngIf="!isLoading" class="bg-white rounded-lg border border-gray-200 p-6 mb-6">
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-      
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
       <!-- Search - Real-time -->
       <div class="relative">
         <div class="flex items-center bg-gray-100 rounded-lg px-3 py-2 w-full">
@@ -59,7 +59,7 @@
             type="text"
             [(ngModel)]="searchTerm"
             (input)="onSearchChange()"
-            placeholder="Search by name, email, role, bank..."
+            placeholder="Search by name, email, role..."
             class="bg-transparent border-none focus:outline-none focus:ring-0 w-full text-sm"
           />
           <button
@@ -83,18 +83,6 @@
         >
           <option value="">All Roles</option>
           <option *ngFor="let role of roles" [value]="role.id">{{ role.name }}</option>
-        </select>
-      </div>
-
-      <!-- Bank Filter -->
-      <div>
-        <select
-          [(ngModel)]="selectedBank"
-          (change)="applyFilters()"
-          class="w-full px-3 py-2 bg-gray-100 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#007B77]"
-        >
-          <option value="">All Banks</option>
-          <option *ngFor="let bank of banks" [value]="bank.id">{{ bank.name }}</option>
         </select>
       </div>
 
@@ -158,11 +146,6 @@
               <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Role</h4>
               <span class="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs font-medium">{{ user.role?.name || '-' }}</span>
             </div>
-            <!-- 👈 NEW: Bank in mobile -->
-            <div>
-              <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Bank</h4>
-              <p class="text-sm text-gray-600">{{ user.bank?.name || '-' }}</p>
-            </div>
             <div>
               <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Status</h4>
               <span
@@ -184,8 +167,6 @@
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
-              <!-- 👈 NEW: Bank column -->
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Bank</th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
             </tr>
@@ -198,10 +179,6 @@
               <td class="px-6 py-4 text-sm text-gray-600">{{ user.phone || '-' }}</td>
               <td class="px-6 py-4 text-sm text-gray-600">
                 <span class="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs font-medium">{{ user.role?.name || '-' }}</span>
-              </td>
-              <!-- 👈 NEW: Bank cell -->
-              <td class="px-6 py-4 text-sm text-gray-600">
-                <span class="px-2 py-1 bg-purple-100 text-purple-700 rounded text-xs font-medium">{{ user.bank?.name || '-' }}</span>
               </td>
               <td class="px-6 py-4 text-sm">
                 <span

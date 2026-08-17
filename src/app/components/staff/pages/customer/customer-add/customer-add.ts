@@ -9,6 +9,8 @@
 //   ReactiveFormsModule,
 //   Validators,
 //   FormsModule,
+//   AbstractControl,
+//   ValidationErrors,
 // } from '@angular/forms';
 // import { debounceTime, distinctUntilChanged, switchMap, catchError, of } from 'rxjs';
 
@@ -21,6 +23,32 @@
 //   DocumentType,
 //   VerificationStatus,
 // } from '../../../../../models/Customerbystaff.model';
+
+// // ✅ FILE SIZE CONSTANTS
+// const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB in bytes
+// const MAX_FILE_SIZE_MB = 5;
+
+// // ✅ NIGERIAN VALIDATION RULES (regex) — same rules used in the Blade form
+// const NIGERIAN_PHONE_REGEX = /^0[7-9][01]\d{8}$/;   // 11 digits, starts 070/080/090/081 etc
+// const BVN_REGEX            = /^\d{11}$/;             // Bank Verification Number — exactly 11 digits
+// const NIN_REGEX            = /^\d{11}$/;             // National ID Number — exactly 11 digits
+// const NUBAN_REGEX          = /^\d{10}$/;             // Bank account number (NUBAN) — exactly 10 digits
+// const CAC_REGEX            = /^RC\d{6,7}$/i;         // CAC Registration Number — RC + 6-7 digits
+// const TIN_REGEX            = /^\d{10}(\-\d{4})?$/;   // Tax ID Number — 10 digits (optionally -XXXX)
+// const NAME_REGEX           = /^[a-zA-Z\s'\-]{2,100}$/; // Letters, spaces, apostrophe, hyphen only
+
+// // ✅ Custom validator: age must be between minAge and maxAge (18-80)
+// function ageRangeValidator(minAge: number, maxAge: number) {
+//   return (control: AbstractControl): ValidationErrors | null => {
+//     if (!control.value) return null; // let Validators.required handle empty case
+//     const dob = new Date(control.value);
+//     if (isNaN(dob.getTime())) return null;
+//     const age = Math.floor((Date.now() - dob.getTime()) / (1000 * 60 * 60 * 24 * 365.25));
+//     if (age < minAge) return { ageTooYoung: true };
+//     if (age > maxAge) return { ageTooOld: true };
+//     return null;
+//   };
+// }
 
 // @Component({
 //   selector: 'app-customer-add',
@@ -41,12 +69,15 @@
 //   filteredLoanProducts: LoanProduct[] = [];
 //   selectedProduct: LoanProduct | null = null;
 
-//   // 🆕 Banks
 //   banks: Bank[] = [];
 
-//   // 🆕 Co-signer file uploads
 //   cosignerEvidenceFile: File | null = null;
 //   cosignerPhotoIdFile: File | null = null;
+
+//   // ✅ File size error tracking
+//   fileSizeErrors: { [key: string]: string } = {};
+//   documentFileError: string = '';
+//   MAX_FILE_SIZE_MB = MAX_FILE_SIZE_MB;
 
 //   customerDocuments: Array<{
 //     document_type: string;
@@ -60,6 +91,11 @@
 //     file_path: '',
 //     verification_status: 'pending' as VerificationStatus,
 //   };
+
+//   // ✅ Floating toast for Next/Submit error notifications
+//   showToast = false;
+//   toastMessage = '';
+//   private toastTimer: any = null;
 
 //   showSuccessModal = false;
 //   successData: {
@@ -76,6 +112,9 @@
 
 //   currentStepIndex = 0;
 
+//   // ✅ Track which fields have been validated/touched
+//   private validatedFields: Set<string> = new Set();
+
 //   private customerFields = [
 //     'customer_type', 'first_name', 'last_name', 'middle_name', 'date_of_birth',
 //     'gender', 'email', 'national_id', 'phone_primary', 'phone_secondary',
@@ -89,10 +128,8 @@
 //     'business_city', 'business_state', 'business_local_government_area',
 //   ];
 
-//   // 🆕 Bank Details fields
 //   private bankFields = ['bank_id', 'account_name', 'account_number'];
 
-//   // 🆕 Co-signer fields
 //   private cosignerFields = [
 //     'cosigner_first_name', 'cosigner_last_name', 'cosigner_middle_name',
 //     'cosigner_date_of_birth', 'cosigner_occupation', 'cosigner_email',
@@ -160,12 +197,23 @@
 //             emailExists: true
 //           });
 //           emailCtrl?.markAsDirty();
+//           this.validatedFields.add('email');
 //         } else if (response && response.exists === false) {
 //           this.clearEmailError();
 //         }
 
 //         this.cdr.detectChanges();
 //       });
+
+//     // ✅ Clear validation when user types in any field
+//     Object.keys(this.form.controls).forEach(key => {
+//       this.form.get(key)?.valueChanges.subscribe(() => {
+//         this.validatedFields.delete(key);
+//         if (this.errorMessages.length > 0) {
+//           this.errorMessages = [];
+//         }
+//       });
+//     });
 //   }
 
 //   private isValidEmail(email: string): boolean {
@@ -201,6 +249,7 @@
 //               emailExists: true
 //             });
 //             emailCtrl?.markAsDirty();
+//             this.validatedFields.add('email');
 //           }
 //           this.cdr.detectChanges();
 //         },
@@ -214,25 +263,27 @@
 
 //   private buildForm(): void {
 //     this.form = this.fb.group({
-//       customer_type: ['personal', Validators.required],
-//       first_name: ['', [Validators.required, Validators.maxLength(100)]],
-//       last_name: ['', [Validators.required, Validators.maxLength(100)]],
-//       middle_name: [''],
-//       date_of_birth: [''],
-//       gender: [''],
-//       national_id: [''],
-//       email: ['', [Validators.email]],
-//       phone_primary: ['', Validators.required],
-//       phone_secondary: [''],
-//       occupation: [''],
-//       monthly_income: [null],
-//       country: ['Nigeria'],
-//       state: [''],
-//       city: [''],
-//       local_government_area: [''],
-//       address: [''],
-//       status: ['active'],
+//       // ✅ CUSTOMER FIELDS — with Nigerian validation rules
+//       customer_type: ['', Validators.required],
+//       first_name: ['', [Validators.required, Validators.pattern(NAME_REGEX)]],
+//       last_name: ['', [Validators.required, Validators.pattern(NAME_REGEX)]],
+//       middle_name: ['', [Validators.pattern(NAME_REGEX)]],
+//       date_of_birth: ['', [Validators.required, ageRangeValidator(18, 80)]],
+//       gender: ['', Validators.required],
+//       national_id: ['', [Validators.required, Validators.pattern(NIN_REGEX)]], // NIN — 11 digits
+//       email: ['', [Validators.required, Validators.email]],
+//       phone_primary: ['', [Validators.required, Validators.pattern(NIGERIAN_PHONE_REGEX)]],
+//       phone_secondary: ['', [Validators.pattern(NIGERIAN_PHONE_REGEX)]],
+//       occupation: ['', Validators.required],
+//       monthly_income: [null, [Validators.required, Validators.min(0)]],
+//       country: ['', Validators.required],
+//       state: ['', [Validators.required, Validators.minLength(2)]],
+//       city: ['', [Validators.required, Validators.minLength(2)]],
+//       local_government_area: ['', Validators.required],
+//       address: ['', [Validators.required, Validators.minLength(10)]],
+//       status: ['', Validators.required],
 
+//       // ✅ BUSINESS FIELDS — CAC / TIN rules applied in updateBusinessValidators()
 //       business_name: [''],
 //       business_type: [''],
 //       registration_number: [''],
@@ -244,12 +295,12 @@
 //       business_state: [''],
 //       business_local_government_area: [''],
 
-//       // 🆕 Bank Details
+//       // ✅ BANK FIELDS — NUBAN rule for account_number
 //       bank_id: [null, Validators.required],
-//       account_name: ['', Validators.required],
-//       account_number: ['', Validators.required],
+//       account_name: ['', [Validators.required, Validators.minLength(3)]],
+//       account_number: ['', [Validators.required, Validators.pattern(NUBAN_REGEX)]],
 
-//       // 🆕 Co-signer
+//       // ✅ CO-SIGNER FIELDS — BVN / phone / name rules applied in updateCosignerValidators()
 //       cosigner_first_name: ['', Validators.required],
 //       cosigner_last_name: ['', Validators.required],
 //       cosigner_middle_name: [''],
@@ -261,14 +312,86 @@
 //       cosigner_address: [''],
 //       cosigner_city: [''],
 //       cosigner_state: [''],
-//       cosigner_country: ['Nigeria'],
+//       cosigner_country: [''],
 //       cosigner_bvn: [''],
 //       cosigner_relationship: [''],
 
+//       // ✅ LOAN FIELDS
 //       loan_product_id: [null, Validators.required],
 //       loan_amount: [null, [Validators.required, Validators.min(0)]],
-//       duration_months: [null, [Validators.required, Validators.min(1)]],
-//       purpose: ['', Validators.required],
+//       duration_months: [null, [Validators.required, Validators.min(1), Validators.max(360)]],
+//       purpose: ['', [Validators.required, Validators.minLength(20)]],
+//     });
+
+//     // ✅ Business validators update on customer type change
+//     this.updateBusinessValidators();
+//     this.form.get('customer_type')?.valueChanges.subscribe(() => {
+//       this.updateBusinessValidators();
+//     });
+
+//     // ✅ Co-signer validators
+//     this.updateCosignerValidators();
+//   }
+
+//   /**
+//    * ✅ Business validators — SME ke liye sab fields required + CAC/TIN pattern rules
+//    */
+//   private updateBusinessValidators(): void {
+//     const isSme = this.form.get('customer_type')?.value === 'sme';
+
+//     const fieldRules: { [key: string]: any[] } = {
+//       business_name: [Validators.required, Validators.minLength(2)],
+//       business_type: [Validators.required],
+//       registration_number: [Validators.required, Validators.pattern(CAC_REGEX)], // RC1234567
+//       tax_number: [Validators.required, Validators.pattern(TIN_REGEX)],          // 10 digits
+//       business_monthly_revenue: [Validators.required, Validators.min(0)],
+//       business_monthly_expense: [Validators.required, Validators.min(0)],
+//       business_address: [Validators.required, Validators.minLength(10)],
+//       business_city: [Validators.required, Validators.minLength(2)],
+//       business_state: [Validators.required, Validators.minLength(2)],
+//       business_local_government_area: [Validators.required],
+//     };
+
+//     Object.keys(fieldRules).forEach(field => {
+//       const ctrl = this.form.get(field);
+//       if (ctrl) {
+//         if (isSme) {
+//           ctrl.setValidators(fieldRules[field]);
+//         } else {
+//           ctrl.clearValidators();
+//         }
+//         ctrl.updateValueAndValidity();
+//       }
+//     });
+//   }
+
+//   /**
+//    * ✅ Co-signer validators — Nigerian rules (BVN, phone, name) applied here
+//    */
+//   private updateCosignerValidators(): void {
+//     const fieldRules: { [key: string]: any[] } = {
+//       cosigner_first_name: [Validators.required, Validators.pattern(NAME_REGEX)],
+//       cosigner_last_name: [Validators.required, Validators.pattern(NAME_REGEX)],
+//       cosigner_middle_name: [Validators.pattern(NAME_REGEX)],
+//       cosigner_date_of_birth: [ageRangeValidator(18, 80)],
+//       cosigner_occupation: [Validators.minLength(2)],
+//       cosigner_email: [Validators.email],
+//       cosigner_phone_primary: [Validators.required, Validators.pattern(NIGERIAN_PHONE_REGEX)],
+//       cosigner_phone_secondary: [Validators.pattern(NIGERIAN_PHONE_REGEX)],
+//       cosigner_address: [Validators.minLength(10)],
+//       cosigner_city: [Validators.minLength(2)],
+//       cosigner_state: [Validators.minLength(2)],
+//       cosigner_country: [],
+//       cosigner_bvn: [Validators.required, Validators.pattern(BVN_REGEX)], // 11 digits
+//       cosigner_relationship: [Validators.required, Validators.minLength(2)],
+//     };
+
+//     Object.keys(fieldRules).forEach(field => {
+//       const ctrl = this.form.get(field);
+//       if (ctrl) {
+//         ctrl.setValidators(fieldRules[field]);
+//         ctrl.updateValueAndValidity();
+//       }
 //     });
 //   }
 
@@ -313,34 +436,98 @@
 //     return this.loanFields;
 //   }
 
+//   /**
+//    * ✅ Field invalid check — error SIRF tab dikhega jab:
+//    *    1. Field touched ho (yani user field se bahar nikal chuka ho — blur), YA
+//    *    2. Next/Submit try kiya ho (validatedFields)
+//    * ✅ "dirty" ko hata diya gaya hai — is wajah se ab typing ke dauran
+//    *    (character by character) error flash nahi hoga, sirf field
+//    *    chhodne (blur) ke baad dikhega.
+//    */
 //   isFieldInvalid(field: string): boolean {
 //     const ctrl = this.form.get(field);
-//     return !!ctrl && ctrl.invalid && (ctrl.touched || ctrl.dirty);
+//     if (!ctrl) return false;
+
+//     const shouldValidate = ctrl.touched || this.validatedFields.has(field);
+
+//     return ctrl.invalid && shouldValidate;
 //   }
 
+//   /**
+//    * ✅ Called on (focus) of every field — jab user dobara us field mein
+//    * click/type karay to error turant chup jaye (touched reset). Jab
+//    * dobara bahar (blur) jayega to Angular khud touched=true kar dega
+//    * aur error sahi/ghalat ke hisaab se dobara dikh jayega.
+//    */
+//   resetTouch(field: string): void {
+//     const ctrl = this.form.get(field);
+//     if (ctrl) {
+//       ctrl.markAsUntouched();
+//     }
+//     this.validatedFields.delete(field);
+//   }
+
+//   /**
+//    * ✅ Floating toast — Next / Submit pe error hone par 4 second ke liye
+//    * dikhta hai, phir khud ba khud gayab ho jata hai.
+//    */
+//   private triggerToast(message: string): void {
+//     this.toastMessage = message;
+//     this.showToast = true;
+
+//     if (this.toastTimer) {
+//       clearTimeout(this.toastTimer);
+//     }
+//     this.toastTimer = setTimeout(() => {
+//       this.showToast = false;
+//       this.cdr.detectChanges();
+//     }, 4000);
+//   }
+
+//   /**
+//    * ✅ SCROLL TO TOP HELPER
+//    */
+//   private scrollToTop(): void {
+//     window.scrollTo({ top: 0, behavior: 'smooth' });
+//     setTimeout(() => {
+//       window.scrollTo({ top: 0, behavior: 'smooth' });
+//     }, 100);
+//   }
+
+//   /**
+//    * ✅ Go to next step — validate ALL fields in current step
+//    */
 //   goToNextStep(): void {
 //     const fields = this.getCurrentStepFields();
-//     let valid = true;
+//     let hasError = false;
 
 //     fields.forEach((f) => {
 //       const ctrl = this.form.get(f);
-//       ctrl?.markAsTouched();
-//       ctrl?.updateValueAndValidity({ onlySelf: true });
-//       if (ctrl && ctrl.invalid) {
-//         valid = false;
+//       if (ctrl) {
+//         ctrl.markAsTouched();
+//         this.validatedFields.add(f);
+//         ctrl.updateValueAndValidity({ onlySelf: true });
 //       }
 //     });
 
-//     if (!valid) {
+//     fields.forEach((f) => {
+//       const ctrl = this.form.get(f);
+//       if (ctrl && ctrl.invalid) {
+//         hasError = true;
+//       }
+//     });
+
+//     if (hasError) {
 //       this.errorMessages = ['Please fill in all required fields correctly.'];
-//       window.scrollTo({ top: 0, behavior: 'smooth' });
+//       this.triggerToast('Please fill in all required fields correctly before continuing.');
+//       this.scrollToTop();
 //       return;
 //     }
 
 //     this.errorMessages = [];
 //     if (!this.isLastStep) {
 //       this.currentStepIndex++;
-//       window.scrollTo({ top: 0, behavior: 'smooth' });
+//       this.scrollToTop();
 //     }
 //   }
 
@@ -348,7 +535,7 @@
 //     this.errorMessages = [];
 //     if (!this.isFirstStep) {
 //       this.currentStepIndex--;
-//       window.scrollTo({ top: 0, behavior: 'smooth' });
+//       this.scrollToTop();
 //     }
 //   }
 
@@ -360,11 +547,11 @@
 //       },
 //       error: () => {
 //         this.errorMessages = ['Unable to load loan products. Please refresh and try again.'];
+//         this.scrollToTop();
 //       },
 //     });
 //   }
 
-//   // 🆕
 //   private loadBanks(): void {
 //     this.customerByStaffService.getBanks().subscribe({
 //       next: (res) => {
@@ -372,6 +559,7 @@
 //       },
 //       error: () => {
 //         this.errorMessages = ['Unable to load banks. Please refresh and try again.'];
+//         this.scrollToTop();
 //       },
 //     });
 //   }
@@ -413,6 +601,8 @@
 //       return;
 //     }
 
+//     this.documentFileError = '';
+
 //     this.customerDocuments.push({
 //       document_type: this.newDocument.document_type,
 //       file_path: this.newDocument.file_path,
@@ -431,17 +621,39 @@
 //     this.customerDocuments.splice(index, 1);
 //   }
 
+//   private validateFileSize(file: File): boolean {
+//     if (file.size > MAX_FILE_SIZE) {
+//       return false;
+//     }
+//     return true;
+//   }
+
 //   onFileSelected(event: any): void {
 //     const file = event.target.files[0];
 //     if (file) {
+//       if (!this.validateFileSize(file)) {
+//         event.target.value = '';
+//         const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
+//         this.documentFileError = `File size (${sizeInMB}MB) exceeds the maximum limit of ${MAX_FILE_SIZE_MB}MB.`;
+//         this.scrollToTop();
+//         return;
+//       }
+//       this.documentFileError = '';
 //       this.newDocument.file_path = `/uploads/${file.name}`;
 //     }
 //   }
 
-//   // 🆕 Co-signer file selection
 //   onCosignerEvidenceSelected(event: any): void {
 //     const file = event.target.files[0];
 //     if (file) {
+//       if (!this.validateFileSize(file)) {
+//         event.target.value = '';
+//         const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
+//         this.fileSizeErrors['cosigner_evidence'] = `File size (${sizeInMB}MB) exceeds the maximum limit of ${MAX_FILE_SIZE_MB}MB.`;
+//         this.scrollToTop();
+//         return;
+//       }
+//       delete this.fileSizeErrors['cosigner_evidence'];
 //       this.cosignerEvidenceFile = file;
 //     }
 //   }
@@ -449,6 +661,14 @@
 //   onCosignerPhotoIdSelected(event: any): void {
 //     const file = event.target.files[0];
 //     if (file) {
+//       if (!this.validateFileSize(file)) {
+//         event.target.value = '';
+//         const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
+//         this.fileSizeErrors['cosigner_photo'] = `File size (${sizeInMB}MB) exceeds the maximum limit of ${MAX_FILE_SIZE_MB}MB.`;
+//         this.scrollToTop();
+//         return;
+//       }
+//       delete this.fileSizeErrors['cosigner_photo'];
 //       this.cosignerPhotoIdFile = file;
 //     }
 //   }
@@ -481,10 +701,19 @@
 //     this.errorMessages = [];
 //     this.successMessage = '';
 
+//     Object.keys(this.form.controls).forEach(key => {
+//       const ctrl = this.form.get(key);
+//       if (ctrl) {
+//         ctrl.markAsTouched();
+//         this.validatedFields.add(key);
+//         ctrl.updateValueAndValidity({ onlySelf: true });
+//       }
+//     });
+
 //     if (this.form.invalid) {
-//       this.form.markAllAsTouched();
 //       this.errorMessages = ['Please fill in all required fields correctly.'];
-//       window.scrollTo({ top: 0, behavior: 'smooth' });
+//       this.triggerToast('Some fields are invalid. Please review and fix the highlighted fields.');
+//       this.scrollToTop();
 //       return;
 //     }
 
@@ -529,7 +758,7 @@
 
 //         this.showSuccessModal = true;
 //         this.cdr.detectChanges();
-//         window.scrollTo({ top: 0, behavior: 'smooth' });
+//         this.scrollToTop();
 //       },
 //       error: (err) => {
 //         this.isSubmitting = false;
@@ -544,6 +773,7 @@
 //             emailExists: true
 //           });
 //           emailCtrl?.markAsTouched();
+//           this.validatedFields.add('email');
 
 //           this.errorMessages = ['The email address you entered is already registered. Please use a different email address.'];
 
@@ -558,7 +788,8 @@
 //           this.errorMessages = [errorMessage || 'Failed to create customer. Please try again.'];
 //         }
 
-//         window.scrollTo({ top: 0, behavior: 'smooth' });
+//         this.triggerToast(this.errorMessages[0] || 'Something went wrong. Please try again.');
+//         this.scrollToTop();
 //       },
 //     });
 //   }
@@ -570,12 +801,16 @@
 //     this.cosignerEvidenceFile = null;
 //     this.cosignerPhotoIdFile = null;
 //     this.currentStepIndex = 0;
+//     this.validatedFields.clear();
+//     this.fileSizeErrors = {};
+//     this.documentFileError = '';
 //     this.form.reset({
 //       customer_type: 'personal',
 //       country: 'Nigeria',
 //       cosigner_country: 'Nigeria',
 //       status: 'active',
 //     });
+//     this.scrollToTop();
 //   }
 
 //   goToCustomerList(): void {
@@ -587,6 +822,9 @@
 //     this.router.navigate(['/staff/customers']);
 //   }
 // }
+
+
+
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -596,6 +834,8 @@ import {
   ReactiveFormsModule,
   Validators,
   FormsModule,
+  AbstractControl,
+  ValidationErrors,
 } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, switchMap, catchError, of } from 'rxjs';
 
@@ -612,6 +852,28 @@ import {
 // ✅ FILE SIZE CONSTANTS
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB in bytes
 const MAX_FILE_SIZE_MB = 5;
+
+// ✅ NIGERIAN VALIDATION RULES (regex) — same rules used in the Blade form
+const NIGERIAN_PHONE_REGEX = /^0[7-9][01]\d{8}$/;   // 11 digits, starts 070/080/090/081 etc
+const BVN_REGEX            = /^\d{11}$/;             // Bank Verification Number — exactly 11 digits
+const NIN_REGEX            = /^\d{11}$/;             // National ID Number — exactly 11 digits
+const NUBAN_REGEX          = /^\d{10}$/;             // Bank account number (NUBAN) — exactly 10 digits
+const CAC_REGEX            = /^RC\d{6,7}$/i;         // CAC Registration Number — RC + 6-7 digits
+const TIN_REGEX            = /^\d{10}(\-\d{4})?$/;   // Tax ID Number — 10 digits (optionally -XXXX)
+const NAME_REGEX           = /^[a-zA-Z\s'\-]{2,100}$/; // Letters, spaces, apostrophe, hyphen only
+
+// ✅ Custom validator: age must be between minAge and maxAge (18-80)
+function ageRangeValidator(minAge: number, maxAge: number) {
+  return (control: AbstractControl): ValidationErrors | null => {
+    if (!control.value) return null; // let Validators.required handle empty case
+    const dob = new Date(control.value);
+    if (isNaN(dob.getTime())) return null;
+    const age = Math.floor((Date.now() - dob.getTime()) / (1000 * 60 * 60 * 24 * 365.25));
+    if (age < minAge) return { ageTooYoung: true };
+    if (age > maxAge) return { ageTooOld: true };
+    return null;
+  };
+}
 
 @Component({
   selector: 'app-customer-add',
@@ -655,6 +917,14 @@ export class CustomerByStaff implements OnInit {
     verification_status: 'pending' as VerificationStatus,
   };
 
+  // ✅ Duration dropdown options
+  durationOptions: number[] = [];
+
+  // ✅ Floating toast for Next/Submit error notifications
+  showToast = false;
+  toastMessage = '';
+  private toastTimer: any = null;
+
   showSuccessModal = false;
   successData: {
     customer_name: string;
@@ -673,7 +943,6 @@ export class CustomerByStaff implements OnInit {
   // ✅ Track which fields have been validated/touched
   private validatedFields: Set<string> = new Set();
 
-  // ✅ ALL FIELDS for each step - sab fields validate hongi
   private customerFields = [
     'customer_type', 'first_name', 'last_name', 'middle_name', 'date_of_birth',
     'gender', 'email', 'national_id', 'phone_primary', 'phone_secondary',
@@ -768,7 +1037,6 @@ export class CustomerByStaff implements OnInit {
     Object.keys(this.form.controls).forEach(key => {
       this.form.get(key)?.valueChanges.subscribe(() => {
         this.validatedFields.delete(key);
-        // Clear error messages when user starts typing
         if (this.errorMessages.length > 0) {
           this.errorMessages = [];
         }
@@ -823,27 +1091,27 @@ export class CustomerByStaff implements OnInit {
 
   private buildForm(): void {
     this.form = this.fb.group({
-      // ✅ CUSTOMER FIELDS - sab required
+      // ✅ CUSTOMER FIELDS — with Nigerian validation rules
       customer_type: ['', Validators.required],
-      first_name: ['', Validators.required],
-      last_name: ['', Validators.required],
-      middle_name: [''],
-      date_of_birth: ['', Validators.required],
+      first_name: ['', [Validators.required, Validators.pattern(NAME_REGEX)]],
+      last_name: ['', [Validators.required, Validators.pattern(NAME_REGEX)]],
+      middle_name: ['', [Validators.pattern(NAME_REGEX)]],
+      date_of_birth: ['', [Validators.required, ageRangeValidator(18, 80)]],
       gender: ['', Validators.required],
-      national_id: ['', Validators.required],
+      national_id: ['', [Validators.required, Validators.pattern(NIN_REGEX)]],
       email: ['', [Validators.required, Validators.email]],
-      phone_primary: ['', Validators.required],
-      phone_secondary: [''],
+      phone_primary: ['', [Validators.required, Validators.pattern(NIGERIAN_PHONE_REGEX)]],
+      phone_secondary: ['', [Validators.pattern(NIGERIAN_PHONE_REGEX)]],
       occupation: ['', Validators.required],
-      monthly_income: [null, Validators.required],
+      monthly_income: [null, [Validators.required, Validators.min(0)]],
       country: ['', Validators.required],
-      state: ['', Validators.required],
-      city: ['', Validators.required],
+      state: ['', [Validators.required, Validators.minLength(2)]],
+      city: ['', [Validators.required, Validators.minLength(2)]],
       local_government_area: ['', Validators.required],
-      address: ['', Validators.required],
+      address: ['', [Validators.required, Validators.minLength(10)]],
       status: ['', Validators.required],
 
-      // ✅ BUSINESS FIELDS - sab required for SME
+      // ✅ BUSINESS FIELDS
       business_name: [''],
       business_type: [''],
       registration_number: [''],
@@ -855,12 +1123,12 @@ export class CustomerByStaff implements OnInit {
       business_state: [''],
       business_local_government_area: [''],
 
-      // ✅ BANK FIELDS - sab required
+      // ✅ BANK FIELDS
       bank_id: [null, Validators.required],
-      account_name: ['', Validators.required],
-      account_number: ['', Validators.required],
+      account_name: ['', [Validators.required, Validators.minLength(3)]],
+      account_number: ['', [Validators.required, Validators.pattern(NUBAN_REGEX)]],
 
-      // ✅ CO-SIGNER FIELDS - sab required
+      // ✅ CO-SIGNER FIELDS
       cosigner_first_name: ['', Validators.required],
       cosigner_last_name: ['', Validators.required],
       cosigner_middle_name: [''],
@@ -876,11 +1144,11 @@ export class CustomerByStaff implements OnInit {
       cosigner_bvn: [''],
       cosigner_relationship: [''],
 
-      // ✅ LOAN FIELDS - sab required
+      // ✅ LOAN FIELDS
       loan_product_id: [null, Validators.required],
-      loan_amount: [null, Validators.required],
+      loan_amount: [null, [Validators.required, Validators.min(0)]],
       duration_months: [null, Validators.required],
-      purpose: ['', Validators.required],
+      purpose: ['', [Validators.required, Validators.minLength(20)]],
     });
 
     // ✅ Business validators update on customer type change
@@ -889,26 +1157,34 @@ export class CustomerByStaff implements OnInit {
       this.updateBusinessValidators();
     });
 
-    // ✅ Co-signer validators - sirf required fields ke liye
+    // ✅ Co-signer validators
     this.updateCosignerValidators();
   }
 
   /**
-   * ✅ Business validators - SME ke liye sab fields required
+   * ✅ Business validators — SME ke liye sab fields required + CAC/TIN pattern rules
    */
   private updateBusinessValidators(): void {
     const isSme = this.form.get('customer_type')?.value === 'sme';
-    const businessFields = [
-      'business_name', 'business_type', 'registration_number', 'tax_number',
-      'business_monthly_revenue', 'business_monthly_expense', 'business_address',
-      'business_city', 'business_state', 'business_local_government_area'
-    ];
 
-    businessFields.forEach(field => {
+    const fieldRules: { [key: string]: any[] } = {
+      business_name: [Validators.required, Validators.minLength(2)],
+      business_type: [Validators.required],
+      registration_number: [Validators.required, Validators.pattern(CAC_REGEX)],
+      tax_number: [Validators.required, Validators.pattern(TIN_REGEX)],
+      business_monthly_revenue: [Validators.required, Validators.min(0)],
+      business_monthly_expense: [Validators.required, Validators.min(0)],
+      business_address: [Validators.required, Validators.minLength(10)],
+      business_city: [Validators.required, Validators.minLength(2)],
+      business_state: [Validators.required, Validators.minLength(2)],
+      business_local_government_area: [Validators.required],
+    };
+
+    Object.keys(fieldRules).forEach(field => {
       const ctrl = this.form.get(field);
       if (ctrl) {
         if (isSme) {
-          ctrl.setValidators([Validators.required]);
+          ctrl.setValidators(fieldRules[field]);
         } else {
           ctrl.clearValidators();
         }
@@ -918,34 +1194,30 @@ export class CustomerByStaff implements OnInit {
   }
 
   /**
-   * ✅ Co-signer validators - sirf required fields ke liye
+   * ✅ Co-signer validators — Nigerian rules (BVN, phone, name) applied here
    */
   private updateCosignerValidators(): void {
-    // Sirf yeh fields required hain co-signer mein
-    const requiredFields = [
-      'cosigner_first_name', 'cosigner_last_name', 'cosigner_phone_primary'
-    ];
+    const fieldRules: { [key: string]: any[] } = {
+      cosigner_first_name: [Validators.required, Validators.pattern(NAME_REGEX)],
+      cosigner_last_name: [Validators.required, Validators.pattern(NAME_REGEX)],
+      cosigner_middle_name: [Validators.pattern(NAME_REGEX)],
+      cosigner_date_of_birth: [ageRangeValidator(18, 80)],
+      cosigner_occupation: [Validators.minLength(2)],
+      cosigner_email: [Validators.email],
+      cosigner_phone_primary: [Validators.required, Validators.pattern(NIGERIAN_PHONE_REGEX)],
+      cosigner_phone_secondary: [Validators.pattern(NIGERIAN_PHONE_REGEX)],
+      cosigner_address: [Validators.minLength(10)],
+      cosigner_city: [Validators.minLength(2)],
+      cosigner_state: [Validators.minLength(2)],
+      cosigner_country: [],
+      cosigner_bvn: [Validators.required, Validators.pattern(BVN_REGEX)],
+      cosigner_relationship: [Validators.required, Validators.minLength(2)],
+    };
 
-    // Baqi fields optional hain
-    const optionalFields = [
-      'cosigner_middle_name', 'cosigner_date_of_birth', 'cosigner_occupation',
-      'cosigner_email', 'cosigner_phone_secondary', 'cosigner_address',
-      'cosigner_city', 'cosigner_state', 'cosigner_country', 'cosigner_bvn',
-      'cosigner_relationship'
-    ];
-
-    requiredFields.forEach(field => {
+    Object.keys(fieldRules).forEach(field => {
       const ctrl = this.form.get(field);
       if (ctrl) {
-        ctrl.setValidators([Validators.required]);
-        ctrl.updateValueAndValidity();
-      }
-    });
-
-    optionalFields.forEach(field => {
-      const ctrl = this.form.get(field);
-      if (ctrl) {
-        ctrl.clearValidators();
+        ctrl.setValidators(fieldRules[field]);
         ctrl.updateValueAndValidity();
       }
     });
@@ -993,19 +1265,46 @@ export class CustomerByStaff implements OnInit {
   }
 
   /**
-   * ✅ Field invalid check - Error sirf tab dikhega jab field validated ho
+   * ✅ Field invalid check — error SIRF tab dikhega jab:
+   *    1. Field touched ho (yani user field se bahar nikal chuka ho — blur), YA
+   *    2. Next/Submit try kiya ho (validatedFields)
    */
   isFieldInvalid(field: string): boolean {
     const ctrl = this.form.get(field);
     if (!ctrl) return false;
-    
-    // ✅ Error sirf tab dikhao jab:
-    // 1. Field touched ho
-    // 2. Field dirty ho
-    // 3. Field validatedFields set mein ho (Next button se)
-    const shouldValidate = ctrl.touched || ctrl.dirty || this.validatedFields.has(field);
-    
+
+    const shouldValidate = ctrl.touched || this.validatedFields.has(field);
+
     return ctrl.invalid && shouldValidate;
+  }
+
+  /**
+   * ✅ Called on (focus) of every field — jab user dobara us field mein
+   * click/type karay to error turant chup jaye (touched reset).
+   */
+  resetTouch(field: string): void {
+    const ctrl = this.form.get(field);
+    if (ctrl) {
+      ctrl.markAsUntouched();
+    }
+    this.validatedFields.delete(field);
+  }
+
+  /**
+   * ✅ Floating toast — Next / Submit pe error hone par 4 second ke liye
+   * dikhta hai, phir khud ba khud gayab ho jata hai.
+   */
+  private triggerToast(message: string): void {
+    this.toastMessage = message;
+    this.showToast = true;
+
+    if (this.toastTimer) {
+      clearTimeout(this.toastTimer);
+    }
+    this.toastTimer = setTimeout(() => {
+      this.showToast = false;
+      this.cdr.detectChanges();
+    }, 4000);
   }
 
   /**
@@ -1019,13 +1318,12 @@ export class CustomerByStaff implements OnInit {
   }
 
   /**
-   * ✅ Go to next step - validate ALL fields in current step
+   * ✅ Go to next step — validate ALL fields in current step
    */
   goToNextStep(): void {
     const fields = this.getCurrentStepFields();
     let hasError = false;
 
-    // ✅ Mark all fields as touched and add to validatedFields
     fields.forEach((f) => {
       const ctrl = this.form.get(f);
       if (ctrl) {
@@ -1035,7 +1333,6 @@ export class CustomerByStaff implements OnInit {
       }
     });
 
-    // ✅ Check if any field is invalid
     fields.forEach((f) => {
       const ctrl = this.form.get(f);
       if (ctrl && ctrl.invalid) {
@@ -1045,6 +1342,7 @@ export class CustomerByStaff implements OnInit {
 
     if (hasError) {
       this.errorMessages = ['Please fill in all required fields correctly.'];
+      this.triggerToast('Please fill in all required fields correctly before continuing.');
       this.scrollToTop();
       return;
     }
@@ -1101,6 +1399,16 @@ export class CustomerByStaff implements OnInit {
     }
   }
 
+  /**
+   * ✅ Generate duration options from min to max
+   */
+  private generateDurationOptions(min: number, max: number): void {
+    this.durationOptions = [];
+    for (let i = min; i <= max; i++) {
+      this.durationOptions.push(i);
+    }
+  }
+
   private onLoanProductChange(id: number | null): void {
     this.selectedProduct = this.filteredLoanProducts.find((p) => p.id === id) || null;
 
@@ -1113,9 +1421,16 @@ export class CustomerByStaff implements OnInit {
       ]);
       amountCtrl?.updateValueAndValidity();
 
+      // ✅ GENERATE DURATION OPTIONS - min to max
+      this.generateDurationOptions(
+        this.selectedProduct.minimum_duration_month || 3,
+        this.selectedProduct.duration_months || 36
+      );
+
+      // ✅ Auto-select first option
       const durationCtrl = this.form.get('duration_months');
-      if (!durationCtrl?.value && this.selectedProduct.duration_months) {
-        durationCtrl?.setValue(this.selectedProduct.duration_months);
+      if (this.durationOptions.length > 0) {
+        durationCtrl?.setValue(this.durationOptions[0]);
       }
     }
   }
@@ -1126,7 +1441,6 @@ export class CustomerByStaff implements OnInit {
       return;
     }
 
-    // ✅ Clear document file error
     this.documentFileError = '';
 
     this.customerDocuments.push({
@@ -1147,9 +1461,6 @@ export class CustomerByStaff implements OnInit {
     this.customerDocuments.splice(index, 1);
   }
 
-  /**
-   * ✅ Validate file size
-   */
   private validateFileSize(file: File): boolean {
     if (file.size > MAX_FILE_SIZE) {
       return false;
@@ -1157,15 +1468,11 @@ export class CustomerByStaff implements OnInit {
     return true;
   }
 
-  /**
-   * ✅ UPDATED: Document file selection with size validation
-   */
   onFileSelected(event: any): void {
     const file = event.target.files[0];
     if (file) {
-      // ✅ Validate file size
       if (!this.validateFileSize(file)) {
-        event.target.value = ''; // Reset file input
+        event.target.value = '';
         const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
         this.documentFileError = `File size (${sizeInMB}MB) exceeds the maximum limit of ${MAX_FILE_SIZE_MB}MB.`;
         this.scrollToTop();
@@ -1176,14 +1483,11 @@ export class CustomerByStaff implements OnInit {
     }
   }
 
-  /**
-   * ✅ UPDATED: Co-signer evidence file selection with size validation
-   */
   onCosignerEvidenceSelected(event: any): void {
     const file = event.target.files[0];
     if (file) {
       if (!this.validateFileSize(file)) {
-        event.target.value = ''; // Reset file input
+        event.target.value = '';
         const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
         this.fileSizeErrors['cosigner_evidence'] = `File size (${sizeInMB}MB) exceeds the maximum limit of ${MAX_FILE_SIZE_MB}MB.`;
         this.scrollToTop();
@@ -1194,14 +1498,11 @@ export class CustomerByStaff implements OnInit {
     }
   }
 
-  /**
-   * ✅ UPDATED: Co-signer photo ID selection with size validation
-   */
   onCosignerPhotoIdSelected(event: any): void {
     const file = event.target.files[0];
     if (file) {
       if (!this.validateFileSize(file)) {
-        event.target.value = ''; // Reset file input
+        event.target.value = '';
         const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
         this.fileSizeErrors['cosigner_photo'] = `File size (${sizeInMB}MB) exceeds the maximum limit of ${MAX_FILE_SIZE_MB}MB.`;
         this.scrollToTop();
@@ -1231,9 +1532,6 @@ export class CustomerByStaff implements OnInit {
     return labels[status] || status;
   }
 
-  /**
-   * ✅ OnSubmit - validate ALL fields
-   */
   onSubmit(): void {
     if (!this.isLastStep) {
       this.goToNextStep();
@@ -1243,7 +1541,6 @@ export class CustomerByStaff implements OnInit {
     this.errorMessages = [];
     this.successMessage = '';
 
-    // ✅ Mark ALL fields as touched and add to validatedFields
     Object.keys(this.form.controls).forEach(key => {
       const ctrl = this.form.get(key);
       if (ctrl) {
@@ -1255,6 +1552,7 @@ export class CustomerByStaff implements OnInit {
 
     if (this.form.invalid) {
       this.errorMessages = ['Please fill in all required fields correctly.'];
+      this.triggerToast('Some fields are invalid. Please review and fix the highlighted fields.');
       this.scrollToTop();
       return;
     }
@@ -1330,6 +1628,7 @@ export class CustomerByStaff implements OnInit {
           this.errorMessages = [errorMessage || 'Failed to create customer. Please try again.'];
         }
 
+        this.triggerToast(this.errorMessages[0] || 'Something went wrong. Please try again.');
         this.scrollToTop();
       },
     });
@@ -1343,9 +1642,9 @@ export class CustomerByStaff implements OnInit {
     this.cosignerPhotoIdFile = null;
     this.currentStepIndex = 0;
     this.validatedFields.clear();
-    // ✅ Clear file errors
     this.fileSizeErrors = {};
     this.documentFileError = '';
+    this.durationOptions = [];
     this.form.reset({
       customer_type: 'personal',
       country: 'Nigeria',

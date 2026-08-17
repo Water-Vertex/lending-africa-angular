@@ -8,6 +8,7 @@ export interface LoanProduct {
   processing_fee: number;
   late_fee: number;
   duration_months: number;
+  minimum_duration_month: number;
   description?: string;
   status: 'active' | 'inactive';
   created_at?: string;

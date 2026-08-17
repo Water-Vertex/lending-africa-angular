@@ -18,6 +18,7 @@ export interface LoanProduct {
   interest_rate?: number;
   processing_fee?: number;
   late_fee?: number;
+    minimum_duration_month: number;
   duration_months?: number;
   description?: string;
   status: 'active' | 'inactive';

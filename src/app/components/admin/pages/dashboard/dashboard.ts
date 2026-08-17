@@ -34,6 +34,11 @@ export class Dashboard implements OnInit {
     total_repaid: 0,
     pending_repayments: 0,
     total_products: 0,
+    total_inquiries: 0,
+    pending_inquiries: 0,
+    email_sent_inquiries: 0,
+    total_documents: 0,
+    pending_documents: 0,
     total_staff: 0,
   };
 
@@ -68,5 +73,3 @@ export class Dashboard implements OnInit {
     return '₦' + amount.toLocaleString();
   }
 }
-
-

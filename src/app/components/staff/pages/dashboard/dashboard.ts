@@ -18,7 +18,7 @@ export class StaffDashboard implements OnInit {
   loading = true;
   error   = '';
 
-  stats: DashboardStats = {
+stats: DashboardStats = {
     total_customers: 0,
     active_customers: 0,
     blacklisted: 0,
@@ -34,6 +34,11 @@ export class StaffDashboard implements OnInit {
     total_repaid: 0,
     pending_repayments: 0,
     total_products: 0,
+    total_inquiries: 0,
+    pending_inquiries: 0,
+    email_sent_inquiries: 0,
+    total_documents: 0,
+    pending_documents: 0,
     total_staff: 0,
   };
 

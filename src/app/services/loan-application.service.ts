@@ -40,12 +40,24 @@ export class LoanApplicationService {
     return this.http.get<LoanApplicationStatsResponse>(`${this.baseUrl}/stats`);
   }
 
-  getApplication(id: number): Observable<LoanApplicationSingleResponse> {
-    return this.http.get<LoanApplicationSingleResponse>(`${this.baseUrl}/${id}`);
-  }
+ getApplication(id: number): Observable<any> {
+  return this.http.get(`${this.baseUrl}/${id}`);
+}
 
   updateStatus(id: number, status: string): Observable<LoanApplicationSingleResponse> {
     return this.http.patch<LoanApplicationSingleResponse>(`${this.baseUrl}/${id}/status`, { status });
   }
+
+  approve(id: number, message: string): Observable<any> {
+  return this.http.post(`${this.baseUrl}/${id}/approve`, { message });
+}
+
+reject(id: number, reason: string): Observable<any> {
+  return this.http.post(`${this.baseUrl}/${id}/reject`, { reason });
+}
+
+requestAdditionalInfo(id: number, message: string): Observable<any> {
+  return this.http.post(`${this.baseUrl}/${id}/request-additional-info`, { message });
+}
 
 }

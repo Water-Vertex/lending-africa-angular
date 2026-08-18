@@ -14,11 +14,22 @@ import { LoanApplication } from '../../../../../models/loan-application.model';
 })
 export class LoanApplicationDetailComponent implements OnInit {
   application: LoanApplication | null = null;
-  isLoading = false;
+  isLoading    = false;
   error: string | null = null;
   updatingStatus = false;
-
   applicationId!: number;
+
+  // Staff info
+  submittedByStaff = false;
+  staffInfo: any    = null;
+
+  // Modal state
+  showModal        = false;
+  modalMode: 'approve' | 'reject' | 'additional_info' = 'approve';
+  modalMessage     = '';
+  modalProcessing  = false;
+  modalError       = '';
+  modalSuccess     = '';
 
   statusOptions = [
     { value: 'draft',        label: 'Draft' },
@@ -47,20 +58,87 @@ export class LoanApplicationDetailComponent implements OnInit {
 
   loadApplication(): void {
     this.isLoading = true;
-    this.error = null;
+    this.error     = null;
     this.cdr.detectChanges();
 
     this.loanApplicationService.getApplication(this.applicationId).subscribe({
       next: (res) => {
         if (res.success) {
-          this.application = res.data;
+          this.application      = res.data;
+          this.submittedByStaff = res.submitted_by_staff ?? false;
+          this.staffInfo        = res.staff ?? null;
         }
         this.isLoading = false;
         this.cdr.detectChanges();
       },
       error: () => {
-        this.error = 'Failed to load application details. Please try again.';
+        this.error     = 'Failed to load application details. Please try again.';
         this.isLoading = false;
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  // ── Open modal ─────────────────────────────────────────────────────────────
+  openModal(mode: 'approve' | 'reject' | 'additional_info'): void {
+    this.modalMode       = mode;
+    this.modalMessage    = '';
+    this.modalError      = '';
+    this.modalSuccess    = '';
+    this.modalProcessing = false;
+    this.showModal       = true;
+    this.cdr.detectChanges();
+  }
+
+  closeModal(): void {
+    this.showModal = false;
+    this.cdr.detectChanges();
+  }
+
+  // ── Submit modal action ────────────────────────────────────────────────────
+  submitModalAction(): void {
+    if (!this.application) return;
+
+    if (this.modalMode === 'reject' && (!this.modalMessage || this.modalMessage.trim().length < 10)) {
+      this.modalError = 'Please enter a reason (minimum 10 characters).';
+      this.cdr.detectChanges();
+      return;
+    }
+    if (this.modalMode === 'additional_info' && (!this.modalMessage || this.modalMessage.trim().length < 10)) {
+      this.modalError = 'Please enter your message (minimum 10 characters).';
+      this.cdr.detectChanges();
+      return;
+    }
+
+    this.modalProcessing = true;
+    this.modalError      = '';
+    this.cdr.detectChanges();
+
+    let request$;
+
+    if (this.modalMode === 'approve') {
+      request$ = this.loanApplicationService.approve(this.application.id, this.modalMessage);
+    } else if (this.modalMode === 'reject') {
+      request$ = this.loanApplicationService.reject(this.application.id, this.modalMessage);
+    } else {
+      request$ = this.loanApplicationService.requestAdditionalInfo(this.application.id, this.modalMessage);
+    }
+
+    request$.subscribe({
+      next: (res: any) => {
+        if (res.success) {
+          this.application = res.data;
+          this.modalSuccess = res.message;
+          setTimeout(() => { this.closeModal(); }, 1800);
+        } else {
+          this.modalError = 'Something went wrong. Please try again.';
+        }
+        this.modalProcessing = false;
+        this.cdr.detectChanges();
+      },
+      error: (err: any) => {
+        this.modalError      = err?.error?.message || 'Request failed. Please try again.';
+        this.modalProcessing = false;
         this.cdr.detectChanges();
       },
     });
@@ -68,25 +146,46 @@ export class LoanApplicationDetailComponent implements OnInit {
 
   onStatusChange(newStatus: string): void {
     if (!this.application || newStatus === this.application.status) return;
-
-    const previousStatus = this.application.status;
-    this.updatingStatus = true;
+    const previousStatus    = this.application.status;
+    this.updatingStatus     = true;
     this.cdr.detectChanges();
 
     this.loanApplicationService.updateStatus(this.application.id, newStatus).subscribe({
-      next: (res) => {
-        if (res.success) {
-          this.application!.status = res.data.status;
-        }
+      next: (res: any) => {
+        if (res.success) this.application!.status = res.data.status;
         this.updatingStatus = false;
         this.cdr.detectChanges();
       },
       error: () => {
         this.application!.status = previousStatus;
-        this.updatingStatus = false;
+        this.updatingStatus      = false;
         this.cdr.detectChanges();
       },
     });
+  }
+
+  get modalTitle(): string {
+    if (this.modalMode === 'approve')         return '✅ Approve Loan Application';
+    if (this.modalMode === 'reject')          return '❌ Reject Loan Application';
+    return '📋 Request Additional Information';
+  }
+
+  get modalPlaceholder(): string {
+    if (this.modalMode === 'approve')         return 'Optional: Add a note for the customer (e.g. disbursement timeline)...';
+    if (this.modalMode === 'reject')          return 'Enter the reason for rejection (required, min 10 characters)...';
+    return 'Describe what additional documents or information is required (min 10 characters)...';
+  }
+
+  get modalBtnLabel(): string {
+    if (this.modalMode === 'approve')         return 'Approve & Send Email';
+    if (this.modalMode === 'reject')          return 'Reject & Send Email';
+    return 'Send Message';
+  }
+
+  get modalBtnClass(): string {
+    if (this.modalMode === 'approve') return 'bg-green-600 hover:bg-green-700';
+    if (this.modalMode === 'reject')  return 'bg-red-600 hover:bg-red-700';
+    return 'bg-amber-500 hover:bg-amber-600';
   }
 
   statusBadgeClass(status: string): string {
@@ -115,14 +214,9 @@ export class LoanApplicationDetailComponent implements OnInit {
     if (!date) return 'N/A';
     try {
       return new Date(date).toLocaleDateString('en-NG', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
+        year: 'numeric', month: 'long', day: 'numeric',
+        hour: '2-digit', minute: '2-digit',
       });
-    } catch {
-      return 'N/A';
-    }
+    } catch { return 'N/A'; }
   }
 }

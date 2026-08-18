@@ -19,7 +19,7 @@ export class StaffDashboard implements OnInit {
   loading = true;
   error   = '';
 
-  stats: DashboardStats = {
+stats: DashboardStats = {
     total_customers: 0,
     active_customers: 0,
     blacklisted: 0,

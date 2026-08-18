@@ -5,7 +5,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CustomerService } from '../../../../../services/customer.service';
-import { Customer } from '../../../../../models/customer.model';
+import { Customer, CustomerDocument} from '../../../../../models/customer.model';
 
 @Component({
     selector: 'app-customer-list',
@@ -42,6 +42,14 @@ export class CustomerList implements OnInit {
 
     // Expose Math to template
     Math = Math;
+//         // Document management
+// documents: Partial<CustomerDocument> = {
+//     document_type: 'other',
+//     verification_status: 'pending',
+//     file_path: ''
+// };
+uploadedFiles: { name: string; path: string }[] = [];
+    replaceDocuments = false;
 
     constructor(
         private customerService: CustomerService,
@@ -203,27 +211,55 @@ export class CustomerList implements OnInit {
             });
     }
 
-    deleteCustomer(id: number): void {
-        if (confirm('Are you sure you want to delete this customer?')) {
-            this.isLoading = true;
-            this.cdr.detectChanges();
+    // deleteCustomer(id: number): void {
+    //     if (confirm('Are you sure you want to delete this customer?')) {
+    //         this.isLoading = true;
+    //         this.cdr.detectChanges();
 
-            this.customerService.deleteCustomer(id).subscribe({
-                next: () => {
+    //         this.customerService.deleteCustomer(id).subscribe({
+    //             next: () => {
+    //                 this.loadCustomers();
+    //                 this.isLoading = false;
+    //                 this.cdr.detectChanges();
+    //             },
+    //             error: (error) => {
+    //                 console.error('Error deleting customer:', error);
+    //                 alert('Failed to delete customer. Please try again.');
+    //                 this.isLoading = false;
+    //                 this.cdr.detectChanges();
+    //             }
+    //         });
+    //     }
+    // }
+
+deleteCustomer(id: number): void {
+    const customer = this.customers.find(c => c.id === id);
+    const name = customer ? `${customer.first_name} ${customer.last_name}` : 'this customer';
+
+    if (confirm(`Delete ${name}?\n\nNote: Customers with loan applications cannot be deleted.`)) {
+        this.isLoading = true;
+        this.cdr.detectChanges();
+
+        this.customerService.deleteCustomer(id).subscribe({
+            next: (response) => {
+                if (response.success) {
                     this.loadCustomers();
-                    this.isLoading = false;
-                    this.cdr.detectChanges();
-                },
-                error: (error) => {
-                    console.error('Error deleting customer:', error);
-                    alert('Failed to delete customer. Please try again.');
-                    this.isLoading = false;
-                    this.cdr.detectChanges();
+                    this.loadStats();
+                } else {
+                    alert(response.message);
                 }
-            });
-        }
+                this.isLoading = false;
+                this.cdr.detectChanges();
+            },
+            error: (error) => {
+                const msg = error?.error?.message || 'Failed to delete customer.';
+                alert(msg);
+                this.isLoading = false;
+                this.cdr.detectChanges();
+            }
+        });
     }
-
+}
     getStatusClass(status: string): string {
         const classes = {
             'active': 'bg-green-100 text-green-800',

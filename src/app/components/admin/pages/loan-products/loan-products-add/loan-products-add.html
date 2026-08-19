@@ -145,6 +145,19 @@
                    class="w-full pl-7 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl outline-none bg-gray-50 focus:bg-white focus:border-[#BAE82D] transition-all" />
           </div>
         </div>
+        <!-- Minimum Duration -->
+<div>
+  <label class="block text-sm font-semibold text-gray-700 mb-1.5">Minimum Duration (Months) <span class="text-red-500">*</span></label>
+  <div class="relative">
+    <input type="number" formControlName="minimum_duration_month" placeholder="6"
+           [class.border-red-300]="err('minimum_duration_month')"
+           class="w-full pr-16 pl-4 py-2.5 text-sm border border-gray-200 rounded-xl outline-none bg-gray-50 focus:bg-white focus:border-[#BAE82D] transition-all" />
+    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs font-medium">months</span>
+  </div>
+  <p *ngIf="err('minimum_duration_month')" class="mt-1 text-xs text-red-500">Minimum duration is required.</p>
+</div>
+
+
 
         <!-- Duration -->
         <div>

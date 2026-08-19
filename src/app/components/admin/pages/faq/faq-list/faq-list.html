@@ -1,5 +1,5 @@
 <!-- src/app/components/admin/pages/Faq/faq-list/faq-list.html -->
-<div class="container mx-auto px-4 py-8">
+<div class="w-full p-4 lg:p-6">
 
   <!-- Header -->
   <div class="bg-white rounded-lg border border-gray-200 p-6 mb-6">
@@ -188,9 +188,11 @@
         Cancel
       </button>
       <button (click)="doDelete()"
-              class="flex-1 py-2 rounded-md text-sm font-medium text-white transition-colors"
+              [disabled]="deleting === confirmDeleteId"
+              class="flex-1 py-2 rounded-md text-sm font-medium text-white transition-colors flex items-center justify-center gap-2"
               style="background-color: #92400E;">
-        Delete
+        <i class="fas" [ngClass]="deleting === confirmDeleteId ? 'fa-spinner fa-spin' : 'fa-trash'"></i>
+        {{ deleting === confirmDeleteId ? 'Deleting...' : 'Delete' }}
       </button>
     </div>
   </div>

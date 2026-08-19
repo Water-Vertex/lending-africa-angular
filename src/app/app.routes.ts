@@ -52,6 +52,7 @@ import { PolicyAdd} from './components/admin/pages/policy/policy-add/policy-add'
 import { PolicyEdit} from './components/admin/pages/policy/policy-edit/policy-edit';
 import { CustomerListStaff } from './components/staff/pages/customer/customer-list/customer-list';
 import { LoanApplicationDetailComponent } from './components/admin/pages/loan-applications/loan-application-detail/loan-application-detail';
+import { StaffPasswordReset } from './components/staff/pages/password/password-reset/password-reset';
 
 export const routes: Routes = [
 
@@ -192,6 +193,7 @@ export const routes: Routes = [
        { path: 'customers/success',component: CustomerDetail,},
        { path: 'profile', component: ProfileEdit },
        { path: 'customers', component: CustomerListStaff},
+        { path: 'password-reset', component: StaffPasswordReset},
     ],
   },
 

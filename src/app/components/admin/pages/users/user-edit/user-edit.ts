@@ -1,16 +1,14 @@
-// src/app/components/admin/pages/users/user-edit/user-edit.ts
-
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { UserService } from '../../../../../services/user.service';
 import { RoleService } from '../../../../../services/role.service';
-import { BankService } from '../../../../../services/bank.service'; // Add this
+// import { BankService } from '../../../../../services/bank.service';
 import { ToastService } from '../../../../../services/toast.service';
 import { UserPayload } from '../../../../../models/user.model';
 import { Role } from '../../../../../models/role.model';
-import { Bank } from '../../../../../models/bank.model'; // Add this
+// import { Bank } from '../../../../../models/bank.model';
 
 @Component({
   selector: 'app-user-edit',
@@ -23,16 +21,16 @@ export class UserEdit implements OnInit {
   userId!: number;
   isLoading = false;
   isLoadingRoles = false;
-  isLoadingBanks = false; // Add this
+  // isLoadingBanks = false;
   isSubmitting = false;
   errors: { [key: string]: string[] } = {};
 
   roles: Role[] = [];
-  banks: Bank[] = []; // Add this
+  // banks: Bank[] = [];
 
   form: UserPayload = {
     role_id: null,
-    bank_id: null, // Add this
+    // bank_id: null,
     branch: null,
     first_name: '',
     last_name: '',
@@ -47,7 +45,7 @@ export class UserEdit implements OnInit {
     private router: Router,
     private userService: UserService,
     private roleService: RoleService,
-    private bankService: BankService, // Add this
+    // private bankService: BankService,
     private toast: ToastService,
     private cdr: ChangeDetectorRef
   ) {}
@@ -55,7 +53,7 @@ export class UserEdit implements OnInit {
   ngOnInit(): void {
     this.userId = Number(this.route.snapshot.paramMap.get('id'));
     this.loadRoles();
-    this.loadBanks(); // Add this
+    // this.loadBanks();
     this.loadUser();
   }
 
@@ -77,24 +75,23 @@ export class UserEdit implements OnInit {
     });
   }
 
-  // Add this method
-  loadBanks(): void {
-    this.isLoadingBanks = true;
-    this.bankService.getBanks().subscribe({
-      next: (res) => {
-        if (res.success && res.data) {
-          this.banks = res.data;
-        }
-        this.isLoadingBanks = false;
-        this.cdr.detectChanges();
-      },
-      error: () => {
-        this.isLoadingBanks = false;
-        this.toast.error('Error', 'Failed to load banks');
-        this.cdr.detectChanges();
-      }
-    });
-  }
+  // loadBanks(): void {
+  //   this.isLoadingBanks = true;
+  //   this.bankService.getBanks().subscribe({
+  //     next: (res) => {
+  //       if (res.success && res.data) {
+  //         this.banks = res.data;
+  //       }
+  //       this.isLoadingBanks = false;
+  //       this.cdr.detectChanges();
+  //     },
+  //     error: () => {
+  //       this.isLoadingBanks = false;
+  //       this.toast.error('Error', 'Failed to load banks');
+  //       this.cdr.detectChanges();
+  //     }
+  //   });
+  // }
 
   loadUser(): void {
     this.isLoading = true;
@@ -102,7 +99,7 @@ export class UserEdit implements OnInit {
       next: (res) => {
         const user = res.data;
         this.form.role_id = user.role_id;
-        this.form.bank_id = user.bank_id || null; // Add this
+        // this.form.bank_id = user.bank_id || null;
         this.form.branch = user.branch || null;
         this.form.first_name = user.first_name;
         this.form.last_name = user.last_name;

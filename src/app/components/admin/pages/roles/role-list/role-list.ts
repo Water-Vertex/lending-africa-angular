@@ -19,6 +19,11 @@ export class RoleList implements OnInit {
   filteredRoles: Role[] = [];
   isLoading = false;
   searchTerm = '';
+  error = '';
+
+  // ✅ Delete confirmation
+  confirmDeleteId: number | null = null;
+  deleting: number | null = null;
 
   constructor(
     private roleService: RoleService,
@@ -32,6 +37,7 @@ export class RoleList implements OnInit {
 
   loadRoles(): void {
     this.isLoading = true;
+    this.error = '';
     this.cdr.detectChanges();
     
     this.roleService.getRoles().subscribe({
@@ -45,6 +51,7 @@ export class RoleList implements OnInit {
       },
       error: (err) => {
         this.isLoading = false;
+        this.error = 'Failed to load roles';
         this.cdr.detectChanges();
         this.toast.error('Error', 'Failed to load roles');
         console.error('Error loading roles:', err);
@@ -70,17 +77,43 @@ export class RoleList implements OnInit {
     this.cdr.detectChanges();
   }
 
-  deleteRole(id: number): void {
-    if (!confirm('Are you sure you want to delete this role?')) return;
+  /**
+   * ✅ Show delete confirmation modal
+   */
+  confirmDelete(id: number): void {
+    this.confirmDeleteId = id;
+    this.cdr.detectChanges();
+  }
 
-    this.roleService.deleteRole(id).subscribe({
+  /**
+   * ✅ Cancel delete
+   */
+  cancelDelete(): void {
+    this.confirmDeleteId = null;
+    this.deleting = null;
+    this.cdr.detectChanges();
+  }
+
+  /**
+   * ✅ Execute delete
+   */
+  doDelete(): void {
+    if (!this.confirmDeleteId) return;
+
+    this.deleting = this.confirmDeleteId;
+    this.cdr.detectChanges();
+
+    this.roleService.deleteRole(this.confirmDeleteId).subscribe({
       next: (res) => {
         this.toast.success('Success', res.message || 'Role deleted successfully');
-        this.roles = this.roles.filter(r => r.id !== id);
-        this.filteredRoles = this.filteredRoles.filter(r => r.id !== id);
+        this.roles = this.roles.filter(r => r.id !== this.confirmDeleteId);
+        this.filteredRoles = this.filteredRoles.filter(r => r.id !== this.confirmDeleteId);
+        this.confirmDeleteId = null;
+        this.deleting = null;
         this.cdr.detectChanges();
       },
       error: (err) => {
+        this.deleting = null;
         this.toast.error('Error', err.error?.message || 'Failed to delete role');
         console.error('Error deleting role:', err);
         this.cdr.detectChanges();

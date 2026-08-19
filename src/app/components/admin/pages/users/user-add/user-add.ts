@@ -1,16 +1,12 @@
-// src/app/components/admin/pages/users/user-add/user-add.ts
-
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { UserService } from '../../../../../services/user.service';
 import { RoleService } from '../../../../../services/role.service';
-import { BankService } from '../../../../../services/bank.service'; // Add this
 import { ToastService } from '../../../../../services/toast.service';
 import { UserPayload } from '../../../../../models/user.model';
 import { Role } from '../../../../../models/role.model';
-import { Bank } from '../../../../../models/bank.model'; // Add this
 
 @Component({
   selector: 'app-user-add',
@@ -22,52 +18,90 @@ export class UserAdd implements OnInit {
 
   form: UserPayload = {
     role_id: null,
-    bank_id: null,  // Add this
     branch: null,
     first_name: '',
     last_name: '',
     email: '',
     phone: '',
-    password: '',
+    password: '',  // Auto-generated
     status: 'active'
   };
 
   roles: Role[] = [];
-  banks: Bank[] = [];  // Add this
   isSubmitting = false;
   isLoadingRoles = false;
-  isLoadingBanks = false;  // Add this
   errors: { [key: string]: string[] } = {};
+
+  generatedPassword = '';
+  showPassword = false;
 
   constructor(
     private userService: UserService,
     private roleService: RoleService,
-    private bankService: BankService,  // Add this
     private toast: ToastService,
     private router: Router,
     private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
-      this.resetForm();
+    this.resetForm();
     this.loadRoles();
-    this.loadBanks();  // Add this
+    this.generatePassword();
   }
 
   resetForm(): void {
-  this.form = {
-    role_id: null,
-    bank_id: null,
-    branch: null,
-    first_name: '',
-    last_name: '',
-    email: '',
-    phone: '',
-    password: '',
-    status: 'active'
-  };
-  this.errors = {};
-}
+    this.form = {
+      role_id: null,
+      branch: null,
+      first_name: '',
+      last_name: '',
+      email: '',
+      phone: '',
+      password: '',
+      status: 'active'
+    };
+    this.errors = {};
+    this.generatePassword();
+  }
+
+  generatePassword(): void {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let password = '';
+    for (let i = 0; i < 10; i++) {
+      password += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    this.generatedPassword = password;
+    this.form.password = password;
+    this.cdr.detectChanges();
+  }
+
+  regeneratePassword(): void {
+    this.generatePassword();
+    this.toast.success('Success', 'Password regenerated successfully');
+  }
+
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
+    this.cdr.detectChanges();
+  }
+
+  // ✅ New: Copy password to clipboard
+  copyPassword(): void {
+    if (this.generatedPassword) {
+      navigator.clipboard.writeText(this.generatedPassword).then(() => {
+        this.toast.success('Success', 'Password copied to clipboard');
+      }).catch(() => {
+        // Fallback for older browsers
+        const textArea = document.createElement('textarea');
+        textArea.value = this.generatedPassword;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        this.toast.success('Success', 'Password copied to clipboard');
+      });
+    }
+  }
 
   loadRoles(): void {
     this.isLoadingRoles = true;
@@ -87,29 +121,14 @@ export class UserAdd implements OnInit {
     });
   }
 
-  // Add this method
-  loadBanks(): void {
-    this.isLoadingBanks = true;
-    this.bankService.getBanks().subscribe({
-      next: (res) => {
-        if (res.success && res.data) {
-          this.banks = res.data;
-        }
-        this.isLoadingBanks = false;
-        this.cdr.detectChanges();
-      },
-      error: () => {
-        this.isLoadingBanks = false;
-        this.toast.error('Error', 'Failed to load banks');
-        this.cdr.detectChanges();
-      }
-    });
-  }
-
   onSubmit(): void {
     if (!this.form.role_id) {
       this.toast.error('Error', 'Please select a role');
       return;
+    }
+
+    if (!this.form.password) {
+      this.generatePassword();
     }
 
     this.isSubmitting = true;

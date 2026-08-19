@@ -2,7 +2,7 @@ import { RouterLink } from '@angular/router';
 import { DashboardService } from '../../../../services/dashboard.service';
 import { DashboardStats, DashboardResponse } from '../../../../models/dashboard.model';
 import { AuthService } from '../../../../services/auth.service';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core'; // Added ChangeDetectorRef
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -14,6 +14,7 @@ import { CommonModule } from '@angular/common';
 export class Dashboard implements OnInit {
   private dashboardService = inject(DashboardService);
   private authService      = inject(AuthService);
+  private cdr              = inject(ChangeDetectorRef); // Inject ChangeDetectorRef
 
   loading = true;
   error   = '';
@@ -57,12 +58,17 @@ export class Dashboard implements OnInit {
 
     this.dashboardService.getStats().subscribe({
       next: (res: DashboardResponse) => {
-        if (res.success) this.stats = res.data;
+        if (res.success) {
+          this.stats = res.data;
+          this.cdr.detectChanges(); // Manually trigger change detection
+        }
         this.loading = false;
+        this.cdr.detectChanges(); // Also trigger after loading changes
       },
       error: () => {
         this.error   = 'Could not load dashboard data. Please refresh.';
         this.loading = false;
+        this.cdr.detectChanges(); // Trigger after error state change
       },
     });
   }

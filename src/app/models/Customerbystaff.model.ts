@@ -1,6 +1,5 @@
 // ============================================================
 // Customer By Staff — Models
-// Laravel CustomerByStaffController se map kiye gaye interfaces
 // ============================================================
 
 export type CustomerType = 'personal' | 'sme';
@@ -9,7 +8,7 @@ export type CustomerStatus = 'active' | 'inactive' | 'blacklisted';
 export type DocumentType = 'national_id' | 'passport' | 'driver_license' | 'other';
 export type VerificationStatus = 'pending' | 'verified' | 'rejected';
 
-// ---------- Loan Product (dropdown ke liye) ----------
+// ---------- Loan Product ----------
 export interface LoanProduct {
   id: number;
   name: string;
@@ -19,6 +18,7 @@ export interface LoanProduct {
   interest_rate?: number;
   processing_fee?: number;
   late_fee?: number;
+    minimum_duration_month: number;
   duration_months?: number;
   description?: string;
   status: 'active' | 'inactive';
@@ -29,14 +29,27 @@ export interface LoanProductResponse {
   data: LoanProduct[];
 }
 
-// ---------- Document row (form ke andar dynamic rows) ----------
+// ---------- Bank ----------
+export interface Bank {
+  id: number;
+  name: string;
+  code?: string;
+  status: string;
+}
+
+export interface BankResponse {
+  success: boolean;
+  data: Bank[];
+}
+
+// ---------- Document row ----------
 export interface CustomerDocumentRow {
   document_type: DocumentType;
   file: File | null;
   verification_status: VerificationStatus;
 }
 
-// ---------- Customer + Business + Loan payload (create ke liye) ----------
+// ---------- Create payload ----------
 export interface CustomerByStaffPayload {
   customer_type: CustomerType;
   first_name: string;
@@ -69,13 +82,35 @@ export interface CustomerByStaffPayload {
   business_state?: string | null;
   business_local_government_area?: string | null;
 
+  // Bank Details
+  bank_id: number | null;
+  account_name: string;
+  account_number: string;
+
+  // Co-signer
+  cosigner_first_name: string;
+  cosigner_last_name: string;
+  cosigner_middle_name?: string | null;
+  cosigner_date_of_birth?: string | null;
+  cosigner_occupation?: string | null;
+  cosigner_evidence_of_occupation?: File | null;
+  cosigner_email?: string | null;
+  cosigner_phone_primary: string;
+  cosigner_phone_secondary?: string | null;
+  cosigner_address?: string | null;
+  cosigner_city?: string | null;
+  cosigner_state?: string | null;
+  cosigner_country?: string | null;
+  cosigner_bvn?: string | null;
+  cosigner_photo_id?: File | null;
+  cosigner_relationship?: string | null;
+
   // Loan application
   loan_product_id: number | null;
   loan_amount: number | null;
   duration_months: number | null;
   purpose: string;
 
-  // Documents (form control ke liye alag rakha, submit pe FormData banegi)
   documents?: CustomerDocumentRow[];
 }
 
@@ -104,6 +139,38 @@ export interface CustomerDocument {
   verification_status: VerificationStatus;
 }
 
+// 🆕 Customer Bank Account
+export interface CustomerBankAccount {
+  id: number;
+  customer_id: number;
+  bank_id: number;
+  account_name: string;
+  account_number: string;
+  bank?: Bank;
+}
+
+// 🆕 Co-signer
+export interface CoSigner {
+  id: number;
+  application_id: number;
+  first_name: string;
+  last_name: string;
+  middle_name?: string | null;
+  date_of_birth?: string | null;
+  occupation?: string | null;
+  evidence_of_occupation?: string | null;
+  email?: string | null;
+  phone_primary: string;
+  phone_secondary?: string | null;
+  address?: string | null;
+  city?: string | null;
+  state?: string | null;
+  country?: string | null;
+  bvn?: string | null;
+  photo_id?: string | null;
+  relationship?: string | null;
+}
+
 export interface Customer {
   id: number;
   customer_code: string;
@@ -128,9 +195,10 @@ export interface Customer {
   status: CustomerStatus;
   business?: Business | null;
   documents?: CustomerDocument[];
+  bank_accounts?: CustomerBankAccount[];
   created_at?: string;
   updated_at?: string;
-    loanApplications?: LoanApplication[];  // ✅ CamelCase (existing)
+  loanApplications?: LoanApplication[];
   loan_applications?: LoanApplication[];
 }
 
@@ -145,6 +213,7 @@ export interface LoanApplication {
   purpose: string;
   status: string;
   application_date: string;
+  co_signer?: CoSigner;
 }
 
 export interface CustomerByStaff {
@@ -172,6 +241,8 @@ export interface CustomerByStaffCreateResponse {
   message: string;
   data: {
     customer: Customer;
+    bank_account: CustomerBankAccount;
+    co_signer: CoSigner;
     loan_application: LoanApplication;
   };
 }

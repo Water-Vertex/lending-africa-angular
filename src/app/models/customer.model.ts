@@ -30,6 +30,7 @@ export interface Customer {
 export interface CustomerDocument {
   id?: number;
   document_type: string;
+  file_url?: string;  
   file_path: string;
   verification_status?: string;
   created_at?: string;

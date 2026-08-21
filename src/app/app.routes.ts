@@ -53,6 +53,11 @@ import { PolicyEdit} from './components/admin/pages/policy/policy-edit/policy-ed
 import { CustomerListStaff } from './components/staff/pages/customer/customer-list/customer-list';
 import { LoanApplicationDetailComponent } from './components/admin/pages/loan-applications/loan-application-detail/loan-application-detail';
 import { StaffPasswordReset } from './components/staff/pages/password/password-reset/password-reset';
+import { AgreementList } from './components/admin/pages/agreement/agreement-list/agreement-list';
+import { AgreementAdd } from './components/admin/pages/agreement/agreement-add/agreement-add';
+import { AgreementEdit } from './components/admin/pages/agreement/agreement-edit/agreement-edit';
+import { CustomerByStaffEdit } from './components/staff/pages/customer/customer-edit/customer-edit';
+
 
 export const routes: Routes = [
 
@@ -127,6 +132,10 @@ export const routes: Routes = [
 { path: 'policies', component: PolicyList },
 { path: 'policies/add', component: PolicyAdd},
 { path: 'policies/edit/:id', component: PolicyEdit },
+// Agreement Routes
+{ path: 'agreements', component: AgreementList, title: 'Loan Agreements' },
+{ path: 'agreements/add', component: AgreementAdd, title: 'Add Agreement' },
+{ path: 'agreements/edit/:id', component: AgreementEdit, title: 'Edit Agreement' },
 
 
 
@@ -193,6 +202,7 @@ export const routes: Routes = [
        { path: 'customers/success',component: CustomerDetail,},
        { path: 'profile', component: ProfileEdit },
        { path: 'customers', component: CustomerListStaff},
+         { path: 'customers/edit/:id', component: CustomerByStaffEdit},
         { path: 'password-reset', component: StaffPasswordReset},
     ],
   },

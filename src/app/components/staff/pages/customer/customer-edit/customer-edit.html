@@ -1,0 +1,1160 @@
+<!-- src/app/components/staff/pages/customer/customer-edit/customer-edit.html -->
+
+<div class="w-full px-4 py-8">
+
+    <!-- ============================================================ -->
+    <!-- ===== LOADING STATE ===== -->
+    <!-- ============================================================ -->
+    <div *ngIf="loading" class="flex flex-col items-center justify-center py-24">
+        <div class="animate-spin rounded-full h-10 w-10 border-b-2" style="border-color: #4CAF50;"></div>
+        <p class="text-gray-500 text-sm mt-4">Loading customer details...</p>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ===== LOAD ERROR STATE ===== -->
+    <!-- ============================================================ -->
+    <div *ngIf="!loading && loadError" class="bg-white rounded-lg border border-gray-200 p-10 text-center">
+        <i class="fas fa-exclamation-triangle text-3xl text-red-500 mb-3"></i>
+        <p class="text-gray-700 font-medium">{{ loadError }}</p>
+        <button (click)="cancel()"
+            class="mt-4 px-4 py-2 text-white rounded-md text-sm font-medium"
+            style="background-color: #4CAF50;">
+            Back to Customer List
+        </button>
+    </div>
+
+    <ng-container *ngIf="!loading && !loadError">
+
+    <!-- ============================================================ -->
+    <!-- ===== FLOATING TOAST (shows on Next / Submit errors) ===== -->
+    <!-- ============================================================ -->
+    <div *ngIf="showToast"
+        class="fixed top-6 left-1/2 -translate-x-1/2 z-[100] max-w-md w-[90%] bg-red-600 text-white rounded-lg shadow-lg px-4 py-3 flex items-start space-x-3 animate-[fadeIn_0.2s_ease-out]">
+        <i class="fas fa-exclamation-circle mt-0.5"></i>
+        <p class="text-sm font-medium flex-1">{{ toastMessage }}</p>
+        <button type="button" (click)="showToast = false" class="text-white/80 hover:text-white">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <!-- Header -->
+    <div class="bg-white rounded-lg border border-gray-200 p-6 mb-6">
+        <div class="flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Edit Customer</h1>
+                <p class="text-gray-600 mt-1">Update customer details, documents and loan application</p>
+            </div>
+            <button
+                (click)="cancel()"
+                class="px-4 py-2 text-white rounded-md transition-colors flex items-center space-x-2 text-sm font-medium"
+                style="background-color: #4CAF50;"
+                onmouseover="this.style.backgroundColor='#43A047'" onmouseout="this.style.backgroundColor='#4CAF50'"
+            >
+                <i class="fas fa-arrow-left"></i>
+                <span>Back to List</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ===== TOP ERROR MESSAGES ===== -->
+    <!-- ============================================================ -->
+    <div *ngIf="errorMessages.length" class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+        <div class="flex items-start">
+            <i class="fas fa-exclamation-circle text-red-600 mr-2 mt-0.5"></i>
+            <div class="text-red-800 text-sm">
+                <p *ngFor="let error of errorMessages" class="mb-1 last:mb-0">{{ error }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ===== FORM CONTENT ===== -->
+    <!-- ============================================================ -->
+
+    <div class="space-y-6">
+        <!-- Form Card -->
+        <div class="bg-white rounded-lg border border-gray-200 p-6">
+
+            <!-- STEP INDICATOR -->
+            <div class="flex items-center justify-center mb-6 overflow-x-auto">
+                <ng-container *ngFor="let step of steps; let i = index; let last = last">
+                    <div class="flex items-center flex-shrink-0">
+                        <div class="flex flex-col items-center">
+                            <div class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold border-2 transition-colors"
+                                [ngStyle]="i < currentStepIndex ? {'background-color':'#4CAF50','border-color':'#4CAF50','color':'#fff'} :
+                                           i === currentStepIndex ? {'border-color':'#4CAF50','color':'#4CAF50','background-color':'#fff'} :
+                                           {'border-color':'#d1d5db','color':'#9ca3af','background-color':'#fff'}">
+                                <i *ngIf="i < currentStepIndex" class="fas fa-check text-xs"></i>
+                                <span *ngIf="i >= currentStepIndex">{{ i + 1 }}</span>
+                            </div>
+                            <span class="mt-2 text-xs font-medium text-center max-w-[120px] leading-tight"
+                                [ngStyle]="i === currentStepIndex ? {'color':'#4CAF50'} : {'color':'#6b7280'}">
+                                {{ step.label }}
+                            </span>
+                        </div>
+                        <div *ngIf="!last" class="w-10 sm:w-16 h-0.5 mx-2 mb-6 flex-shrink-0"
+                            [ngStyle]="i < currentStepIndex ? {'background-color':'#4CAF50'} : {'background-color':'#d1d5db'}"></div>
+                    </div>
+                </ng-container>
+            </div>
+
+            <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-5">
+
+                <!-- ============================================================ -->
+                <!-- ===== STEP 1: CUSTOMER INFORMATION ===== -->
+                <!-- ============================================================ -->
+                <ng-container *ngIf="isCurrentStep('customer')">
+
+                    <!-- Personal Information -->
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Personal Information</h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <!-- Customer Type -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Customer Type <span class="text-red-500">*</span>
+                                </label>
+                                <select formControlName="customer_type"
+                                    (focus)="resetTouch('customer_type')"
+                                    [ngClass]="isFieldInvalid('customer_type') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                    <option value="">Select Customer Type</option>
+                                    <option value="personal">Personal</option>
+                                    <option value="sme">SME</option>
+                                </select>
+                                <div *ngIf="isFieldInvalid('customer_type')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please select customer type</p>
+                                </div>
+                            </div>
+
+                            <!-- First Name -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    First Name <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="first_name"
+                                    (focus)="resetTouch('first_name')" placeholder="e.g. Emeka" maxlength="100"
+                                    [ngClass]="isFieldInvalid('first_name') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('first_name')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter a valid first name (letters only, 2–100 characters)</p>
+                                </div>
+                            </div>
+
+                            <!-- Last Name -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Last Name <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="last_name"
+                                    (focus)="resetTouch('last_name')" placeholder="e.g. Okonkwo" maxlength="100"
+                                    [ngClass]="isFieldInvalid('last_name') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('last_name')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter a valid last name (letters only, 2–100 characters)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                            <!-- Middle Name -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Middle Name</label>
+                                <input type="text" formControlName="middle_name"
+                                    (focus)="resetTouch('middle_name')" placeholder="Enter middle name" maxlength="100"
+                                    [ngClass]="isFieldInvalid('middle_name') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('middle_name')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Middle name should contain letters only</p>
+                                </div>
+                            </div>
+
+                            <!-- Date of Birth -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Date of Birth <span class="text-red-500">*</span>
+                                </label>
+                                <input type="date" formControlName="date_of_birth"
+                                    (focus)="resetTouch('date_of_birth')"
+                                    [ngClass]="isFieldInvalid('date_of_birth') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <p class="text-xs text-gray-400 mt-1">Customer must be 18–80 years old</p>
+                                <div *ngIf="isFieldInvalid('date_of_birth')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Customer must be between 18 and 80 years old</p>
+                                </div>
+                            </div>
+
+                            <!-- Gender -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Gender <span class="text-red-500">*</span>
+                                </label>
+                                <select formControlName="gender"
+                                    (focus)="resetTouch('gender')"
+                                    [ngClass]="isFieldInvalid('gender') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                    <option value="">Select Gender</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                </select>
+                                <div *ngIf="isFieldInvalid('gender')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please select gender</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact Information -->
+                    <div class="border-t border-gray-200 pt-5">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Contact Information</h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Email -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Email <span class="text-red-500">*</span>
+                                </label>
+                                <input type="email"
+                                       formControlName="email"
+                                    (focus)="resetTouch('email')"
+                                       placeholder="customer@example.com"
+                                       (blur)="checkEmailExists()"
+                                       [ngClass]="(isFieldInvalid('email') || form.get('email')?.errors?.['emailExists']) ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                       class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="checkingEmail" class="text-xs text-gray-500 mt-1">
+                                    <i class="fas fa-spinner fa-spin mr-1"></i> Checking email...
+                                </div>
+                                <div *ngIf="form.get('email')?.errors?.['emailExists'] && form.get('email')?.dirty" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">②</span> This email is already registered</p>
+                                </div>
+                                <div *ngIf="isFieldInvalid('email') && !form.get('email')?.errors?.['emailExists']" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter a valid email address</p>
+                                </div>
+                            </div>
+
+                            <!-- National ID -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    National ID (NIN) <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="national_id"
+                                    (focus)="resetTouch('national_id')" placeholder="e.g. 12345678901" maxlength="11" inputmode="numeric"
+                                    [ngClass]="isFieldInvalid('national_id') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <p class="text-xs text-gray-400 mt-1">NIN is exactly 11 digits</p>
+                                <div *ngIf="isFieldInvalid('national_id')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">②</span> NIN must be exactly 11 digits with no spaces or letters (e.g. 12345678901)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                            <!-- Primary Phone -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Primary Phone <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="phone_primary"
+                                    (focus)="resetTouch('phone_primary')" placeholder="e.g. 08012345678" maxlength="11" inputmode="numeric"
+                                    [ngClass]="isFieldInvalid('phone_primary') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <p class="text-xs text-gray-400 mt-1">11 digits starting with 0 (e.g. 0801 234 5678)</p>
+                                <div *ngIf="isFieldInvalid('phone_primary')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter a valid Nigerian phone number (e.g. 08012345678)</p>
+                                </div>
+                            </div>
+
+                            <!-- Secondary Phone -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Secondary Phone</label>
+                                <input type="text" formControlName="phone_secondary"
+                                    (focus)="resetTouch('phone_secondary')" placeholder="e.g. 07012345678" maxlength="11" inputmode="numeric"
+                                    [ngClass]="isFieldInvalid('phone_secondary') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <p class="text-xs text-gray-400 mt-1">11 digits starting with 0 (optional)</p>
+                                <div *ngIf="isFieldInvalid('phone_secondary')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter a valid Nigerian phone number</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Professional Information -->
+                    <div class="border-t border-gray-200 pt-5">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Professional Information</h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Occupation -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Occupation <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="occupation"
+                                    (focus)="resetTouch('occupation')" placeholder="Enter occupation"
+                                    [ngClass]="isFieldInvalid('occupation') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('occupation')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter occupation</p>
+                                </div>
+                            </div>
+
+                            <!-- Monthly Income -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Monthly Income (₦) <span class="text-red-500">*</span>
+                                </label>
+                                <input type="number" step="0.01" min="0" formControlName="monthly_income"
+                                    (focus)="resetTouch('monthly_income')" placeholder="e.g. 150000"
+                                    [ngClass]="isFieldInvalid('monthly_income') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('monthly_income')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter a valid monthly income (positive number)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Address Information -->
+                    <div class="border-t border-gray-200 pt-5">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Address Information</h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <!-- Country -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Country <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="country"
+                                    (focus)="resetTouch('country')" placeholder="Nigeria"
+                                    [ngClass]="isFieldInvalid('country') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('country')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter country</p>
+                                </div>
+                            </div>
+
+                            <!-- State -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    State <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="state"
+                                    (focus)="resetTouch('state')" placeholder="e.g. Lagos, Abuja, Kano"
+                                    [ngClass]="isFieldInvalid('state') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('state')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter the state (e.g. Lagos, Abuja, Rivers)</p>
+                                </div>
+                            </div>
+
+                            <!-- City -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    City / District <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="city"
+                                    (focus)="resetTouch('city')" placeholder="e.g. Ikeja, Wuse, Sabon Gari"
+                                    [ngClass]="isFieldInvalid('city') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('city')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter your city</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4">
+                            <!-- Local Government Area (LGA) -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Local Government Area <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="local_government_area"
+                                    (focus)="resetTouch('local_government_area')" placeholder="Enter Local Government Area"
+                                    [ngClass]="isFieldInvalid('local_government_area') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('local_government_area')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter Local Government Area</p>
+                                </div>
+                            </div>
+
+                            <!-- Address -->
+                            <div class="md:col-span-3">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Address <span class="text-red-500">*</span>
+                                </label>
+                                <textarea formControlName="address"
+                                    (focus)="resetTouch('address')" rows="2" placeholder="House number, street name, area, landmark"
+                                    [ngClass]="isFieldInvalid('address') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2 resize-none"></textarea>
+                                <div *ngIf="isFieldInvalid('address')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter a full address (minimum 10 characters)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ============================================================ -->
+                    <!-- ===== DOCUMENTS SECTION ===== -->
+                    <!-- ============================================================ -->
+                    <div class="border-t border-gray-200 pt-5">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Documents</h3>
+
+                        <div class="bg-gray-50 rounded-lg border border-gray-200 p-4 mb-4">
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Document Type</label>
+                                    <select [(ngModel)]="newDocument.document_type" [ngModelOptions]="{standalone: true}"
+                                        class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50]">
+                                        <option value="">Select Document Type</option>
+                                        <option value="national_id">National ID</option>
+                                        <option value="passport">Passport</option>
+                                        <option value="driver_license">Driver License</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                        File <span class="text-red-500">*</span>
+                                    </label>
+                                    <input type="file" accept=".jpg,.jpeg,.png,.pdf" (change)="onFileSelected($event)"
+                                        class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50]">
+                                    <div *ngIf="documentFileError" class="mt-1">
+                                        <p class="text-red-500 text-xs font-medium">
+                                            <span class="mr-1">⚠️</span> {{ documentFileError }}
+                                        </p>
+                                    </div>
+                                    <p class="text-xs text-gray-400 mt-1">Max file size: {{ MAX_FILE_SIZE_MB }}MB (JPG, PNG, PDF)</p>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Verification Status</label>
+                                    <select [(ngModel)]="newDocument.verification_status" [ngModelOptions]="{standalone: true}"
+                                        class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50]">
+                                        <option value="">Select Status</option>
+                                        <option value="pending">Pending</option>
+                                        <option value="verified">Verified</option>
+                                        <option value="rejected">Rejected</option>
+                                    </select>
+                                </div>
+                                <div class="flex items-end">
+                                    <button type="button" (click)="addDocument()"
+                                        class="w-full px-4 py-2 text-white rounded-lg transition-colors text-sm font-medium"
+                                        style="background-color: #4CAF50;"
+                                        onmouseover="this.style.backgroundColor='#43A047'" onmouseout="this.style.backgroundColor='#4CAF50'">
+                                        <i class="fas fa-plus mr-2"></i> Add Document
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div *ngIf="customerDocuments.length > 0">
+                            <h4 class="text-sm font-medium text-gray-700 mb-3">Documents</h4>
+                            <div class="space-y-2">
+                                <div *ngFor="let doc of customerDocuments; let i = index"
+                                    class="flex items-center justify-between bg-gray-50 rounded-lg border border-gray-200 p-3">
+                                    <div class="flex items-center space-x-3">
+                                        <i class="fas fa-file-alt text-gray-400"></i>
+                                        <div>
+                                            <p class="text-sm font-medium text-gray-900 flex items-center gap-2">
+                                                {{ getDocumentTypeLabel(doc.document_type) }}
+                                                <span *ngIf="doc.existing" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 text-blue-700">Existing</span>
+                                                <span *ngIf="!doc.existing" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-green-100 text-green-700">New</span>
+                                            </p>
+                                            <p class="text-xs text-gray-500">{{ doc.file_path }}</p>
+                                        </div>
+                                        <span class="px-2 py-1 rounded-full text-xs font-medium"
+                                            [class]="doc.verification_status === 'verified' ? 'bg-green-100 text-green-800' :
+                                                    doc.verification_status === 'rejected' ? 'bg-red-100 text-red-800' :
+                                                    'bg-yellow-100 text-yellow-800'">
+                                            {{ getVerificationStatusLabel(doc.verification_status || 'pending') }}
+                                        </span>
+                                    </div>
+                                    <button type="button" (click)="removeDocument(i)"
+                                        class="text-red-600 hover:text-red-800 transition-colors">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ============================================================ -->
+                    <!-- ===== STATUS ===== -->
+                    <!-- ============================================================ -->
+                    <div class="border-t border-gray-200 pt-5">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Status</h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Status <span class="text-red-500">*</span>
+                                </label>
+                                <select formControlName="status"
+                                    (focus)="resetTouch('status')"
+                                    [ngClass]="isFieldInvalid('status') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                    <option value="">Select Status</option>
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Inactive</option>
+                                    <option value="blacklisted">Blacklisted</option>
+                                </select>
+                                <div *ngIf="isFieldInvalid('status')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please select status</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </ng-container>
+
+                <!-- ============================================================ -->
+                <!-- ===== STEP 2: BUSINESS INFORMATION (SME only) ===== -->
+                <!-- ============================================================ -->
+                <ng-container *ngIf="isCurrentStep('business')">
+                    <div *ngIf="isSme" class="border-t border-gray-200 pt-5">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Business Information</h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Business Name <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="business_name"
+                                    (focus)="resetTouch('business_name')" placeholder="Registered business name"
+                                    [ngClass]="isFieldInvalid('business_name') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('business_name')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Business name is required for SME customers</p>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Business Type <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="business_type"
+                                    (focus)="resetTouch('business_type')" placeholder="e.g. Retail, Technology, Agriculture"
+                                    [ngClass]="isFieldInvalid('business_type') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('business_type')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter business type</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    CAC Registration Number <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="registration_number"
+                                    (focus)="resetTouch('registration_number')" placeholder="e.g. RC1234567"
+                                    [ngClass]="isFieldInvalid('registration_number') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <p class="text-xs text-gray-400 mt-1">Format: RC followed by 6–7 digits (e.g. RC1234567)</p>
+                                <div *ngIf="isFieldInvalid('registration_number')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> CAC number format: RC followed by 6–7 digits (e.g. RC1234567)</p>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Tax ID (TIN) <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="tax_number"
+                                    (focus)="resetTouch('tax_number')" placeholder="e.g. 1234567890"
+                                    [ngClass]="isFieldInvalid('tax_number') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <p class="text-xs text-gray-400 mt-1">10 digits (e.g. 1234567890)</p>
+                                <div *ngIf="isFieldInvalid('tax_number')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> TIN must be 10 digits (e.g. 1234567890)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Monthly Revenue (₦) <span class="text-red-500">*</span>
+                                </label>
+                                <input type="number" step="0.01" min="0" formControlName="business_monthly_revenue"
+                                    (focus)="resetTouch('business_monthly_revenue')" placeholder="e.g. 500000"
+                                    [ngClass]="isFieldInvalid('business_monthly_revenue') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('business_monthly_revenue')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Revenue must be a positive number</p>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Monthly Expense (₦) <span class="text-red-500">*</span>
+                                </label>
+                                <input type="number" step="0.01" min="0" formControlName="business_monthly_expense"
+                                    (focus)="resetTouch('business_monthly_expense')" placeholder="e.g. 200000"
+                                    [ngClass]="isFieldInvalid('business_monthly_expense') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('business_monthly_expense')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Expenses must be a positive number</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Business Address <span class="text-red-500">*</span>
+                            </label>
+                            <textarea formControlName="business_address"
+                                    (focus)="resetTouch('business_address')" rows="2" placeholder="Full business address including street, area"
+                                [ngClass]="isFieldInvalid('business_address') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2 resize-none"></textarea>
+                            <div *ngIf="isFieldInvalid('business_address')" class="mt-1">
+                                <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter a full business address (minimum 10 characters)</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    City <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="business_city"
+                                    (focus)="resetTouch('business_city')" placeholder="e.g. Ikeja"
+                                    [ngClass]="isFieldInvalid('business_city') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('business_city')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter city</p>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    State <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="business_state"
+                                    (focus)="resetTouch('business_state')" placeholder="e.g. Lagos"
+                                    [ngClass]="isFieldInvalid('business_state') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('business_state')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter state</p>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Local Government Area <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="business_local_government_area"
+                                    (focus)="resetTouch('business_local_government_area')" placeholder="Enter Local Government Area"
+                                    [ngClass]="isFieldInvalid('business_local_government_area') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('business_local_government_area')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter Local Government Area</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </ng-container>
+
+                <!-- ============================================================ -->
+                <!-- ===== STEP 3: BANK DETAILS ===== -->
+                <!-- ============================================================ -->
+                <ng-container *ngIf="isCurrentStep('bank')">
+                    <div class="border-t border-gray-200 pt-5">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Bank Details</h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Bank <span class="text-red-500">*</span>
+                                </label>
+                                <select formControlName="bank_id"
+                                    (focus)="resetTouch('bank_id')"
+                                    [ngClass]="isFieldInvalid('bank_id') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                    <option [ngValue]="null">Select Bank</option>
+                                    <option *ngFor="let bank of banks" [ngValue]="bank.id">{{ bank.name }}</option>
+                                </select>
+                                <div *ngIf="isFieldInvalid('bank_id')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please select a bank</p>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Account Name <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="account_name"
+                                    (focus)="resetTouch('account_name')" placeholder="e.g. EMEKA JOHN OKONKWO"
+                                    [ngClass]="isFieldInvalid('account_name') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <p class="text-xs text-gray-400 mt-1">As it appears on your bank account</p>
+                                <div *ngIf="isFieldInvalid('account_name')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Account name must be at least 3 characters</p>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Account Number <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="account_number"
+                                    (focus)="resetTouch('account_number')" placeholder="e.g. 0123456789" maxlength="10" inputmode="numeric"
+                                    [ngClass]="isFieldInvalid('account_number') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <p class="text-xs text-gray-400 mt-1">NUBAN — exactly 10 digits, no dashes</p>
+                                <div *ngIf="isFieldInvalid('account_number')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Nigerian NUBAN account number must be exactly 10 digits</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </ng-container>
+
+                <!-- ============================================================ -->
+                <!-- ===== STEP 4: CO-SIGNER ===== -->
+                <!-- ============================================================ -->
+                <ng-container *ngIf="isCurrentStep('cosigner')">
+                    <div class="border-t border-gray-200 pt-5">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Co-signer Information</h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    First Name <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="cosigner_first_name"
+                                    (focus)="resetTouch('cosigner_first_name')" placeholder="e.g. Chidi"
+                                    [ngClass]="isFieldInvalid('cosigner_first_name') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('cosigner_first_name')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter a valid first name (letters only, 2–100 characters)</p>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Last Name <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="cosigner_last_name"
+                                    (focus)="resetTouch('cosigner_last_name')" placeholder="e.g. Nwosu"
+                                    [ngClass]="isFieldInvalid('cosigner_last_name') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('cosigner_last_name')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter a valid last name (letters only, 2–100 characters)</p>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Middle Name</label>
+                                <input type="text" formControlName="cosigner_middle_name"
+                                    (focus)="resetTouch('cosigner_middle_name')" placeholder="Enter middle name"
+                                    [ngClass]="isFieldInvalid('cosigner_middle_name') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('cosigner_middle_name')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Middle name should contain letters only</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Date of Birth</label>
+                                <input type="date" formControlName="cosigner_date_of_birth"
+                                    (focus)="resetTouch('cosigner_date_of_birth')"
+                                    [ngClass]="isFieldInvalid('cosigner_date_of_birth') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <p class="text-xs text-gray-400 mt-1">Must be 18–80 years old</p>
+                                <div *ngIf="isFieldInvalid('cosigner_date_of_birth')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Co-signer must be between 18 and 80 years old</p>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Occupation</label>
+                                <input type="text" formControlName="cosigner_occupation"
+                                    (focus)="resetTouch('cosigner_occupation')" placeholder="Enter occupation"
+                                    [ngClass]="isFieldInvalid('cosigner_occupation') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('cosigner_occupation')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Occupation must be at least 2 characters</p>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Relationship</label>
+                                <input type="text" formControlName="cosigner_relationship"
+                                    (focus)="resetTouch('cosigner_relationship')" placeholder="e.g. Spouse, Sibling, Colleague"
+                                    [ngClass]="isFieldInvalid('cosigner_relationship') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('cosigner_relationship')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please specify the relationship (e.g. Spouse, Brother, Colleague)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                <input type="email" formControlName="cosigner_email"
+                                    (focus)="resetTouch('cosigner_email')" placeholder="cosigner@example.com"
+                                    [ngClass]="isFieldInvalid('cosigner_email') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('cosigner_email')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter a valid email address</p>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    BVN <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="cosigner_bvn"
+                                    (focus)="resetTouch('cosigner_bvn')" placeholder="e.g. 12345678901" maxlength="11" inputmode="numeric"
+                                    [ngClass]="isFieldInvalid('cosigner_bvn') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <p class="text-xs text-gray-400 mt-1">Bank Verification Number — exactly 11 digits</p>
+                                <div *ngIf="isFieldInvalid('cosigner_bvn')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> BVN must be exactly 11 digits</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Primary Phone <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" formControlName="cosigner_phone_primary"
+                                    (focus)="resetTouch('cosigner_phone_primary')" placeholder="e.g. 08012345678" maxlength="11" inputmode="numeric"
+                                    [ngClass]="isFieldInvalid('cosigner_phone_primary') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <p class="text-xs text-gray-400 mt-1">11 digits starting with 0 (e.g. 0801 234 5678)</p>
+                                <div *ngIf="isFieldInvalid('cosigner_phone_primary')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter a valid Nigerian phone number (e.g. 08012345678)</p>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Secondary Phone</label>
+                                <input type="text" formControlName="cosigner_phone_secondary"
+                                    (focus)="resetTouch('cosigner_phone_secondary')" placeholder="e.g. 07012345678" maxlength="11" inputmode="numeric"
+                                    [ngClass]="isFieldInvalid('cosigner_phone_secondary') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <p class="text-xs text-gray-400 mt-1">11 digits starting with 0 (optional)</p>
+                                <div *ngIf="isFieldInvalid('cosigner_phone_secondary')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter a valid Nigerian phone number</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Country</label>
+                                <input type="text" formControlName="cosigner_country"
+                                    (focus)="resetTouch('cosigner_country')" placeholder="Nigeria"
+                                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">State</label>
+                                <input type="text" formControlName="cosigner_state"
+                                    (focus)="resetTouch('cosigner_state')" placeholder="e.g. Lagos"
+                                    [ngClass]="isFieldInvalid('cosigner_state') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('cosigner_state')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter the co-signer's state</p>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">City</label>
+                                <input type="text" formControlName="cosigner_city"
+                                    (focus)="resetTouch('cosigner_city')" placeholder="e.g. Ikeja"
+                                    [ngClass]="isFieldInvalid('cosigner_city') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                                <div *ngIf="isFieldInvalid('cosigner_city')" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter the co-signer's city</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Address</label>
+                            <textarea formControlName="cosigner_address"
+                                    (focus)="resetTouch('cosigner_address')" rows="2" placeholder="Full residential address"
+                                [ngClass]="isFieldInvalid('cosigner_address') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                                class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2 resize-none"></textarea>
+                            <div *ngIf="isFieldInvalid('cosigner_address')" class="mt-1">
+                                <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter a full address (minimum 10 characters)</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Evidence of Occupation
+                                </label>
+                                <p *ngIf="existingCosignerEvidencePath && !cosignerEvidenceFile" class="text-xs text-gray-600 mb-1">
+                                    <i class="fas fa-paperclip mr-1"></i> Current file: {{ fileNameFromPath(existingCosignerEvidencePath) }}
+                                </p>
+                                <input type="file" accept=".jpg,.jpeg,.png,.pdf" (change)="onCosignerEvidenceSelected($event)"
+                                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+                                <div *ngIf="fileSizeErrors['cosigner_evidence']" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium">
+                                        <span class="mr-1">⚠️</span> {{ fileSizeErrors['cosigner_evidence'] }}
+                                    </p>
+                                </div>
+                                <p *ngIf="cosignerEvidenceFile" class="text-xs text-green-600 mt-1">
+                                    ✅ New file selected: {{ cosignerEvidenceFile.name }} ({{ (cosignerEvidenceFile.size / 1024 / 1024).toFixed(2) }}MB)
+                                </p>
+                                <p class="text-xs text-gray-400 mt-1">Leave blank to keep the current file. Max {{ MAX_FILE_SIZE_MB }}MB (JPG, PNG, PDF)</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Photo ID
+                                </label>
+                                <p *ngIf="existingCosignerPhotoIdPath && !cosignerPhotoIdFile" class="text-xs text-gray-600 mb-1">
+                                    <i class="fas fa-paperclip mr-1"></i> Current file: {{ fileNameFromPath(existingCosignerPhotoIdPath) }}
+                                </p>
+                                <input type="file" accept=".jpg,.jpeg,.png,.pdf" (change)="onCosignerPhotoIdSelected($event)"
+                                    class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-[#4CAF50]">
+                                <div *ngIf="fileSizeErrors['cosigner_photo']" class="mt-1">
+                                    <p class="text-red-500 text-xs font-medium">
+                                        <span class="mr-1">⚠️</span> {{ fileSizeErrors['cosigner_photo'] }}
+                                    </p>
+                                </div>
+                                <p *ngIf="cosignerPhotoIdFile" class="text-xs text-green-600 mt-1">
+                                    ✅ New file selected: {{ cosignerPhotoIdFile.name }} ({{ (cosignerPhotoIdFile.size / 1024 / 1024).toFixed(2) }}MB)
+                                </p>
+                                <p class="text-xs text-gray-400 mt-1">Leave blank to keep the current file. Max {{ MAX_FILE_SIZE_MB }}MB (JPG, PNG, PDF)</p>
+                            </div>
+                        </div>
+                    </div>
+                </ng-container>
+
+    <!-- ============================================================ -->
+    <!-- ===== STEP 5: LOAN APPLICATION ===== -->
+    <!-- ============================================================ -->
+    <ng-container *ngIf="isCurrentStep('loan')">
+        <div class="border-t border-gray-200 pt-5">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Loan Application</h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Loan Product -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Loan Product <span class="text-red-500">*</span>
+                    </label>
+                    <select formControlName="loan_product_id"
+                        (focus)="resetTouch('loan_product_id')"
+                        [ngClass]="isFieldInvalid('loan_product_id') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                        class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                        <option [ngValue]="null">Select Loan Product</option>
+                        <option *ngFor="let product of filteredLoanProducts" [ngValue]="product.id">
+                            {{ product.name }} (₦{{ product.minimum_amount | number }} – ₦{{ product.maximum_amount | number }})
+                        </option>
+                    </select>
+                    <div *ngIf="isFieldInvalid('loan_product_id')" class="mt-1">
+                        <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please select a loan product</p>
+                    </div>
+                </div>
+
+                <!-- Loan Amount -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Loan Amount (₦) <span class="text-red-500">*</span>
+                    </label>
+                    <input type="number" step="0.01" formControlName="loan_amount"
+                        (focus)="resetTouch('loan_amount')" placeholder="e.g. 100000"
+                        [attr.min]="selectedProduct?.minimum_amount" [attr.max]="selectedProduct?.maximum_amount"
+                        [ngClass]="isFieldInvalid('loan_amount') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                        class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                    <div *ngIf="isFieldInvalid('loan_amount')" class="mt-1">
+                        <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please enter loan amount within the allowed range</p>
+                    </div>
+                    <p *ngIf="selectedProduct" class="text-xs text-gray-500 mt-1">
+                        Allowed range: ₦{{ selectedProduct.minimum_amount | number }} – ₦{{ selectedProduct.maximum_amount | number }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Duration (Months) <span class="text-red-500">*</span>
+                    </label>
+                    <select formControlName="duration_months"
+                        (focus)="resetTouch('duration_months')"
+                        [ngClass]="isFieldInvalid('duration_months') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                        class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2">
+                        <option [ngValue]="null">-- Select Duration --</option>
+                        <option *ngFor="let month of durationOptions" [ngValue]="month">
+                            {{ month }} Month{{ month > 1 ? 's' : '' }}
+                        </option>
+                    </select>
+                    <p class="text-xs text-gray-400 mt-1">Select how many months the customer wants to repay the loan</p>
+                    <div *ngIf="isFieldInvalid('duration_months')" class="mt-1">
+                        <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Please select loan duration</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loan Purpose -->
+            <div class="mt-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Loan Purpose <span class="text-red-500">*</span>
+                </label>
+                <textarea formControlName="purpose"
+                    (focus)="resetTouch('purpose')" rows="3" placeholder="Briefly describe what the loan is for... (minimum 20 characters)"
+                    [ngClass]="isFieldInvalid('purpose') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-[#4CAF50] focus:border-[#4CAF50]'"
+                    class="w-full px-3 py-2 bg-gray-50 border rounded-lg text-sm focus:outline-none focus:ring-2 resize-none"></textarea>
+                <p class="text-xs text-gray-400 mt-1">Minimum 20 characters</p>
+                <div *ngIf="isFieldInvalid('purpose')" class="mt-1">
+                    <p class="text-red-500 text-xs font-medium"><span class="mr-1">①</span> Loan purpose must be at least 20 characters</p>
+                </div>
+            </div>
+        </div>
+    </ng-container>
+                <!-- ============================================================ -->
+                <!-- ===== FORM ACTIONS ===== -->
+                <!-- ============================================================ -->
+                <div class="flex justify-between items-center pt-5 border-t border-gray-200">
+                    <div>
+                        <button *ngIf="isFirstStep" type="button" (click)="cancel()"
+                            class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                            [disabled]="isSubmitting">
+                            <i class="fas fa-times"></i>
+                            <span>Cancel</span>
+                        </button>
+
+                        <button *ngIf="!isFirstStep" type="button" (click)="goToPreviousStep()"
+                            class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                            [disabled]="isSubmitting">
+                            <i class="fas fa-arrow-left"></i>
+                            <span>Back</span>
+                        </button>
+                    </div>
+
+                    <div>
+                        <button *ngIf="!isLastStep" type="button" (click)="goToNextStep()"
+                            class="px-4 py-2 text-white rounded-md transition-colors flex items-center space-x-2 text-sm font-medium"
+                            style="background-color: #4CAF50;"
+                            onmouseover="this.style.backgroundColor='#43A047'" onmouseout="this.style.backgroundColor='#4CAF50'">
+                            <span>Next</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+
+                        <button *ngIf="isLastStep" type="submit" [disabled]="isSubmitting"
+                            class="px-4 py-2 text-white rounded-md transition-colors flex items-center space-x-2 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                            style="background-color: #4CAF50;"
+                            onmouseover="this.style.backgroundColor='#43A047'" onmouseout="this.style.backgroundColor='#4CAF50'">
+                            <span *ngIf="!isSubmitting" class="flex items-center space-x-2">
+                                <i class="fas fa-save"></i>
+                                <span>Update Customer</span>
+                            </span>
+                            <span *ngIf="isSubmitting" class="flex items-center space-x-2">
+                                <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                                <span>Updating...</span>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ============================================================ -->
+                <!-- ===== HELP INFORMATION ===== -->
+                <!-- ============================================================ -->
+                <div class="bg-green-50 rounded-lg border border-green-100 p-6">
+                    <div class="flex items-start space-x-3">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-info-circle text-lg" style="color: #4CAF50;"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-medium mb-1" style="color: #2E7D32;">Tips for editing customer records</h3>
+                            <ul class="text-xs space-y-1" style="color: #388E3C;">
+                                <li class="flex items-start space-x-2">
+                                    <i class="fas fa-check text-xs mt-0.5" style="color: #4CAF50;"></i>
+                                    <span>Fields marked with <span class="text-red-500">*</span> are required</span>
+                                </li>
+                                <li class="flex items-start space-x-2">
+                                    <i class="fas fa-check text-xs mt-0.5" style="color: #4CAF50;"></i>
+                                    <span>File fields with an existing file — leave blank to keep the current one</span>
+                                </li>
+                                <li class="flex items-start space-x-2">
+                                    <i class="fas fa-check text-xs mt-0.5" style="color: #4CAF50;"></i>
+                                    <span>Removing a document takes effect only after you click "Update Customer"</span>
+                                </li>
+                                <li class="flex items-start space-x-2">
+                                    <i class="fas fa-check text-xs mt-0.5" style="color: #4CAF50;"></i>
+                                    <span>Verify all changed details for accuracy before submitting</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ===== SUCCESS MODAL ===== -->
+    <!-- ============================================================ -->
+    <div *ngIf="showSuccessModal"
+        class="fixed inset-0 flex items-center justify-center z-50 p-4"
+        style="background-color: rgba(0, 0, 0, 0.5);">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+            <div class="flex flex-col items-center text-center mb-4">
+                <div class="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mb-3">
+                    <i class="fas fa-check text-green-600 text-2xl"></i>
+                </div>
+                <h2 class="text-lg font-bold text-gray-900">Customer Updated Successfully</h2>
+                <p class="text-sm text-gray-500 mt-1">Changes have been saved.</p>
+            </div>
+
+            <div class="bg-gray-50 rounded-lg border border-gray-200 p-4 space-y-2 text-sm" *ngIf="successData">
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Customer Name</span>
+                    <span class="font-medium text-gray-900">{{ successData.customer_name }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Customer Code</span>
+                    <span class="font-medium text-gray-900">{{ successData.customer_code }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Customer Type</span>
+                    <span class="font-medium text-gray-900 capitalize">{{ successData.customer_type }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Phone</span>
+                    <span class="font-medium text-gray-900">{{ successData.phone_primary }}</span>
+                </div>
+                <div class="flex justify-between" *ngIf="successData.email !== '-'">
+                    <span class="text-gray-500">Email</span>
+                    <span class="font-medium text-gray-900">{{ successData.email }}</span>
+                </div>
+                <div class="border-t border-gray-200 my-2"></div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Loan Application No.</span>
+                    <span class="font-semibold" style="color: #4CAF50;">{{ successData.application_no }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Loan Amount</span>
+                    <span class="font-medium text-gray-900">₦{{ successData.loan_amount | number }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Duration</span>
+                    <span class="font-medium text-gray-900">{{ successData.duration_months }} months</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Status</span>
+                    <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 capitalize">
+                        {{ successData.status }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="flex space-x-3 mt-6">
+                <button type="button" (click)="goToCustomerList()"
+                    class="flex-1 px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                    Back to Customer List
+                </button>
+                <button type="button" (click)="closeSuccessModal()"
+                    class="flex-1 px-4 py-2 text-white rounded-md transition-colors text-sm font-medium"
+                    style="background-color: #4CAF50;"
+                    onmouseover="this.style.backgroundColor='#43A047'" onmouseout="this.style.backgroundColor='#4CAF50'">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    </ng-container>
+</div>

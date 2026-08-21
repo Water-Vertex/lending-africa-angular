@@ -44,12 +44,13 @@ export interface BankResponse {
 
 // ---------- Document row ----------
 export interface CustomerDocumentRow {
+  id?: number;              // present only for existing (already-saved) documents
   document_type: DocumentType;
   file: File | null;
   verification_status: VerificationStatus;
 }
 
-// ---------- Create payload ----------
+// ---------- Create / Update payload ----------
 export interface CustomerByStaffPayload {
   customer_type: CustomerType;
   first_name: string;
@@ -111,6 +112,8 @@ export interface CustomerByStaffPayload {
   duration_months: number | null;
   purpose: string;
 
+  // Only NEW documents added during this session (existing ones are
+  // handled separately via removedDocumentIds when updating)
   documents?: CustomerDocumentRow[];
 }
 
@@ -196,6 +199,7 @@ export interface Customer {
   business?: Business | null;
   documents?: CustomerDocument[];
   bank_accounts?: CustomerBankAccount[];
+  bankAccounts?: CustomerBankAccount[]; // eager-loaded relation name from the API
   created_at?: string;
   updated_at?: string;
   loanApplications?: LoanApplication[];
@@ -214,6 +218,8 @@ export interface LoanApplication {
   status: string;
   application_date: string;
   co_signer?: CoSigner;
+  coSigner?: CoSigner; // eager-loaded relation name from the API
+  loanProduct?: LoanProduct;
 }
 
 export interface CustomerByStaff {
@@ -245,6 +251,13 @@ export interface CustomerByStaffCreateResponse {
     co_signer: CoSigner;
     loan_application: LoanApplication;
   };
+}
+
+// 🆕 GET /api/staff/customers/{id} response — full customer detail for edit form
+export interface CustomerByStaffDetailResponse {
+  success: boolean;
+  message?: string;
+  data: Customer;
 }
 
 export interface ApiErrorResponse {

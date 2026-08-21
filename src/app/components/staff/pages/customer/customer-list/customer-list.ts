@@ -193,7 +193,7 @@ export class CustomerListStaff implements OnInit {
       inactive: 'Inactive',
       blacklisted: 'Blacklisted',
     };
-    return map[status] || status;
+    return map[status] || status || 'N/A';
   }
 
   getStatusClass(status: string): string {
@@ -242,14 +242,13 @@ export class CustomerListStaff implements OnInit {
   }
 
   getCustomerCode(row: CustomerByStaff): string {
-    return row.customer_code || 'N/A';
+    return row.customer_code || row.customer?.customer_code || 'N/A';
   }
 
-  // ========== ✅ LOAN APPLICATION NUMBER (FIXED) ==========
+  // ========== LOAN APPLICATION NUMBER ==========
   getLoanApplicationNo(customer: Customer | undefined): string {
     if (!customer) return 'N/A';
     
-    // ✅ Check both camelCase and snake_case (Laravel returns snake_case)
     const loanApps = (customer as any).loanApplications || 
                      (customer as any).loan_applications;
     

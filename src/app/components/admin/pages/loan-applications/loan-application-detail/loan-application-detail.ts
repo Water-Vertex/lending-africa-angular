@@ -31,15 +31,17 @@ export class LoanApplicationDetailComponent implements OnInit {
   modalError       = '';
   modalSuccess     = '';
 
-  statusOptions = [
+statusOptions = [
     { value: 'draft',        label: 'Draft' },
     { value: 'submitted',    label: 'Submitted' },
     { value: 'under_review', label: 'Under Review' },
+    { value: 'resubmitted',  label: 'Resubmitted' },
     { value: 'approved',     label: 'Approved' },
     { value: 'rejected',     label: 'Rejected' },
     { value: 'disbursed',    label: 'Disbursed' },
     { value: 'closed',       label: 'Closed' },
-  ];
+];
+
 
   constructor(
     private route: ActivatedRoute,
@@ -188,16 +190,17 @@ export class LoanApplicationDetailComponent implements OnInit {
     return 'bg-amber-500 hover:bg-amber-600';
   }
 
-  statusBadgeClass(status: string): string {
+ statusBadgeClass(status: string): string {
     switch (status) {
-      case 'draft':        return 'bg-gray-100 text-gray-600';
-      case 'submitted':    return 'bg-yellow-100 text-yellow-700';
-      case 'under_review': return 'bg-purple-100 text-purple-700';
-      case 'approved':     return 'bg-green-100 text-green-700';
-      case 'rejected':     return 'bg-red-100 text-red-700';
-      case 'disbursed':    return 'bg-blue-100 text-blue-700';
-      case 'closed':       return 'bg-gray-200 text-gray-700';
-      default:             return 'bg-gray-100 text-gray-700';
+        case 'draft':        return 'bg-gray-100 text-gray-600';
+        case 'submitted':    return 'bg-yellow-100 text-yellow-700';
+        case 'under_review': return 'bg-purple-100 text-purple-700';
+        case 'resubmitted':  return 'bg-blue-100 text-blue-700';
+        case 'approved':     return 'bg-green-100 text-green-700';
+        case 'rejected':     return 'bg-red-100 text-red-700';
+        case 'disbursed':    return 'bg-teal-100 text-teal-700';
+        case 'closed':       return 'bg-gray-200 text-gray-700';
+        default:             return 'bg-gray-100 text-gray-700';
     }
   }
 

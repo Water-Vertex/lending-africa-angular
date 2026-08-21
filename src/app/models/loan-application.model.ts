@@ -32,8 +32,7 @@ export interface LoanApplication {
   loan_amount: string | number;
   duration_months: number;
   purpose: string;
-  status: 'draft' | 'submitted' | 'under_review' | 'approved' | 'rejected' | 'disbursed' | 'closed';
-  remarks?: string | null;
+  status: 'draft' | 'submitted' | 'under_review' | 'resubmitted' | 'approved' | 'rejected' | 'disbursed' | 'closed';  remarks?: string | null;
   application_date: string;
   created_at: string;
 }
@@ -130,7 +129,8 @@ export interface LoanApplication {
   loan_amount: string | number;
   duration_months: number;
   purpose: string;
-  status: 'draft' | 'submitted' | 'under_review' | 'approved' | 'rejected' | 'disbursed' | 'closed';
+  status: 'draft' | 'submitted' | 'under_review' | 'resubmitted' | 'approved' | 'rejected' | 'disbursed' | 'closed';
+  //status: 'draft' | 'submitted' | 'under_review' | 'approved' | 'rejected' | 'disbursed' | 'closed';
   remarks?: string | null;
   application_date: string;
   created_at: string;

@@ -37,16 +37,17 @@ export class LoanApplicationsListComponent implements OnInit {
   // Row currently having its status updated (disables the select + shows spinner)
   updatingId: number | null = null;
 
-  statusOptions = [
-    { value: '', label: 'All Status' },
-    { value: 'draft', label: 'Draft' },
-    { value: 'submitted', label: 'Submitted' },
+statusOptions = [
+    { value: 'draft',        label: 'Draft' },
+    { value: 'submitted',    label: 'Submitted' },
     { value: 'under_review', label: 'Under Review' },
-    { value: 'approved', label: 'Approved' },
-    { value: 'rejected', label: 'Rejected' },
-    { value: 'disbursed', label: 'Disbursed' },
-    { value: 'closed', label: 'Closed' },
-  ];
+    { value: 'resubmitted',  label: 'Resubmitted' },
+    { value: 'approved',     label: 'Approved' },
+    { value: 'rejected',     label: 'Rejected' },
+    { value: 'disbursed',    label: 'Disbursed' },
+    { value: 'closed',       label: 'Closed' },
+];
+
 
   // Options used inside the per-row status changer (same list, no "All Status")
   statusChangeOptions = this.statusOptions.filter(o => o.value !== '');
@@ -166,6 +167,8 @@ export class LoanApplicationsListComponent implements OnInit {
         return 'bg-gray-100 text-gray-600';
       case 'submitted':
         return 'bg-yellow-100 text-yellow-700';
+      case 'resubmitted':
+        return 'bg-blue-100 text-blue-700';
       case 'under_review':
         return 'bg-purple-100 text-purple-700';
       case 'approved':

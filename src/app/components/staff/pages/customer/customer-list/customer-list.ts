@@ -46,17 +46,12 @@ export class CustomerListStaff implements OnInit {
 
     this.customerByStaffService.getCustomers(page).subscribe({
       next: (response: any) => {
-        console.log('Full API Response:', response);
-        
         let rows: CustomerByStaff[] = [];
         let paginationData: any = {};
 
         if (response?.data?.data) {
           rows = response.data.data;
           paginationData = response.data;
-          
-          console.log('First customer:', rows[0]);
-          console.log('First customer loan apps:', rows[0]?.customer?.loan_applications);
         } else if (response?.data && Array.isArray(response.data)) {
           rows = response.data;
         } else if (Array.isArray(response)) {

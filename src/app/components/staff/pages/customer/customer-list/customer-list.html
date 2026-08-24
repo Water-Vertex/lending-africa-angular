@@ -1,154 +1,154 @@
+<!-- src/app/components/staff/customers/my-customers/my-customers.html -->
+
 <div class="w-full p-4 lg:p-6">
-    <!-- Header Section -->
-    <div class="bg-white rounded-lg border border-gray-200 p-6 mb-6">
+
+    <!-- Header -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
         <div class="flex flex-col md:flex-row md:justify-between md:items-center space-y-4 md:space-y-0">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900">My Customers</h1>
-                <p class="text-gray-600 mt-1">Customers registered by you</p>
+                <h1 class="text-2xl font-semibold text-gray-800">My Customers</h1>
+                <p class="text-gray-500 mt-1 text-sm">Customers registered by you</p>
             </div>
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center space-y-2 sm:space-y-0 sm:space-x-2">
-                <!-- Refresh Button -->
                 <button
                     (click)="refreshData()"
                     [disabled]="isLoading"
-                    class="px-4 py-2 text-white rounded-md transition-colors flex items-center justify-center space-x-2 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                    class="px-4 py-2.5 text-white rounded-lg transition-all duration-200 flex items-center justify-center space-x-2 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-80"
                     style="background-color: #20242a;"
                 >
                     <i class="fas fa-rotate-right text-sm" [class.animate-spin]="isLoading"></i>
                     <span>{{ isLoading ? 'Refreshing...' : 'Refresh' }}</span>
                 </button>
 
-                <!-- Add New Customer Button -->
                 <a
                     routerLink="/staff/customers/add"
-                    class="px-4 py-2 text-white rounded-md hover:bg-[#005C59] transition-colors flex items-center justify-center space-x-2 text-sm font-medium"
+                    class="px-4 py-2.5 text-white rounded-lg transition-all duration-200 flex items-center justify-center space-x-2 text-sm font-medium hover:opacity-80"
                     style="background-color: #4CAF50;"
                 >
-                    <i class="fas fa-plus"></i>
+                    <i class="fas fa-user-plus"></i>
                     <span>Add New Customer</span>
                 </a>
             </div>
         </div>
     </div>
 
-    <!-- Error Message -->
-    <div *ngIf="errorMessage && !isLoading" class="bg-red-50 border border-red-200 text-red-700 rounded p-4 mb-6 text-sm flex items-start">
-        <i class="fas fa-exclamation-circle text-red-600 mr-2 mt-0.5"></i>
+    <!-- Error -->
+    <div *ngIf="errorMessage && !isLoading" class="bg-red-50 border border-red-200 rounded-xl p-4 mb-6 flex items-center gap-3 text-sm text-red-700">
+        <i class="fas fa-exclamation-circle text-red-500"></i>
         <span>{{ errorMessage }}</span>
+        <button (click)="errorMessage = ''" class="ml-auto text-red-400 hover:text-red-600"><i class="fas fa-times"></i></button>
     </div>
 
-    <!-- Loading State -->
-    <div *ngIf="isLoading" class="bg-white rounded-lg border border-gray-200 p-8 text-center mb-6">
-        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-[#007B77] mx-auto"></div>
-        <p class="text-gray-500 mt-2">Loading Customers...</p>
+    <!-- Loading -->
+    <div *ngIf="isLoading" class="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center mb-6">
+        <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-[#4CAF50] mx-auto"></div>
+        <p class="text-gray-500 mt-3 text-sm">Loading customers...</p>
     </div>
 
     <!-- Search & Filters -->
-    <div *ngIf="!isLoading" class="bg-white rounded-lg border border-gray-200 p-6 mb-6">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-            <!-- Search Input -->
-            <div class="flex items-center bg-gray-100 rounded-lg px-3 py-2 w-full">
-                <i class="fas fa-search text-gray-400 mr-2"></i>
-                <input
-                    type="text"
-                    [(ngModel)]="searchTerm"
-                    (ngModelChange)="onSearch()"
-                    placeholder="Search by name or phone..."
-                    class="bg-transparent border-none focus:outline-none focus:ring-0 w-full text-sm"
-                >
+    <div *ngIf="!isLoading" class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 mb-6">
+        <div class="flex flex-col md:flex-row gap-4">
+            <!-- Search -->
+            <div class="flex-1">
+                <div class="relative">
+                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                    <input
+                        type="text"
+                        [(ngModel)]="searchTerm"
+                        (ngModelChange)="onSearch()"
+                        placeholder="Search by name or phone..."
+                        class="w-full pl-9 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50]/20 focus:border-[#4CAF50] transition-all duration-200"
+                    >
+                </div>
             </div>
-            <!-- Status Filter -->
-            <div>
+
+            <!-- Filters -->
+            <div class="flex flex-wrap gap-3">
                 <select
                     [(ngModel)]="selectedStatus"
                     (change)="applyFilters()"
-                    class="w-full px-3 py-2 bg-gray-100 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-transparent"
+                    class="px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50]/20 focus:border-[#4CAF50] transition-all duration-200 min-w-[140px]"
                 >
                     <option value="">All Status</option>
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
                     <option value="blacklisted">Blacklisted</option>
                 </select>
-            </div>
-            <!-- Type Filter -->
-            <div>
+
                 <select
                     [(ngModel)]="selectedType"
                     (change)="applyFilters()"
-                    class="w-full px-3 py-2 bg-gray-100 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50] focus:border-transparent"
+                    class="px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#4CAF50]/20 focus:border-[#4CAF50] transition-all duration-200 min-w-[140px]"
                 >
                     <option value="">All Types</option>
                     <option value="personal">Personal</option>
                     <option value="sme">SME</option>
                 </select>
-            </div>
-            <!-- Reset Button -->
-            <div>
+
                 <button
                     (click)="resetFilters()"
-                    class="w-full px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-sm font-medium flex items-center justify-center space-x-2"
+                    class="px-4 py-2.5 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-all duration-200 text-sm font-medium flex items-center gap-2"
                 >
-                    <i class="fas fa-times"></i>
-                    <span>Reset</span>
+                    <i class="fas fa-times"></i> Reset
                 </button>
             </div>
         </div>
-        <div class="mt-2 text-xs text-gray-400">
-            Showing {{ filteredRows.length }} of {{ allRows.length }} customers
+        <div class="mt-3 text-xs text-gray-400">
+            Showing <span class="font-medium">{{ filteredRows.length }}</span> of <span class="font-medium">{{ allRows.length }}</span> customers
         </div>
     </div>
 
     <div *ngIf="!isLoading">
-        <!-- No Data State -->
-        <div *ngIf="filteredRows.length === 0" class="bg-white rounded-lg border border-gray-200 p-8 text-center">
-            <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <i class="fas fa-users text-gray-400 text-2xl"></i>
+
+        <!-- No Data -->
+        <div *ngIf="filteredRows.length === 0" class="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center">
+            <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-users text-gray-300 text-3xl"></i>
             </div>
-            <h3 class="text-lg font-medium text-gray-900 mb-2">No Customers Found</h3>
-            <p class="text-gray-600 mb-4">Start by adding your first customer</p>
-            <a routerLink="/staff/customers/add" class="font-medium text-sm hover:underline" style="color: #007B77;">+ Add New Customer</a>
+            <h3 class="text-lg font-semibold text-gray-700 mb-2">No Customers Found</h3>
+            <p class="text-gray-500 text-sm mb-4">Start by adding your first customer</p>
+            <a routerLink="/staff/customers/add" class="inline-flex items-center px-5 py-2.5 text-white rounded-lg text-sm font-medium hover:opacity-80 transition-all duration-200" style="background-color: #4CAF50;">
+                <i class="fas fa-plus mr-2"></i> Add New Customer
+            </a>
         </div>
 
-        <!-- Data Table -->
-        <div *ngIf="filteredRows.length > 0" class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        <!-- Table -->
+        <div *ngIf="filteredRows.length > 0" class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
 
-            <!-- ============================================ -->
-            <!-- MOBILE VIEW -->
-            <!-- ============================================ -->
-            <div class="md:hidden divide-y divide-gray-200">
-                <div *ngFor="let row of filteredRows; trackBy: trackById" class="p-4 hover:bg-gray-50">
+            <!-- Mobile View -->
+            <div class="md:hidden divide-y divide-gray-100">
+                <div *ngFor="let row of filteredRows; trackBy: trackById" class="p-4 hover:bg-gray-50/50 transition-colors">
                     <div class="flex justify-between items-start mb-3">
                         <div>
-                            <span class="text-sm font-medium text-gray-900">{{ getFullName(row.customer) }}</span>
-                            <div class="text-xs text-gray-500 mt-0.5">{{ getCustomerCode(row) }}</div>
+                            <p class="text-sm font-medium text-gray-800">{{ getFullName(row.customer) }}</p>
+                            <p class="text-xs text-gray-500">{{ getCustomerCode(row) }}</p>
                         </div>
-                        <span class="px-2 py-1 rounded-full text-xs font-medium bg-gray-200 text-gray-700">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-[#E0F7F5] text-[#4CAF50]">
                             {{ getTypeLabel(row.customer?.customer_type || '') }}
                         </span>
                     </div>
-                    <div class="space-y-2">
+                    <div class="space-y-2.5">
                         <div>
-                            <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Loan Application</h4>
-                            <p class="text-sm font-medium text-gray-900">{{ getLoanApplicationNo(row.customer) }}</p>
+                            <h4 class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-0.5">Loan Application</h4>
+                            <p class="text-sm font-medium text-gray-800">{{ getLoanApplicationNo(row.customer) }}</p>
                         </div>
                         <div>
-                            <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Phone</h4>
-                            <p class="text-sm text-gray-600">{{ getPhone(row.customer) }}</p>
+                            <h4 class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-0.5">Phone</h4>
+                            <p class="text-sm text-gray-700">{{ getPhone(row.customer) }}</p>
                         </div>
                         <div>
-                            <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Email</h4>
-                            <p class="text-sm text-gray-600 break-all">{{ getEmail(row.customer) }}</p>
+                            <h4 class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-0.5">Email</h4>
+                            <p class="text-sm text-gray-700 break-all">{{ getEmail(row.customer) }}</p>
                         </div>
                         <div>
-                            <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Status</h4>
-                            <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium" [class]="getStatusClass(row.customer?.status || '')">
+                            <h4 class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-0.5">Status</h4>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-medium" [class]="getStatusClass(row.customer?.status || '')">
                                 {{ getStatusBadge(row.customer?.status || '') }}
                             </span>
                         </div>
-                        <!-- Mobile Edit Button -->
-                        <div class="mt-3 pt-2 border-t border-gray-100">
+                        <div class="pt-2">
                             <a [routerLink]="['/staff/customers/edit', row.customer?.id || row.id]"
-                               class="inline-flex items-center px-4 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors text-sm font-medium w-full justify-center">
+                               class="inline-flex items-center px-4 py-2 bg-[#E0F7F5] text-[#4CAF50] rounded-lg hover:opacity-80 transition-all duration-200 text-sm font-medium w-full justify-center">
                                 <i class="fas fa-edit mr-2"></i> Edit Customer
                             </a>
                         </div>
@@ -156,59 +156,49 @@
                 </div>
             </div>
 
-            <!-- ============================================ -->
-            <!-- DESKTOP VIEW -->
-            <!-- ============================================ -->
+            <!-- Desktop View -->
             <div class="hidden md:block overflow-x-auto">
                 <table class="w-full">
-                    <thead class="bg-gray-50">
-                        <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer Name</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Loan Application</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                            <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                    <thead>
+                        <tr class="bg-gray-50/80 border-b border-gray-200">
+                            <th class="px-6 py-3.5 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Customer Name</th>
+                            <th class="px-6 py-3.5 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Loan Application</th>
+                            <th class="px-6 py-3.5 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Type</th>
+                            <th class="px-6 py-3.5 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Phone</th>
+                            <th class="px-6 py-3.5 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Email</th>
+                            <th class="px-6 py-3.5 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3.5 text-center text-xs font-bold text-gray-700 uppercase tracking-wider">Action</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-200">
-                        <tr *ngFor="let row of filteredRows; trackBy: trackById" class="hover:bg-gray-50">
-                            <!-- Customer Name -->
+                    <tbody class="divide-y divide-gray-100">
+                        <tr *ngFor="let row of filteredRows; trackBy: trackById" class="hover:bg-gray-50/50 transition-colors">
                             <td class="px-6 py-4">
-                                <div>
-                                    <div class="text-sm font-medium text-gray-900">{{ getFullName(row.customer) }}</div>
-                                    <div class="text-xs text-gray-500">{{ getCustomerCode(row) }}</div>
-                                </div>
+                                <p class="text-sm font-medium ">{{ getFullName(row.customer) }}</p>
+                                <p class="text-xs text-gray-500">{{ getCustomerCode(row) }}</p>
                             </td>
-                            <!-- Loan Application -->
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-600">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium ">
                                 {{ getLoanApplicationNo(row.customer) }}
                             </td>
-                            <!-- Type -->
                             <td class="px-6 py-4 whitespace-nowrap">
-                                <span class="px-2 py-1 rounded-full text-xs font-medium bg-gray-200 text-gray-700">
+                              
                                     {{ getTypeLabel(row.customer?.customer_type || '') }}
-                                </span>
+                                
                             </td>
-                            <!-- Phone -->
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm ">
                                 {{ getPhone(row.customer) }}
                             </td>
-                            <!-- Email -->
-                            <td class="px-6 py-4 text-sm text-gray-600">
-                                <span class="break-all">{{ getEmail(row.customer) }}</span>
+                            <td class="px-6 py-4 text-sm  break-all">
+                                {{ getEmail(row.customer) }}
                             </td>
-                            <!-- Status -->
                             <td class="px-6 py-4 whitespace-nowrap">
-                                <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium" [class]="getStatusClass(row.customer?.status || '')">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-medium" [class]="getStatusClass(row.customer?.status || '')">
                                     {{ getStatusBadge(row.customer?.status || '') }}
                                 </span>
                             </td>
-                            <!-- Action - Edit Button -->
                             <td class="px-6 py-4 whitespace-nowrap text-center">
                                 <a [routerLink]="['/staff/customers/edit', row.customer?.id || row.id]"
-                                   class="inline-flex items-center px-3 py-1.5 bg-blue-50 text-blue-700 rounded-md hover:bg-blue-100 transition-colors text-sm font-medium">
+                                   class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 hover:opacity-80"
+                                   style="background-color: #3EE5CF; color: #007B77;">
                                     <i class="fas fa-edit mr-1.5"></i> Edit
                                 </a>
                             </td>
@@ -217,43 +207,32 @@
                 </table>
             </div>
 
-            <!-- ============================================ -->
-            <!-- TABLE FOOTER - PAGINATION -->
-            <!-- ============================================ -->
-            <div class="border-t border-gray-200 px-6 py-4 bg-gray-50">
-                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center space-y-3 sm:space-y-0">
-                    <div class="text-sm text-gray-700">
-                        Showing {{ getStartItem() }} to {{ getEndItem() }} of {{ totalItems }} customers
+            <!-- Footer -->
+            <div class="border-t border-gray-100 px-6 py-4 bg-gray-50/50">
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-3">
+                    <div class="text-sm text-gray-600">
+                        Showing <span class="font-medium">{{ getStartItem() }}</span> to <span class="font-medium">{{ getEndItem() }}</span> of <span class="font-medium">{{ totalItems }}</span> customers
                     </div>
-                    <div class="flex items-center justify-center space-x-2">
-                        <!-- Previous Button -->
+
+                    <div class="flex items-center gap-2" *ngIf="totalPages > 1">
                         <button
                             (click)="prevPage()"
                             [disabled]="currentPage === 1"
-                            class="px-3 py-1.5 border border-gray-300 rounded text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            class="px-3.5 py-1.5 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-1"
                         >
-                            <i class="fas fa-chevron-left mr-1"></i> Previous
+                            <i class="fas fa-chevron-left text-xs"></i> Previous
                         </button>
-                        
-                        <!-- Page Numbers -->
-                        <ng-container *ngFor="let page of getPages()">
-                            <button
-                                *ngIf="page !== -1"
-                                (click)="goToPage(page)"
-                                [class]="page === currentPage ? 'px-3 py-1.5 rounded text-sm font-medium bg-green-600 text-white' : 'px-3 py-1.5 rounded text-sm text-green-600 hover:bg-green-50 transition-colors'"
-                            >
-                                {{ page }}
-                            </button>
-                            <span *ngIf="page === -1" class="px-2 text-gray-400">…</span>
-                        </ng-container>
 
-                        <!-- Next Button -->
+                        <span class="text-sm text-gray-600 px-2">
+                            Page <span class="font-medium">{{ currentPage }}</span> of <span class="font-medium">{{ totalPages }}</span>
+                        </span>
+
                         <button
                             (click)="nextPage()"
                             [disabled]="currentPage === totalPages"
-                            class="px-3 py-1.5 border border-gray-300 rounded text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            class="px-3.5 py-1.5 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-1"
                         >
-                            Next <i class="fas fa-chevron-right ml-1"></i>
+                            Next <i class="fas fa-chevron-right text-xs"></i>
                         </button>
                     </div>
                 </div>

@@ -31,10 +31,10 @@ export class CustomerList implements OnInit {
     selectedStatus = '';
     selectedType = '';
 
-    // Bulk actions
-    selectedCustomers: number[] = [];
-    bulkStatus = '';
-    showBulkStatusModal = false;
+    // Delete
+    confirmDeleteId: number | null = null;
+    deleting: number | null = null;
+    deleteError: string | null = null;
 
     // Stats
     stats: any = null;
@@ -42,13 +42,8 @@ export class CustomerList implements OnInit {
 
     // Expose Math to template
     Math = Math;
-//         // Document management
-// documents: Partial<CustomerDocument> = {
-//     document_type: 'other',
-//     verification_status: 'pending',
-//     file_path: ''
-// };
-uploadedFiles: { name: string; path: string }[] = [];
+
+    uploadedFiles: { name: string; path: string }[] = [];
     replaceDocuments = false;
 
     constructor(
@@ -147,128 +142,58 @@ uploadedFiles: { name: string; path: string }[] = [];
         }
     }
 
-    toggleSelectAll(event: any): void {
-        if (event.target.checked) {
-            this.selectedCustomers = this.customers.map(c => c.id!).filter(id => id !== undefined);
-        } else {
-            this.selectedCustomers = [];
-        }
+    // Delete methods
+    confirmDelete(id: number): void {
+        this.confirmDeleteId = id;
+        this.deleteError = null;
         this.cdr.detectChanges();
     }
 
-    toggleSelect(customerId: number, event: any): void {
-        if (event.target.checked) {
-            this.selectedCustomers.push(customerId);
-        } else {
-            this.selectedCustomers = this.selectedCustomers.filter(id => id !== customerId);
-        }
+    cancelDelete(): void {
+        this.confirmDeleteId = null;
+        this.deleting = null;
+        this.deleteError = null;
         this.cdr.detectChanges();
     }
 
-    isSelected(customerId: number): boolean {
-        return this.selectedCustomers.includes(customerId);
-    }
-
-    openBulkStatusModal(): void {
-        if (this.selectedCustomers.length === 0) {
-            alert('Please select at least one customer.');
-            return;
-        }
-        this.showBulkStatusModal = true;
-        this.cdr.detectChanges();
-    }
-
-    closeBulkStatusModal(): void {
-        this.showBulkStatusModal = false;
-        this.bulkStatus = '';
-        this.cdr.detectChanges();
-    }
-
-    applyBulkStatus(): void {
-        if (!this.bulkStatus) {
-            alert('Please select a status.');
-            return;
-        }
-
-        this.isLoading = true;
+    doDelete(): void {
+        if (!this.confirmDeleteId) return;
+        
+        this.deleting = this.confirmDeleteId;
+        this.deleteError = null;
         this.cdr.detectChanges();
 
-        this.customerService.bulkUpdateStatus(this.selectedCustomers, this.bulkStatus)
-            .subscribe({
-                next: () => {
-                    this.loadCustomers();
-                    this.selectedCustomers = [];
-                    this.closeBulkStatusModal();
-                    this.isLoading = false;
-                    this.cdr.detectChanges();
-                },
-                error: (error) => {
-                    console.error('Error updating bulk status:', error);
-                    alert('Failed to update statuses. Please try again.');
-                    this.isLoading = false;
-                    this.cdr.detectChanges();
-                }
-            });
-    }
-
-    // deleteCustomer(id: number): void {
-    //     if (confirm('Are you sure you want to delete this customer?')) {
-    //         this.isLoading = true;
-    //         this.cdr.detectChanges();
-
-    //         this.customerService.deleteCustomer(id).subscribe({
-    //             next: () => {
-    //                 this.loadCustomers();
-    //                 this.isLoading = false;
-    //                 this.cdr.detectChanges();
-    //             },
-    //             error: (error) => {
-    //                 console.error('Error deleting customer:', error);
-    //                 alert('Failed to delete customer. Please try again.');
-    //                 this.isLoading = false;
-    //                 this.cdr.detectChanges();
-    //             }
-    //         });
-    //     }
-    // }
-
-deleteCustomer(id: number): void {
-    const customer = this.customers.find(c => c.id === id);
-    const name = customer ? `${customer.first_name} ${customer.last_name}` : 'this customer';
-
-    if (confirm(`Delete ${name}?\n\nNote: Customers with loan applications cannot be deleted.`)) {
-        this.isLoading = true;
-        this.cdr.detectChanges();
-
-        this.customerService.deleteCustomer(id).subscribe({
+        this.customerService.deleteCustomer(this.confirmDeleteId).subscribe({
             next: (response) => {
                 if (response.success) {
                     this.loadCustomers();
                     this.loadStats();
+                    this.deleting = null;
+                    this.confirmDeleteId = null;
+                    this.cdr.detectChanges();
                 } else {
-                    alert(response.message);
+                    this.deleteError = response.message || 'Failed to delete customer.';
+                    this.deleting = null;
+                    this.cdr.detectChanges();
                 }
-                this.isLoading = false;
-                this.cdr.detectChanges();
             },
             error: (error) => {
-                const msg = error?.error?.message || 'Failed to delete customer.';
-                alert(msg);
-                this.isLoading = false;
+                const msg = error?.error?.message || error?.message || 'Failed to delete customer. Please try again.';
+                this.deleteError = msg;
+                this.deleting = null;
                 this.cdr.detectChanges();
             }
         });
     }
-}
-    getStatusClass(status: string): string {
-        const classes = {
-            'active': 'bg-green-100 text-green-800',
-            'inactive': 'bg-yellow-100 text-yellow-800',
-            'blacklisted': 'bg-red-100 text-red-800'
-        };
-        return classes[status as keyof typeof classes] || 'bg-gray-100 text-gray-800';
-    }
 
+ getStatusClass(status: string): string {
+    const classes = {
+        'active': 'bg-green-100 text-green-700',
+        'inactive': 'bg-gray-100 text-gray-500',
+        'blacklisted': 'bg-red-100 text-red-700'
+    };
+    return classes[status as keyof typeof classes] || 'bg-gray-100 text-gray-500';
+}
     getTypeClass(type: string): string {
         return type === 'personal' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800';
     }

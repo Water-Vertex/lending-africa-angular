@@ -27,7 +27,7 @@ import {
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB in bytes
 const MAX_FILE_SIZE_MB = 5;
 
-// ✅ NIGERIAN VALIDATION RULES (regex) — same rules used in the add form
+// ✅ NIGERIAN VALIDATION RULES (regex)
 const NIGERIAN_PHONE_REGEX = /^0[7-9][01]\d{8}$/;
 const BVN_REGEX            = /^\d{11}$/;
 const NIN_REGEX            = /^\d{11}$/;
@@ -48,8 +48,6 @@ function ageRangeValidator(minAge: number, maxAge: number) {
   };
 }
 
-// ✅ Document row shown in the UI — either an already-saved document
-// (has `id`, no `file`) or a newly added one (has `file`, no `id`)
 interface DocumentRowUI {
   id?: number;
   document_type: string;
@@ -86,11 +84,9 @@ export class CustomerByStaffEdit implements OnInit {
 
   banks: Bank[] = [];
 
-  // ✅ New replacement files for co-signer uploads (null = keep existing file)
   cosignerEvidenceFile: File | null = null;
   cosignerPhotoIdFile: File | null = null;
 
-  // ✅ Existing file paths, shown as "current file" until replaced
   existingCosignerEvidencePath: string | null = null;
   existingCosignerPhotoIdPath: string | null = null;
 
@@ -240,7 +236,6 @@ export class CustomerByStaffEdit implements OnInit {
       });
     });
 
-    // ✅ Load reference data + the customer being edited
     this.loadLoanProducts();
     this.loadBanks();
     this.loadCustomer();
@@ -559,6 +554,21 @@ export class CustomerByStaffEdit implements OnInit {
     const loanApplication = applications.length ? applications[0] : null;
     const coSigner = loanApplication?.coSigner || loanApplication?.co_signer || null;
 
+    let loanAmountValue = null;
+    if (loanApplication) {
+      const loanAmountRaw = (loanApplication as any).loan_amount;
+      if (loanAmountRaw !== undefined && loanAmountRaw !== null) {
+        if (typeof loanAmountRaw === 'object' && loanAmountRaw.loan_amount !== undefined) {
+          const nestedAmount = loanAmountRaw.loan_amount;
+          loanAmountValue = typeof nestedAmount === 'string' ? parseFloat(nestedAmount) : Number(nestedAmount);
+        } else if (typeof loanAmountRaw === 'string') {
+          loanAmountValue = parseFloat(loanAmountRaw);
+        } else if (typeof loanAmountRaw === 'number') {
+          loanAmountValue = loanAmountRaw;
+        }
+      }
+    }
+
     this.form.patchValue({
       customer_type: customer.customer_type,
       first_name: customer.first_name,
@@ -610,7 +620,7 @@ export class CustomerByStaffEdit implements OnInit {
       cosigner_relationship: coSigner?.relationship || '',
 
       loan_product_id: loanApplication?.loan_product_id ?? null,
-      loan_amount: loanApplication?.loan_amount ?? null,
+      loan_amount: loanAmountValue,
       duration_months: loanApplication?.duration_months ?? null,
       purpose: loanApplication?.purpose || '',
     }, { emitEvent: false });
@@ -618,7 +628,6 @@ export class CustomerByStaffEdit implements OnInit {
     this.existingCosignerEvidencePath = coSigner?.evidence_of_occupation || null;
     this.existingCosignerPhotoIdPath = coSigner?.photo_id || null;
 
-    // ✅ Existing documents — shown with an "Existing" badge, removable
     this.customerDocuments = (customer.documents || []).map((doc) => ({
       id: doc.id,
       document_type: doc.document_type,
@@ -628,12 +637,8 @@ export class CustomerByStaffEdit implements OnInit {
       existing: true,
     }));
 
-    // Duration was already saved for this customer — keep it as-is
-    // once loan products finish loading and set the correct product/range.
     this.durationManuallySet = true;
 
-    // If loan products are already loaded by the time customer data arrives,
-    // re-run the filter + product selection now.
     this.filterLoanProductsByType();
     if (this.form.get('loan_product_id')?.value) {
       this.onLoanProductChange(this.form.get('loan_product_id')?.value);
@@ -648,7 +653,6 @@ export class CustomerByStaffEdit implements OnInit {
       next: (res) => {
         this.loanProducts = res.data || [];
         this.filterLoanProductsByType();
-        // In case the customer already loaded before products did
         if (this.form.get('loan_product_id')?.value) {
           this.onLoanProductChange(this.form.get('loan_product_id')?.value);
         }
@@ -820,7 +824,6 @@ export class CustomerByStaffEdit implements OnInit {
     return labels[status] || status;
   }
 
-  // ✅ Just the file name from a stored path, for display
   fileNameFromPath(path: string | null): string {
     if (!path) return '';
     const parts = path.split('/');
@@ -830,109 +833,164 @@ export class CustomerByStaffEdit implements OnInit {
   // ============================================================
   // ✅ SUBMIT (UPDATE)
   // ============================================================
-  onSubmit(): void {
-    if (!this.isLastStep) {
-      this.goToNextStep();
-      return;
-    }
-
-    this.errorMessages = [];
-    this.successMessage = '';
-
-    Object.keys(this.form.controls).forEach(key => {
-      const ctrl = this.form.get(key);
-      if (ctrl) {
-        ctrl.markAsTouched();
-        this.validatedFields.add(key);
-        ctrl.updateValueAndValidity({ onlySelf: true });
-      }
-    });
-
-    if (this.form.invalid) {
-      this.errorMessages = ['Please fill in all required fields correctly.'];
-      this.triggerToast('Some fields are invalid. Please review and fix the highlighted fields.');
-      this.scrollToTop();
-      return;
-    }
-
-    const raw = this.form.value;
-
-    // ✅ Only newly added documents are sent as files; existing ones are
-    // handled via removedDocumentIds (kept documents need no payload).
-    const newDocumentRows: CustomerDocumentRow[] = this.customerDocuments
-      .filter((doc) => !doc.existing && doc.file)
-      .map((doc) => ({
-        document_type: doc.document_type as DocumentType,
-        file: doc.file || null,
-        verification_status: doc.verification_status as VerificationStatus,
-      }));
-
-    const payload: CustomerByStaffPayload = {
-      ...raw,
-      documents: newDocumentRows,
-      cosigner_evidence_of_occupation: this.cosignerEvidenceFile, // null = keep existing
-      cosigner_photo_id: this.cosignerPhotoIdFile,                 // null = keep existing
-    };
-
-    this.isSubmitting = true;
-
-    this.customerByStaffService.updateCustomer(this.customerId, payload, this.removedDocumentIds).subscribe({
-      next: (res) => {
-        this.isSubmitting = false;
-
-        const customer = res?.data?.customer;
-        const loanApp = res?.data?.loan_application;
-
-        this.successData = {
-          customer_name: customer
-            ? `${customer.first_name} ${customer.last_name}`
-            : `${raw.first_name} ${raw.last_name}`,
-          customer_code: customer?.customer_code || '-',
-          customer_type: customer?.customer_type || raw.customer_type,
-          phone_primary: customer?.phone_primary || raw.phone_primary,
-          email: customer?.email || raw.email || '-',
-          application_no: loanApp?.application_no || '-',
-          loan_amount: loanApp?.loan_amount ?? raw.loan_amount,
-          duration_months: loanApp?.duration_months ?? raw.duration_months,
-          status: loanApp?.status || 'submitted',
-        };
-
-        this.removedDocumentIds = [];
-        this.showSuccessModal = true;
-        this.cdr.detectChanges();
-        this.scrollToTop();
-      },
-      error: (err) => {
-        this.isSubmitting = false;
-
-        const errorMessage = err?.error?.message || '';
-        const errorErrors = err?.error?.errors;
-
-        if (errorMessage && errorMessage.toLowerCase().includes('email already exists')) {
-          const emailCtrl = this.form.get('email');
-          emailCtrl?.setErrors({ ...emailCtrl?.errors, emailExists: true });
-          emailCtrl?.markAsTouched();
-          this.validatedFields.add('email');
-
-          this.errorMessages = ['The email address you entered is already registered. Please use a different email address.'];
-
-          const emailElement = document.querySelector('input[formcontrolname="email"]');
-          if (emailElement) {
-            emailElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            (emailElement as HTMLElement).focus();
-          }
-        } else if (errorErrors) {
-          this.errorMessages = Object.values(errorErrors).flat() as string[];
-        } else {
-          this.errorMessages = [errorMessage || 'Failed to update customer. Please try again.'];
-        }
-
-        this.triggerToast(this.errorMessages[0] || 'Something went wrong. Please try again.');
-        this.scrollToTop();
-      },
-    });
+onSubmit(): void {
+  if (!this.isLastStep) {
+    this.goToNextStep();
+    return;
   }
 
+  this.errorMessages = [];
+  this.successMessage = '';
+
+  // Validate all fields
+  Object.keys(this.form.controls).forEach(key => {
+    const ctrl = this.form.get(key);
+    if (ctrl) {
+      ctrl.markAsTouched();
+      this.validatedFields.add(key);
+      ctrl.updateValueAndValidity({ onlySelf: true });
+    }
+  });
+
+  if (this.form.invalid) {
+    this.errorMessages = ['Please fill in all required fields correctly.'];
+    this.triggerToast('Some fields are invalid. Please review and fix the highlighted fields.');
+    this.scrollToTop();
+    return;
+  }
+
+  // ✅ SAFETY NET: Auto-add pending document if user forgot to click "Add Document"
+  if (this.pendingDocumentFile && this.newDocument.file_path) {
+    this.customerDocuments.push({
+      document_type: this.newDocument.document_type,
+      file_path: this.newDocument.file_path,
+      verification_status: this.newDocument.verification_status,
+      file: this.pendingDocumentFile,
+      existing: false,
+    });
+    this.pendingDocumentFile = null;
+    this.newDocument = {
+      document_type: 'other',
+      file_path: '',
+      verification_status: 'pending',
+    };
+  }
+
+  const raw = this.form.value;
+
+  // ✅ FIX: Build document rows - ONLY new documents with actual File objects
+  const documentRows: CustomerDocumentRow[] = this.customerDocuments
+    .filter(doc => doc.file instanceof File) // ✅ Check for actual File object
+    .map((doc) => ({
+      document_type: doc.document_type as DocumentType,
+      file_path: doc.file_path,
+      file: doc.file as File, // ✅ This is the actual File
+      verification_status: doc.verification_status as VerificationStatus,
+    }));
+
+  // ✅ DEBUG LOGS
+  console.log('🔍 customerDocuments at submit:', this.customerDocuments);
+  console.log('🔍 documentRows being sent:', documentRows);
+  console.log('🔍 Number of new documents with files:', documentRows.length);
+  console.log('🔍 removedDocumentIds:', this.removedDocumentIds);
+
+  const payload: CustomerByStaffPayload = {
+    ...raw,
+    documents: documentRows,
+    cosigner_evidence_of_occupation: this.cosignerEvidenceFile,
+    cosigner_photo_id: this.cosignerPhotoIdFile,
+  };
+
+  this.isSubmitting = true;
+
+  this.customerByStaffService.updateCustomer(
+    this.customerId,
+    payload,
+    this.removedDocumentIds
+  ).subscribe({
+    next: (res) => {
+      this.isSubmitting = false;
+
+      const customer = res?.data?.customer;
+      const loanApp = res?.data?.loan_application;
+
+      let loanAmount = 0;
+      let durationMonths = 0;
+      let status = 'submitted';
+
+      if (loanApp) {
+        const loanAppAny: any = loanApp;
+        const loanAmountRaw = loanAppAny.loan_amount;
+
+        if (loanAmountRaw !== undefined && loanAmountRaw !== null) {
+          if (typeof loanAmountRaw === 'object' && loanAmountRaw.loan_amount !== undefined) {
+            loanAmount = Number(loanAmountRaw.loan_amount);
+          } else if (typeof loanAmountRaw === 'string') {
+            loanAmount = parseFloat(loanAmountRaw);
+          } else if (typeof loanAmountRaw === 'number') {
+            loanAmount = loanAmountRaw;
+          }
+        } else if (raw.loan_amount) {
+          loanAmount = Number(raw.loan_amount);
+        }
+
+        durationMonths = loanAppAny.duration_months ?? raw.duration_months ?? 0;
+        status = loanAppAny.status || 'submitted';
+      } else {
+        loanAmount = raw.loan_amount ? Number(raw.loan_amount) : 0;
+        durationMonths = raw.duration_months ?? 0;
+        status = 'submitted';
+      }
+
+      this.successData = {
+        customer_name: customer
+          ? `${customer.first_name} ${customer.last_name}`
+          : `${raw.first_name} ${raw.last_name}`,
+        customer_code: customer?.customer_code || '-',
+        customer_type: customer?.customer_type || raw.customer_type,
+        phone_primary: customer?.phone_primary || raw.phone_primary,
+        email: customer?.email || raw.email || '-',
+        application_no: loanApp?.application_no || '-',
+        loan_amount: loanAmount,
+        duration_months: durationMonths,
+        status: status,
+      };
+
+      this.removedDocumentIds = [];
+      this.showSuccessModal = true;
+      this.cdr.detectChanges();
+      this.scrollToTop();
+    },
+    error: (err) => {
+      this.isSubmitting = false;
+
+      const errorMessage = err?.error?.message || '';
+      const errorErrors = err?.error?.errors;
+
+      if (errorMessage && errorMessage.toLowerCase().includes('email already exists')) {
+        const emailCtrl = this.form.get('email');
+        emailCtrl?.setErrors({ ...emailCtrl?.errors, emailExists: true });
+        emailCtrl?.markAsTouched();
+        this.validatedFields.add('email');
+
+        this.errorMessages = ['The email address you entered is already registered. Please use a different email address.'];
+
+        const emailElement = document.querySelector('input[formcontrolname="email"]');
+        if (emailElement) {
+          emailElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          (emailElement as HTMLElement).focus();
+        }
+      } else if (errorErrors) {
+        this.errorMessages = Object.values(errorErrors).flat() as string[];
+      } else {
+        this.errorMessages = [errorMessage || 'Failed to update customer. Please try again.'];
+      }
+
+      this.triggerToast(this.errorMessages[0] || 'Something went wrong. Please try again.');
+      this.scrollToTop();
+    },
+  });
+}
   closeSuccessModal(): void {
     this.showSuccessModal = false;
     this.successData = null;

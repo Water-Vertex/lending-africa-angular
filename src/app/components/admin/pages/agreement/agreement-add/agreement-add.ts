@@ -80,7 +80,7 @@ export class AgreementAdd implements AfterViewInit, OnDestroy {
       }
 
       this.editorInstance = CKEDITOR.replace('agreementEditor', {
-        height: 400,
+        height: 200,
         toolbar: [
           { name: 'basicstyles', items: ['Bold', 'Italic', 'Underline', 'Strike'] },
           { name: 'paragraph', items: ['NumberedList', 'BulletedList', 'Blockquote'] },

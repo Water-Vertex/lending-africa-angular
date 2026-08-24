@@ -58,28 +58,26 @@ export interface CustomerBankAccount {
   account_number: string;
   bank?: { id: number; name: string; code?: string };
 }
-
 export interface CoSigner {
   id: number;
-  application_id: number;
   first_name: string;
   last_name: string;
-  middle_name?: string;
-  date_of_birth?: string;
-  occupation?: string;
-  evidence_of_occupation?: string;
-  email?: string;
+  middle_name?: string | null;
+  relationship?: string | null;
+  bvn?: string | null;
   phone_primary: string;
-  phone_secondary?: string;
-  address?: string;
-  city?: string;
-  state?: string;
-  country?: string;
-  bvn?: string;
-  photo_id?: string;
-  relationship?: string;
+  phone_secondary?: string | null;
+  email?: string | null;
+  occupation?: string | null;
+  address?: string | null;
+  city?: string | null;
+  state?: string | null;
+  country?: string | null;
+  photo_id?: string | null;
+  photo_id_url?: string | null;
+  evidence_of_occupation?: string | null;
+  evidence_of_occupation_url?: string | null;
 }
-
 export interface LoanApplication {
   id: number;
   application_no: string;
@@ -128,4 +126,12 @@ export interface ApiResponse<T> {
     success: boolean;
     data: T;
     message: string;
+}
+export interface CoSignerDocument {
+  id: number;
+  document_type: string;
+  file_path: string;
+  file_url?: string;
+  verification_status: 'pending' | 'verified' | 'rejected';
+  created_at: string;
 }

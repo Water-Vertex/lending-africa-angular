@@ -132,6 +132,11 @@ export class CustomerDetail implements OnInit {
 
     return status ? (labels[status as keyof typeof labels] || status) : 'N/A';
 }
+hasCoSigners(): boolean {
+  return this.customer?.loan_applications?.some(
+    app => app.co_signers && app.co_signers.length > 0
+  ) ?? false;
+}
 
 getVerificationClass(status: string | undefined): string {
     const classes = {
@@ -145,6 +150,18 @@ getVerificationClass(status: string | undefined): string {
         : 'bg-gray-100 text-gray-800';
 }
 
+    statusBadgeClass(status: string): string {
+        const classes = {
+            'draft': 'bg-gray-100 text-gray-600',
+            'submitted': 'bg-yellow-100 text-yellow-700',
+            'under_review': 'bg-purple-100 text-purple-700',
+            'approved': 'bg-green-100 text-green-700',
+            'rejected': 'bg-red-100 text-red-700',
+            'disbursed': 'bg-blue-100 text-blue-700',
+            'closed': 'bg-gray-200 text-gray-700'
+        };
+        return classes[status as keyof typeof classes] || 'bg-gray-100 text-gray-700';
+    }
     // getVerificationStatusLabel(status: string): string {
     //     const labels = {
     //         'pending': 'Pending',
@@ -199,3 +216,4 @@ getRelationshipLabel(relationship: string | undefined): string {
     return relationship || 'N/A';
 }
 }
+

@@ -26,6 +26,7 @@ export class LoanInquiresListComponent implements OnInit {
   lastPage = 1;
   total = 0;
   perPage = 15;
+    Math = Math;
 
   statusOptions = [
     { value: '', label: 'All Status' },

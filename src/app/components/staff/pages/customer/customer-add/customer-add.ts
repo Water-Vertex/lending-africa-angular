@@ -90,6 +90,12 @@ export class CustomerByStaff implements OnInit {
     verification_status: 'pending' as VerificationStatus,
   };
 
+  // ✅ FIX: holds the actual File object selected in the "Documents" file input,
+  // since [(ngModel)] on newDocument cannot bind a raw File object.
+  // Without this, addDocument() always pushed { file: null } and the backend
+  // silently skipped saving the document (no error, just an empty documents[]).
+  private pendingDocumentFile: File | null = null;
+
   // ✅ Duration dropdown options
   durationOptions: number[] = [];
 
@@ -648,8 +654,14 @@ export class CustomerByStaff implements OnInit {
     }
   }
 
+  /**
+   * ✅ FIXED: now requires pendingDocumentFile to actually be set (a real
+   * File object was chosen), and stores that File on the pushed row.
+   * Previously this always pushed `file: null`, so no document file ever
+   * reached the backend and customer_documents rows were never created.
+   */
   addDocument(): void {
-    if (!this.newDocument.file_path) {
+    if (!this.newDocument.file_path || !this.pendingDocumentFile) {
       alert('Please select a file first.');
       return;
     }
@@ -660,7 +672,7 @@ export class CustomerByStaff implements OnInit {
       document_type: this.newDocument.document_type,
       file_path: this.newDocument.file_path,
       verification_status: this.newDocument.verification_status,
-      file: null,
+      file: this.pendingDocumentFile, // ✅ FIX: actual File object now stored
     });
 
     this.newDocument = {
@@ -668,6 +680,7 @@ export class CustomerByStaff implements OnInit {
       file_path: '',
       verification_status: 'pending',
     };
+    this.pendingDocumentFile = null; // ✅ reset for the next document
   }
 
   removeDocument(index: number): void {
@@ -681,6 +694,11 @@ export class CustomerByStaff implements OnInit {
     return true;
   }
 
+  /**
+   * ✅ FIXED: now stores the real File object in pendingDocumentFile so
+   * addDocument() can attach it. Previously only the fake "/uploads/name"
+   * path was kept and the File itself was discarded.
+   */
   onFileSelected(event: any): void {
     const file = event.target.files[0];
     if (file) {
@@ -688,10 +706,12 @@ export class CustomerByStaff implements OnInit {
         event.target.value = '';
         const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
         this.documentFileError = `File size (${sizeInMB}MB) exceeds the maximum limit of ${MAX_FILE_SIZE_MB}MB.`;
+        this.pendingDocumentFile = null;
         this.scrollToTop();
         return;
       }
       this.documentFileError = '';
+      this.pendingDocumentFile = file; // ✅ FIX: keep the real File object
       this.newDocument.file_path = `/uploads/${file.name}`;
     }
   }
@@ -745,7 +765,7 @@ export class CustomerByStaff implements OnInit {
     return labels[status] || status;
   }
 
-  onSubmit(): void {
+onSubmit(): void {
     if (!this.isLastStep) {
       this.goToNextStep();
       return;
@@ -770,6 +790,19 @@ export class CustomerByStaff implements OnInit {
       return;
     }
 
+    // ✅ SAFETY NET: agar user ne file select ki thi lekin "Add Document"
+    // button dabana bhool gaya/gayi, to yahan khud add kar lo taake
+    // document lost na ho. Isse pehle documents hamesha empty ja rahe thay.
+    if (this.pendingDocumentFile && this.newDocument.file_path) {
+      this.customerDocuments.push({
+        document_type: this.newDocument.document_type,
+        file_path: this.newDocument.file_path,
+        verification_status: this.newDocument.verification_status,
+        file: this.pendingDocumentFile,
+      });
+      this.pendingDocumentFile = null;
+    }
+
     const raw = this.form.value;
 
     const documentRows: CustomerDocumentRow[] = this.customerDocuments.map((doc) => ({
@@ -778,6 +811,12 @@ export class CustomerByStaff implements OnInit {
       file: doc.file || null,
       verification_status: doc.verification_status as VerificationStatus,
     }));
+
+    // ✅ DEBUG LOG — browser console me confirm karega ke submit ke waqt
+    // kitne documents actually bhej rahe hain. Test ke baad ye lines
+    // hata sakte hain.
+    console.log('🔍 customerDocuments array at submit:', this.customerDocuments);
+    console.log('🔍 documentRows being sent:', documentRows);
 
     const payload: CustomerByStaffPayload = {
       ...raw,
@@ -795,6 +834,34 @@ export class CustomerByStaff implements OnInit {
         const customer = res?.data?.customer;
         const loanApp = res?.data?.loan_application;
 
+        let loanAmount = 0;
+        let durationMonths = 0;
+        let status = 'submitted';
+
+        if (loanApp) {
+          const loanAppAny: any = loanApp;
+          const loanAmountRaw = loanAppAny.loan_amount;
+
+          if (loanAmountRaw !== undefined && loanAmountRaw !== null) {
+            if (typeof loanAmountRaw === 'object' && loanAmountRaw.loan_amount !== undefined) {
+              loanAmount = Number(loanAmountRaw.loan_amount);
+            } else if (typeof loanAmountRaw === 'string') {
+              loanAmount = parseFloat(loanAmountRaw);
+            } else if (typeof loanAmountRaw === 'number') {
+              loanAmount = loanAmountRaw;
+            }
+          } else if (raw.loan_amount) {
+            loanAmount = Number(raw.loan_amount);
+          }
+
+          durationMonths = loanAppAny.duration_months ?? raw.duration_months ?? 0;
+          status = loanAppAny.status || 'submitted';
+        } else {
+          loanAmount = raw.loan_amount ? Number(raw.loan_amount) : 0;
+          durationMonths = raw.duration_months ?? 0;
+          status = 'submitted';
+        }
+
         this.successData = {
           customer_name: customer
             ? `${customer.first_name} ${customer.last_name}`
@@ -804,9 +871,9 @@ export class CustomerByStaff implements OnInit {
           phone_primary: customer?.phone_primary || raw.phone_primary,
           email: customer?.email || raw.email || '-',
           application_no: loanApp?.application_no || '-',
-          loan_amount: loanApp?.loan_amount ?? raw.loan_amount,
-          duration_months: loanApp?.duration_months ?? raw.duration_months,
-          status: loanApp?.status || 'submitted',
+          loan_amount: loanAmount,
+          duration_months: durationMonths,
+          status: status,
         };
 
         this.showSuccessModal = true;
@@ -821,10 +888,7 @@ export class CustomerByStaff implements OnInit {
 
         if (errorMessage && errorMessage.toLowerCase().includes('email already exists')) {
           const emailCtrl = this.form.get('email');
-          emailCtrl?.setErrors({
-            ...emailCtrl?.errors,
-            emailExists: true
-          });
+          emailCtrl?.setErrors({ ...emailCtrl?.errors, emailExists: true });
           emailCtrl?.markAsTouched();
           this.validatedFields.add('email');
 
@@ -851,6 +915,7 @@ export class CustomerByStaff implements OnInit {
     this.showSuccessModal = false;
     this.successData = null;
     this.customerDocuments = [];
+    this.pendingDocumentFile = null;
     this.cosignerEvidenceFile = null;
     this.cosignerPhotoIdFile = null;
     this.currentStepIndex = 0;

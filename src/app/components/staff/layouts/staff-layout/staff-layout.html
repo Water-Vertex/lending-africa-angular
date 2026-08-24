@@ -156,34 +156,17 @@
 
         <span class="text-sm font-semibold text-gray-800 ml-1 mr-2 hidden sm:inline">Staff Console</span>
 
-        <!-- Decorative quick-icon row -->
-        <div class="hidden md:flex items-center gap-1 pl-2 ml-1 border-l border-gray-200">
-          <button class="w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-[#4CAF50] transition" title="Reminders">
-            <i class="fas fa-clock text-sm"></i>
-          </button>
-          <button class="w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-[#4CAF50] transition" title="Messages">
-            <i class="fas fa-envelope text-sm"></i>
-          </button>
-          <button class="w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-[#4CAF50] transition" title="Staff">
-            <i class="fas fa-id-badge text-sm"></i>
-          </button>
-          <button class="w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-[#4CAF50] transition" title="Tasks">
-            <i class="fas fa-clipboard-list text-sm"></i>
-          </button>
-          <button class="w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-[#4CAF50] transition" title="Targets">
-            <i class="fas fa-bullseye text-sm"></i>
-          </button>
-        </div>
+       
       </div>
 
       <!-- Right -->
       <div class="flex items-center gap-3 relative">
-        <span class="text-sm text-gray-500 hidden sm:inline">Welcome, <span class="font-semibold text-gray-700">{{ getFullName() }}</span></span>
+        <span class="text-sm text-gray-500 hidden sm:inline">Welcome</span>
 
-        <button class="relative p-2 rounded hover:bg-gray-100 transition">
+        <!-- <button class="relative p-2 rounded hover:bg-gray-100 transition">
           <i class="fas fa-bell text-gray-500"></i>
           <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full"></span>
-        </button>
+        </button> -->
 
         <button
           (click)="toggleUserMenu()"
@@ -228,14 +211,7 @@
 
     </header>
 
-    <!-- Breadcrumb bar -->
-    <div class="flex-shrink-0 flex items-center gap-2 px-4 lg:px-6 py-2.5 bg-[#eef1f5] border-b border-gray-200 text-xs text-gray-500">
-      <a routerLink="/staff/dashboard" class="text-gray-400 hover:text-[#4CAF50] transition">
-        <i class="fas fa-home"></i>
-      </a>
-      <i class="fas fa-chevron-right text-[8px] text-gray-300"></i>
-      <span class="text-gray-600 font-medium">Dashboard</span>
-    </div>
+  
 
     <!-- Page Content -->
     <main class="flex-1 overflow-y-auto bg-[#f5f7fa]">

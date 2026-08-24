@@ -127,11 +127,22 @@ export class LoanApplicationDetailComponent implements OnInit {
     request$.subscribe({
       next: (res: any) => {
         if (res.success) {
-          this.application = res.data;
-          this.modalSuccess = res.message;
-          setTimeout(() => { this.closeModal(); }, 1800);
+          // ✅ Only update status, don't replace entire application object
+          if (this.application && res.data && res.data.status) {
+            this.application.status = res.data.status;
+          } else if (this.application && res.data) {
+            // If full object is returned, merge it
+            this.application = { ...this.application, ...res.data };
+          }
+          this.modalSuccess = res.message || 'Action completed successfully';
+          
+          // ✅ Reload application to get fresh data
+          setTimeout(() => {
+            this.loadApplication();
+            this.closeModal();
+          }, 1500);
         } else {
-          this.modalError = 'Something went wrong. Please try again.';
+          this.modalError = res.message || 'Something went wrong. Please try again.';
         }
         this.modalProcessing = false;
         this.cdr.detectChanges();
@@ -152,7 +163,13 @@ export class LoanApplicationDetailComponent implements OnInit {
 
     this.loanApplicationService.updateStatus(this.application.id, newStatus).subscribe({
       next: (res: any) => {
-        if (res.success) this.application!.status = res.data.status;
+        if (res.success) {
+          this.application!.status = res.data.status;
+          // ✅ Reload to get fresh data
+          setTimeout(() => {
+            this.loadApplication();
+          }, 500);
+        }
         this.updatingStatus = false;
         this.cdr.detectChanges();
       },

@@ -18,6 +18,11 @@ export class CollateralTypesList implements OnInit {
   filteredTypes: CollateralType[] = [];
   isLoading = false;
   searchTerm = '';
+  error: string | null = null;
+
+  // Delete
+  confirmDeleteId: number | null = null;
+  deleting: number | null = null;
 
   constructor(
     private collateralService: CollateralService,
@@ -31,6 +36,7 @@ export class CollateralTypesList implements OnInit {
 
   loadTypes(): void {
     this.isLoading = true;
+    this.error = null;
     this.cdr.detectChanges();
 
     this.collateralService.getCollateralTypes().subscribe({
@@ -44,6 +50,7 @@ export class CollateralTypesList implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
+        this.error = 'Failed to load collateral types. Please try again.';
         this.isLoading = false;
         this.cdr.detectChanges();
         this.toast.error('Error', 'Failed to load collateral types');
@@ -69,18 +76,37 @@ export class CollateralTypesList implements OnInit {
     this.cdr.detectChanges();
   }
 
-  deleteType(id: number): void {
-    if (!confirm('Are you sure you want to delete this collateral type?')) return;
+  // Delete methods with Modal
+  confirmDelete(id: number): void {
+    this.confirmDeleteId = id;
+    this.cdr.detectChanges();
+  }
 
-    this.collateralService.deleteCollateralType(id).subscribe({
+  cancelDelete(): void {
+    this.confirmDeleteId = null;
+    this.deleting = null;
+    this.cdr.detectChanges();
+  }
+
+  doDelete(): void {
+    if (!this.confirmDeleteId) return;
+
+    this.deleting = this.confirmDeleteId;
+    this.cdr.detectChanges();
+
+    this.collateralService.deleteCollateralType(this.confirmDeleteId).subscribe({
       next: (res) => {
         this.toast.success('Success', res.message || 'Collateral type deleted successfully');
-        this.types = this.types.filter(t => t.id !== id);
-        this.filteredTypes = this.filteredTypes.filter(t => t.id !== id);
+        this.types = this.types.filter(t => t.id !== this.confirmDeleteId);
+        this.filteredTypes = this.filteredTypes.filter(t => t.id !== this.confirmDeleteId);
+        this.deleting = null;
+        this.confirmDeleteId = null;
         this.cdr.detectChanges();
       },
       error: (err) => {
         this.toast.error('Error', err.error?.message || 'Failed to delete collateral type');
+        this.deleting = null;
+        this.confirmDeleteId = null;
         console.error('Error deleting collateral type:', err);
         this.cdr.detectChanges();
       }

@@ -13,6 +13,9 @@
     background-color: rgba(255,255,255,0.15);
     border-radius: 9999px;
   }
+  /* Remove default disclosure arrow on <details><summary> */
+  .no-marker::-webkit-details-marker { display: none; }
+  .no-marker { list-style: none; }
 </style>
 
 <!-- Mobile Overlay -->
@@ -32,10 +35,10 @@
     [class.-translate-x-full]="!sidebarOpen"
     [class.w-\[100px\]]="sidebarCollapsed"
     [class.w-\[250px\]]="!sidebarCollapsed"
-    class="fixed inset-y-0 left-0 z-50 flex flex-col bg-[#20242a] text-gray-300 transition-all duration-300 ease-in-out lg:relative lg:translate-x-0 lg:z-auto shadow-lg"
+    class="fixed inset-y-0 left-0 z-50 flex flex-col bg-[#20242a] text-gray-300 transition-all duration-300 ease-in-out lg:relative lg:translate-x-0 lg:z-auto shadow-lg max-w-[85vw]"
   >
 
-    <!-- Sidebar Header : Avatar + Collapse Toggle -->
+    <!-- Sidebar Header -->
     <div
       [class.justify-center]="sidebarCollapsed"
       [class.px-2]="sidebarCollapsed"
@@ -50,7 +53,6 @@
         <p class="text-[11px] text-white/40 truncate">{{ getEmail() }}</p>
       </div>
 
-      <!-- Collapse toggle (desktop) -->
       <button
         (click)="collapseSidebar()"
         *ngIf="!sidebarCollapsed"
@@ -60,7 +62,6 @@
         <i class="fas fa-bars text-xs"></i>
       </button>
 
-      <!-- Close on mobile -->
       <button (click)="closeSidebar()" class="lg:hidden text-white/40 hover:text-white p-1 flex-shrink-0">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -68,216 +69,255 @@
       </button>
     </div>
 
-   <!-- Navigation -->
-<nav class="flex-1 overflow-y-auto py-2 px-2 space-y-1 sidebar-nav-scroll">
+    <!-- Navigation -->
+    <nav class="flex-1 overflow-y-auto py-2 px-2 space-y-1 sidebar-nav-scroll">
 
-  <!-- Main -->
-  <p *ngIf="!sidebarCollapsed" class="text-[10px] font-semibold text-white/30 uppercase tracking-wider px-3 pt-2 pb-2">Main</p>
+      <!-- =========================================================
+           1. DASHBOARD (flat, top priority)
+      ========================================================== -->
+      <a routerLink="/admin/dashboard" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Dashboard"
+         [ngClass]="sidebarCollapsed
+           ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
+           : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
+         class="flex items-center text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+        <i class="fas fa-chart-pie text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
+        <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Dashboard</span>
+      </a>
 
-  <a routerLink="/admin/dashboard" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="Dashboard"
-     [ngClass]="sidebarCollapsed
-       ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-       : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-     class="flex items-center text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-    <i class="fas fa-chart-pie text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-    <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Dashboard</span>
-  </a>
+      <!-- =========================================================
+           2. LOAN APPLICATIONS (submenu — Applications, Loan Products, Loan Inquiries)
+      ========================================================== -->
+      <ng-container *ngIf="!sidebarCollapsed; else loansCollapsed">
+        <details class="group no-marker" open>
+          <summary class="no-marker flex items-center justify-between gap-3 px-3 py-2.5 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent cursor-pointer">
+            <span class="flex items-center gap-3">
+              <i class="fas fa-hand-holding-usd text-sm w-4 text-center flex-shrink-0"></i>
+              <span class="text-sm">Loan Applications</span>
+            </span>
+            <i class="fas fa-chevron-right text-[10px] text-white/30 transition-transform duration-200 group-open:rotate-90"></i>
+          </summary>
 
-  <a routerLink="/admin/banks" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="Banks"
-     [ngClass]="sidebarCollapsed
-       ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-       : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-     class="flex items-center text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-    <i class="fas fa-university text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-    <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Banks</span>
-  </a>
+          <div class="pl-6 mt-1 space-y-1">
+            <a routerLink="/admin/loan-applications" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Applications"
+               class="flex flex-row items-center gap-3 px-3 py-2 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+              <i class="fas fa-file-alt text-sm w-4 text-center flex-shrink-0"></i>
+              <span class="text-sm">Applications</span>
+            </a>
 
-  <a routerLink="/admin/roles" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="Roles"
-     [ngClass]="sidebarCollapsed
-       ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-       : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-     class="flex items-center text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-    <i class="fas fa-user-shield text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-    <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Roles</span>
-  </a>
+            <a routerLink="/admin/loan-products/list" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Loan Products"
+               class="flex flex-row items-center gap-3 px-3 py-2 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+              <i class="fas fa-box-open text-sm w-4 text-center flex-shrink-0"></i>
+              <span class="text-sm">Loan Products</span>
+            </a>
 
-  <a routerLink="/admin/users" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="Users"
-     [ngClass]="sidebarCollapsed
-       ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-       : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-     class="flex items-center text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-    <i class="fas fa-user-gear text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-    <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Users</span>
-  </a>
+            <a routerLink="/admin/loan-inquiries" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Loan Inquiries"
+               class="flex flex-row items-center gap-3 px-3 py-2 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+              <i class="fas fa-inbox text-sm w-4 text-center flex-shrink-0"></i>
+              <span class="text-sm">Loan Inquiries</span>
+            </a>
+          </div>
+        </details>
+      </ng-container>
 
-  <a routerLink="/admin/agreements" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="Agreements"
-   [ngClass]="sidebarCollapsed
-     ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-     : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-   class="flex items-center text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-  <i class="fas fa-file-contract text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-  <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Agreements</span>
-</a>
+      <ng-template #loansCollapsed>
+        <a routerLink="/admin/loan-applications" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Applications"
+           class="flex flex-col items-center gap-1 py-3 px-1 rounded-lg mx-1 text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+          <i class="fas fa-file-alt text-base text-center flex-shrink-0"></i>
+          <span class="text-[10px] leading-tight">Applications</span>
+        </a>
+        <a routerLink="/admin/loan-products/list" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Loan Products"
+           class="flex flex-col items-center gap-1 py-3 px-1 rounded-lg mx-1 text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+          <i class="fas fa-box-open text-base text-center flex-shrink-0"></i>
+          <span class="text-[10px] leading-tight text-center">Loan Products</span>
+        </a>
+        <a routerLink="/admin/loan-inquiries" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Loan Inquiries"
+           class="flex flex-col items-center gap-1 py-3 px-1 rounded-lg mx-1 text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+          <i class="fas fa-inbox text-base text-center flex-shrink-0"></i>
+          <span class="text-[10px] leading-tight text-center">Loan Inquiries</span>
+        </a>
+      </ng-template>
 
-  <a routerLink="/admin/collateral-types" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="Collateral Types"
-     [ngClass]="sidebarCollapsed
-       ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-       : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-     class="flex items-center text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-    <i class="fas fa-tags text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-    <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight text-center' : 'text-sm'">Collateral Types</span>
-  </a>
+      <!-- =========================================================
+           3. CUSTOMERS (flat)
+      ========================================================== -->
+      <a routerLink="/admin/customers/list" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Customers"
+         [ngClass]="sidebarCollapsed
+           ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
+           : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
+         class="flex items-center text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+        <i class="fas fa-users text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
+        <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Customers</span>
+      </a>
 
-  <a routerLink="/admin/collaterals" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="Collaterals"
-     [ngClass]="sidebarCollapsed
-       ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-       : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-     class="flex items-center text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-    <i class="fas fa-warehouse text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-    <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Collaterals</span>
-  </a>
+      <!-- =========================================================
+           4. STAFF (flat)
+      ========================================================== -->
+      <a routerLink="/admin/staff" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Staff"
+         [ngClass]="sidebarCollapsed
+           ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
+           : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
+         class="flex items-center text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+        <i class="fas fa-user-tie text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
+        <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Staff</span>
+      </a>
 
-  <a routerLink="/admin/customers/list" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="Customers"
-     [ngClass]="sidebarCollapsed
-       ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-       : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-     class="flex items-center text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-    <i class="fas fa-users text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-    <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Customers</span>
-  </a>
+      <!-- =========================================================
+           5. COLLATERALS (submenu — Collateral Types, Collaterals)
+      ========================================================== -->
+      <ng-container *ngIf="!sidebarCollapsed; else collateralCollapsed">
+        <details class="group no-marker">
+          <summary class="no-marker flex items-center justify-between gap-3 px-3 py-2.5 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent cursor-pointer">
+            <span class="flex items-center gap-3">
+              <i class="fas fa-warehouse text-sm w-4 text-center flex-shrink-0"></i>
+              <span class="text-sm">Collaterals</span>
+            </span>
+            <i class="fas fa-chevron-right text-[10px] text-white/30 transition-transform duration-200 group-open:rotate-90"></i>
+          </summary>
 
-  <a routerLink="/admin/staff" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="Staff"
-     [ngClass]="sidebarCollapsed
-       ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-       : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-     class="flex items-center text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-    <i class="fas fa-user-tie text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-    <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Staff</span>
-  </a>
+          <div class="pl-6 mt-1 space-y-1">
+            <a routerLink="/admin/collateral-types" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Collateral Types"
+               class="flex flex-row items-center gap-3 px-3 py-2 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+              <i class="fas fa-tags text-sm w-4 text-center flex-shrink-0"></i>
+              <span class="text-sm">Collateral Types</span>
+            </a>
 
-  <!-- Loans Section -->
-  <p *ngIf="!sidebarCollapsed" class="text-[10px] font-semibold text-white/30 uppercase tracking-wider px-3 pt-4 pb-2">Loans</p>
+            <a routerLink="/admin/collaterals" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Collaterals"
+               class="flex flex-row items-center gap-3 px-3 py-2 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+              <i class="fas fa-warehouse text-sm w-4 text-center flex-shrink-0"></i>
+              <span class="text-sm">Collaterals</span>
+            </a>
+          </div>
+        </details>
+      </ng-container>
 
-  <a routerLink="/admin/loan-applications" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="Applications"
-     [ngClass]="sidebarCollapsed
-       ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-       : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-     class="flex items-center text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-    <i class="fas fa-file-alt text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-    <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Applications</span>
-  </a>
+      <ng-template #collateralCollapsed>
+        <a routerLink="/admin/collateral-types" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Collateral Types"
+           class="flex flex-col items-center gap-1 py-3 px-1 rounded-lg mx-1 text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+          <i class="fas fa-tags text-base text-center flex-shrink-0"></i>
+          <span class="text-[10px] leading-tight text-center">Collateral Types</span>
+        </a>
+        <a routerLink="/admin/collaterals" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Collaterals"
+           class="flex flex-col items-center gap-1 py-3 px-1 rounded-lg mx-1 text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+          <i class="fas fa-warehouse text-base text-center flex-shrink-0"></i>
+          <span class="text-[10px] leading-tight">Collaterals</span>
+        </a>
+      </ng-template>
 
-  <a routerLink="/admin/loan-products/list" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="Loan Products"
-     [ngClass]="sidebarCollapsed
-       ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-       : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-     class="flex items-center text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-    <i class="fas fa-box-open text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-    <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight text-center' : 'text-sm'">Loan Products</span>
-  </a>
+      <!-- =========================================================
+           6. USERS (flat)
+      ========================================================== -->
+      <a routerLink="/admin/users" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Users"
+         [ngClass]="sidebarCollapsed
+           ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
+           : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
+         class="flex items-center text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+        <i class="fas fa-user-gear text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
+        <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Users</span>
+      </a>
 
-  <a routerLink="/admin/loan-inquiries" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="Loan Inquiries"
-     [ngClass]="sidebarCollapsed
-       ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-       : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-     class="flex items-center text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-    <i class="fas fa-inbox text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-    <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight text-center' : 'text-sm'">Loan Inquiries</span>
-  </a>
+      <!-- =========================================================
+           7. ROLES (flat)
+      ========================================================== -->
+      <a routerLink="/admin/roles" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Roles"
+         [ngClass]="sidebarCollapsed
+           ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
+           : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
+         class="flex items-center text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+        <i class="fas fa-user-shield text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
+        <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Roles</span>
+      </a>
 
-  <a routerLink="/admin/disbursements" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="Disbursements"
-     [ngClass]="sidebarCollapsed
-       ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-       : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-     class="flex items-center text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-    <i class="fas fa-building-columns text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-    <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Disbursements</span>
-  </a>
+      <!-- =========================================================
+           8. BANKS (flat)
+      ========================================================== -->
+      <a routerLink="/admin/banks" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Banks"
+         [ngClass]="sidebarCollapsed
+           ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
+           : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
+         class="flex items-center text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+        <i class="fas fa-university text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
+        <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Banks</span>
+      </a>
 
-  <a routerLink="/admin/payments" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="Payments"
-     [ngClass]="sidebarCollapsed
-       ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-       : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-     class="flex items-center text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-    <i class="fas fa-money-bill-wave text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-    <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Payments</span>
-  </a>
+      <!-- =========================================================
+           9. AGREEMENTS (flat)
+      ========================================================== -->
+      <a routerLink="/admin/agreements" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Agreements"
+         [ngClass]="sidebarCollapsed
+           ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
+           : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
+         class="flex items-center text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+        <i class="fas fa-file-contract text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
+        <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Agreements</span>
+      </a>
 
-  <!-- Reports -->
-  <p *ngIf="!sidebarCollapsed" class="text-[10px] font-semibold text-white/30 uppercase tracking-wider px-3 pt-4 pb-2">Reports</p>
+      <!-- =========================================================
+           10. CONFIGURATION (submenu — FAQs, Contact, Policies)
+      ========================================================== -->
+      <ng-container *ngIf="!sidebarCollapsed; else configCollapsed">
+        <details class="group no-marker">
+          <summary class="no-marker flex items-center justify-between gap-3 px-3 py-2.5 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent cursor-pointer">
+            <span class="flex items-center gap-3">
+              <i class="fas fa-file-lines text-sm w-4 text-center flex-shrink-0"></i>
+              <span class="text-sm">Configuration</span>
+            </span>
+            <i class="fas fa-chevron-right text-[10px] text-white/30 transition-transform duration-200 group-open:rotate-90"></i>
+          </summary>
 
-  <a routerLink="/admin/reports/loans" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="Loan Reports"
-     [ngClass]="sidebarCollapsed
-       ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-       : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-     class="flex items-center text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-    <i class="fas fa-chart-bar text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-    <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight text-center' : 'text-sm'">Loan Reports</span>
-  </a>
+          <div class="pl-6 mt-1 space-y-1">
+            <a routerLink="/admin/faqs" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="FAQs"
+               class="flex flex-row items-center gap-3 px-3 py-2 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+              <i class="fas fa-circle-question text-sm w-4 text-center flex-shrink-0"></i>
+              <span class="text-sm">FAQs</span>
+            </a>
 
-  <a routerLink="/admin/reports/payments" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="Payment Reports"
-     [ngClass]="sidebarCollapsed
-       ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-       : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-     class="flex items-center text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-    <i class="fas fa-receipt text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-    <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight text-center' : 'text-sm'">Payment Reports</span>
-  </a>
+            <a routerLink="/admin/contacts" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Contact"
+               class="flex flex-row items-center gap-3 px-3 py-2 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+              <i class="fas fa-envelope text-sm w-4 text-center flex-shrink-0"></i>
+              <span class="text-sm">Contact</span>
+            </a>
 
-  <!-- Configuration -->
-  <p *ngIf="!sidebarCollapsed" class="text-[10px] font-semibold text-white/30 uppercase tracking-wider px-3 pt-4 pb-2">Configuration</p>
+            <a routerLink="/admin/policies" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Policies"
+               class="flex flex-row items-center gap-3 px-3 py-2 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+              <i class="fas fa-file-lines text-sm w-4 text-center flex-shrink-0"></i>
+              <span class="text-sm">Policies</span>
+            </a>
+          </div>
+        </details>
+      </ng-container>
 
-  <a routerLink="/admin/faqs" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="FAQs"
-     [ngClass]="sidebarCollapsed
-       ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-       : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-     class="flex items-center text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-    <i class="fas fa-circle-question text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-    <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">FAQs</span>
-  </a>
+      <ng-template #configCollapsed>
+        <a routerLink="/admin/faqs" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="FAQs"
+           class="flex flex-col items-center gap-1 py-3 px-1 rounded-lg mx-1 text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+          <i class="fas fa-circle-question text-base text-center flex-shrink-0"></i>
+          <span class="text-[10px] leading-tight">FAQs</span>
+        </a>
+        <a routerLink="/admin/contacts" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Contact"
+           class="flex flex-col items-center gap-1 py-3 px-1 rounded-lg mx-1 text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+          <i class="fas fa-envelope text-base text-center flex-shrink-0"></i>
+          <span class="text-[10px] leading-tight">Contact</span>
+        </a>
+        <a routerLink="/admin/policies" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Policies"
+           class="flex flex-col items-center gap-1 py-3 px-1 rounded-lg mx-1 text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+          <i class="fas fa-file-lines text-base text-center flex-shrink-0"></i>
+          <span class="text-[10px] leading-tight">Policies</span>
+        </a>
+      </ng-template>
 
-<!-- Contact Link -->
-<a routerLink="/admin/contacts" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="Contact Us"
-     [ngClass]="sidebarCollapsed
-       ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-       : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-     class="flex items-center text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-    <i class="fas fa-envelope text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-    <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Contact</span>
-</a>
+    </nav>
 
-<!-- Policies Link -->
-<a routerLink="/admin/policies" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="Policies"
-     [ngClass]="sidebarCollapsed
-       ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-       : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-     class="flex items-center text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-    <i class="fas fa-file-lines text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-    <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Policies</span>
-</a>
-
-  <a routerLink="/admin/pages" routerLinkActive="bg-white/10 text-white border-[#4CAF50]" title="CMS Pages"
-     [ngClass]="sidebarCollapsed
-       ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-       : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-     class="flex items-center text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-    <i class="fas fa-file text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-    <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight text-center' : 'text-sm'">CMS Pages</span>
-  </a>
-
-</nav>
-    <!-- Logout at bottom -->
-   <div class="flex-shrink-0 border-t border-white/10 p-3">
-  <button
-    (click)="logout()"
-    title="Logout"
-    [ngClass]="sidebarCollapsed ? 'flex-col gap-1' : 'flex-row gap-3 justify-start'"
-    class="w-full flex items-center px-3 py-2.5 rounded text-sm font-medium text-gray-300 hover:bg-white/5 hover:text-red-400 transition-all duration-150"
-  >
-    <i class="fas fa-sign-out-alt text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-    <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Logout</span>
-  </button>
-</div>
+    <!-- Logout -->
+    <div class="flex-shrink-0 border-t border-white/10 p-3">
+      <button
+        (click)="logout()"
+        title="Logout"
+        [ngClass]="sidebarCollapsed ? 'flex-col gap-1' : 'flex-row gap-3 justify-start'"
+        class="w-full flex items-center px-3 py-2.5 rounded text-sm font-medium text-gray-300 hover:bg-red-500/10 hover:text-red-400 transition-all duration-150"
+      >
+        <i class="fas fa-sign-out-alt text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
+        <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Logout</span>
+      </button>
+    </div>
   </aside>
 
   <!-- ============================================================
@@ -303,41 +343,17 @@
         </button>
 
         <span class="text-sm font-semibold text-gray-800 ml-1 mr-2 hidden sm:inline">Admin Console</span>
-
-        <!-- Decorative quick-icon row -->
-        <div class="hidden md:flex items-center gap-1 pl-2 ml-1 border-l border-gray-200">
-          <button class="w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-[#4CAF50] transition" title="Reminders">
-            <i class="fas fa-clock text-sm"></i>
-          </button>
-          <button class="w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-[#4CAF50] transition" title="Messages">
-            <i class="fas fa-envelope text-sm"></i>
-          </button>
-          <button class="w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-[#4CAF50] transition" title="Staff">
-            <i class="fas fa-id-badge text-sm"></i>
-          </button>
-          <button class="w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-[#4CAF50] transition" title="Tasks">
-            <i class="fas fa-clipboard-list text-sm"></i>
-          </button>
-          <button class="w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-[#4CAF50] transition" title="Targets">
-            <i class="fas fa-bullseye text-sm"></i>
-          </button>
-        </div>
       </div>
 
       <!-- Right -->
-      <div class="flex items-center gap-3 relative">
-        <span class="text-sm text-gray-500 hidden sm:inline">Welcome, <span class="font-semibold text-gray-700">{{ getFullName() }}</span></span>
-
-        <button class="relative p-2 rounded hover:bg-gray-100 transition">
-          <i class="fas fa-bell text-gray-500"></i>
-          <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full"></span>
-        </button>
+      <div class="flex items-center gap-2 sm:gap-3 relative">
+        <span class="text-sm text-gray-500 hidden md:inline">Welcome, <span class="font-semibold text-gray-700">{{ getFullName() }}</span></span>
 
         <button
           (click)="toggleUserMenu()"
-          class="flex items-center gap-2.5 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 transition-all duration-150"
+          class="flex items-center gap-2 sm:gap-2.5 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg px-2.5 sm:px-3 py-2 transition-all duration-150"
         >
-          <div class="w-7 h-7 rounded flex items-center justify-center font-bold text-white text-sm bg-[#4CAF50]">
+          <div class="w-7 h-7 rounded flex items-center justify-center font-bold text-white text-sm bg-[#4CAF50] flex-shrink-0">
             {{ userInitials }}
           </div>
           <span class="text-sm font-semibold text-gray-800 hidden sm:block">{{ getFullName() }}</span>
@@ -346,40 +362,31 @@
 
         <div
           *ngIf="userMenuOpen"
-          class="absolute right-0 top-full mt-2 w-60 bg-white rounded-lg shadow-xl border border-gray-100 py-2 z-50"
+          class="absolute right-0 top-full mt-2 w-60 max-w-[85vw] bg-white rounded-lg shadow-xl border border-gray-100 py-2 z-50"
         >
-<div class="px-4 py-3 border-b border-gray-100">
-  <p class="text-sm font-semibold text-gray-900">{{ getFullName() }}</p>
-  <p class="text-xs text-gray-500 mt-0.5">{{ getEmail() }}</p>
-</div>
+          <div class="px-4 py-3 border-b border-gray-100">
+            <p class="text-sm font-semibold text-gray-900">{{ getFullName() }}</p>
+            <p class="text-xs text-gray-500 mt-0.5">{{ getEmail() }}</p>
+          </div>
 
-<a
-  routerLink="/admin/password"
-  (click)="userMenuOpen = false"
-  class="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-[#007B77] transition-all cursor-pointer"
->
-  <i class="fas fa-key text-gray-400 w-4"></i> Change Password
-</a>
+          <a
+            routerLink="/admin/password"
+            (click)="userMenuOpen = false"
+            class="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-[#007B77] transition-all cursor-pointer"
+          >
+            <i class="fas fa-key text-gray-400 w-4"></i> Change Password
+          </a>
 
-<button
-  (click)="logout()"
-  class="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-red-50 hover:text-red-600 transition-all"
->
-  <i class="fas fa-sign-out-alt text-gray-400 w-4"></i> Sign Out
-</button>
+          <button
+            (click)="logout()"
+            class="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-red-50 hover:text-red-600 transition-all"
+          >
+            <i class="fas fa-sign-out-alt text-gray-400 w-4"></i> Sign Out
+          </button>
         </div>
       </div>
 
     </header>
-
-    <!-- Breadcrumb bar -->
-    <div class="flex-shrink-0 flex items-center gap-2 px-4 lg:px-6 py-2.5 bg-[#eef1f5] border-b border-gray-200 text-xs text-gray-500">
-      <a routerLink="/admin/dashboard" class="text-gray-400 hover:text-[#4CAF50] transition">
-        <i class="fas fa-home"></i>
-      </a>
-      <i class="fas fa-chevron-right text-[8px] text-gray-300"></i>
-      <span class="text-gray-600 font-medium">Dashboard</span>
-    </div>
 
     <!-- Page Content -->
     <main class="flex-1 overflow-y-auto bg-[#f5f7fa]">

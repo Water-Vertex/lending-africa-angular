@@ -165,12 +165,8 @@ export class CustomerEdit implements OnInit {
         return error.error?.message || 'An error occurred. Please try again.';
     }
 
-    cancel(): void {
-        if (this.customerId) {
-            this.router.navigate(['/admin/customers', this.customerId]);
-        } else {
-            this.router.navigate(['/admin/customers/list']);
-        }
+  cancel(): void {
+        this.router.navigate(['/admin/customers/list']);
         this.cdr.detectChanges();
     }
 

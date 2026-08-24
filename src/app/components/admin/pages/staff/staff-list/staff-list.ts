@@ -8,7 +8,6 @@ import { StaffService } from '../../../../../services/staff.service';
 import { ToastService } from '../../../../../services/toast.service';
 import { AuthService } from '../../../../../services/auth.service';
 import { Staff } from '../../../../../models/staff.model';
-// import { Bank } from '../../../../../models/bank.model'; // Commented out - not needed
 
 @Component({
   selector: 'app-staff-list',
@@ -29,9 +28,7 @@ export class StaffList implements OnInit {
   deleting: number | null = null;
 
   // 👈 Filter variables
-  selectedStatus: string = '';  // '' = All, 'active', 'inactive'
-  // selectedBank: string = '';    // Removed - bank filter not needed
-  // banks: Bank[] = []; // Removed - not needed
+  selectedStatus: string = '';
   isAdmin = false;
 
   constructor(
@@ -44,23 +41,8 @@ export class StaffList implements OnInit {
   ngOnInit(): void {
     const currentUser = this.authService.getCurrentUser();
     this.isAdmin = !(currentUser && currentUser.role && currentUser.role.name === 'Branch Manager');
-    // this.loadBanks(); // Removed - not needed
     this.loadStaff();
   }
-
-  // loadBanks(): void { // Removed - not needed
-  //   this.staffService.getBanks().subscribe({
-  //     next: (res) => {
-  //       if (res.success && res.data) {
-  //         this.banks = res.data;
-  //         this.cdr.detectChanges();
-  //       }
-  //     },
-  //     error: () => {
-  //       console.error('Failed to load banks for filter');
-  //     }
-  //   });
-  // }
 
   loadStaff(): void {
     this.isLoading = true;
@@ -89,20 +71,16 @@ export class StaffList implements OnInit {
   refreshData(): void {
     this.searchTerm = '';
     this.selectedStatus = '';
-    // this.selectedBank = ''; // Removed
     this.loadStaff();
   }
 
-  // 👈 Real-time search - called on every input change
   onSearchChange(): void {
     this.applyFilters();
   }
 
-  // 👈 Apply all filters
   applyFilters(): void {
     let result = [...this.staffList];
 
-    // 1️⃣ Real-time Search filter (name, email, staff_code, branch)
     const term = this.searchTerm.trim().toLowerCase();
     if (term) {
       result = result.filter(s =>
@@ -110,43 +88,24 @@ export class StaffList implements OnInit {
         s.last_name.toLowerCase().includes(term) ||
         s.email.toLowerCase().includes(term) ||
         s.staff_code.toLowerCase().includes(term) ||
-        (s.branch_name || '').toLowerCase().includes(term) // Changed from bank to branch_name
+        (s.branch_name || '').toLowerCase().includes(term)
       );
     }
 
-    // 2️⃣ Status filter
     if (this.selectedStatus) {
       result = result.filter(s => s.status === this.selectedStatus);
     }
-
-    // 3️⃣ Bank filter - REMOVED
-    // if (this.selectedBank) {
-    //   result = result.filter(s => s.bank_id === Number(this.selectedBank));
-    // }
 
     this.filteredStaff = result;
     this.cdr.detectChanges();
   }
 
-  // 👈 Reset filters
   resetFilters(): void {
     this.searchTerm = '';
     this.selectedStatus = '';
-    // this.selectedBank = ''; // Removed
     this.applyFilters();
     this.toast.success('Success', 'Filters reset successfully');
   }
-
-  // 👈 Get unique banks for filter dropdown - REMOVED
-  // getUniqueBanks(): Bank[] {
-  //   const bankMap = new Map<number, Bank>();
-  //   this.staffList.forEach(s => {
-  //     if (s.bank && !bankMap.has(s.bank.id)) {
-  //       bankMap.set(s.bank.id, s.bank);
-  //     }
-  //   });
-  //   return Array.from(bankMap.values());
-  // }
 
   confirmDelete(id: number): void {
     this.confirmDeleteId = id;
@@ -162,16 +121,19 @@ export class StaffList implements OnInit {
   doDelete(): void {
     if (!this.confirmDeleteId) return;
 
-    this.deleting = this.confirmDeleteId;
+    const id = this.confirmDeleteId;
+    this.deleting = id;
     this.cdr.detectChanges();
 
-    this.staffService.deleteStaff(this.confirmDeleteId).subscribe({
+    this.staffService.deleteStaff(id).subscribe({
       next: (res) => {
-        const deletedId = this.confirmDeleteId;
+        // ✅ Remove from staffList
+        this.staffList = this.staffList.filter(s => s.id !== id);
         
-        this.staffList = this.staffList.filter(s => s.id !== deletedId);
-        this.applyFilters();
+        // ✅ Remove from filteredStaff directly
+        this.filteredStaff = this.filteredStaff.filter(s => s.id !== id);
         
+        // ✅ Clear delete state
         this.confirmDeleteId = null;
         this.deleting = null;
         

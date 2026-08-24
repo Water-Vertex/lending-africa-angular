@@ -32,7 +32,10 @@ export class LoanApplicationsListComponent implements OnInit {
   currentPage = 1;
   lastPage = 1;
   total = 0;
-  perPage = 15;
+  perPage = 10;
+
+  // Expose Math to template
+  Math = Math;
 
   // Row currently having its status updated (disables the select + shows spinner)
   updatingId: number | null = null;
@@ -105,11 +108,14 @@ export class LoanApplicationsListComponent implements OnInit {
             this.total = res.meta.total;
           }
           this.loading = false;
+          // Force change detection
           this.cdr.detectChanges();
         },
-        error: () => {
+        error: (error) => {
+          console.error('Error fetching applications:', error);
           this.errorMessage = 'Failed to load loan applications. Please try again.';
           this.loading = false;
+          // Force change detection on error
           this.cdr.detectChanges();
         },
       });

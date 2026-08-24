@@ -35,6 +35,7 @@ export class LoanApplicationDetailComponent implements OnInit {
     { value: 'draft',        label: 'Draft' },
     { value: 'submitted',    label: 'Submitted' },
     { value: 'under_review', label: 'Under Review' },
+    { value: 'resubmitted',  label: 'Resubmitted' },
     { value: 'approved',     label: 'Approved' },
     { value: 'rejected',     label: 'Rejected' },
     { value: 'disbursed',    label: 'Disbursed' },
@@ -127,16 +128,13 @@ export class LoanApplicationDetailComponent implements OnInit {
     request$.subscribe({
       next: (res: any) => {
         if (res.success) {
-          // ✅ Only update status, don't replace entire application object
           if (this.application && res.data && res.data.status) {
             this.application.status = res.data.status;
           } else if (this.application && res.data) {
-            // If full object is returned, merge it
             this.application = { ...this.application, ...res.data };
           }
           this.modalSuccess = res.message || 'Action completed successfully';
           
-          // ✅ Reload application to get fresh data
           setTimeout(() => {
             this.loadApplication();
             this.closeModal();
@@ -165,7 +163,6 @@ export class LoanApplicationDetailComponent implements OnInit {
       next: (res: any) => {
         if (res.success) {
           this.application!.status = res.data.status;
-          // ✅ Reload to get fresh data
           setTimeout(() => {
             this.loadApplication();
           }, 500);
@@ -210,9 +207,10 @@ export class LoanApplicationDetailComponent implements OnInit {
       case 'draft':        return 'bg-gray-100 text-gray-600';
       case 'submitted':    return 'bg-yellow-100 text-yellow-700';
       case 'under_review': return 'bg-purple-100 text-purple-700';
+      case 'resubmitted':  return 'bg-blue-100 text-blue-700';
       case 'approved':     return 'bg-green-100 text-green-700';
       case 'rejected':     return 'bg-red-100 text-red-700';
-      case 'disbursed':    return 'bg-blue-100 text-blue-700';
+      case 'disbursed':    return 'bg-teal-100 text-teal-700';
       case 'closed':       return 'bg-gray-200 text-gray-700';
       default:             return 'bg-gray-100 text-gray-700';
     }

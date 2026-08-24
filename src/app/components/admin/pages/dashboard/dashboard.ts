@@ -41,6 +41,9 @@ export class Dashboard implements OnInit {
     total_documents: 0,
     pending_documents: 0,
     total_staff: 0,
+    agreements_pending: 0,
+agreements_submitted: 0,
+agreements_expired: 0,
   };
 
   get firstName(): string {

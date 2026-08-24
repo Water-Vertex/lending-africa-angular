@@ -108,14 +108,12 @@ export class LoanApplicationsListComponent implements OnInit {
             this.total = res.meta.total;
           }
           this.loading = false;
-          // Force change detection
           this.cdr.detectChanges();
         },
         error: (error) => {
           console.error('Error fetching applications:', error);
           this.errorMessage = 'Failed to load loan applications. Please try again.';
           this.loading = false;
-          // Force change detection on error
           this.cdr.detectChanges();
         },
       });
@@ -208,5 +206,25 @@ export class LoanApplicationsListComponent implements OnInit {
       hour: '2-digit',
       minute: '2-digit',
     });
+  }
+
+  // Add this method to get agreement status badge class
+  getAgreementStatusClass(status: string): string {
+    switch (status) {
+      case 'submitted': return 'bg-emerald-100 text-emerald-700';
+      case 'pending': return 'bg-amber-100 text-amber-700';
+      case 'expired': return 'bg-red-100 text-red-700';
+      default: return 'bg-gray-100 text-gray-700';
+    }
+  }
+
+  // Add this method to get agreement status label
+  getAgreementStatusLabel(status: string): string {
+    switch (status) {
+      case 'submitted': return 'Signed';
+      case 'pending': return 'Awaiting Signature';
+      case 'expired': return 'Expired';
+      default: return '—';
+    }
   }
 }

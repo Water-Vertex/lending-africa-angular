@@ -18,8 +18,7 @@ export class StaffDashboard implements OnInit {
 
   loading = true;
   error   = '';
-
-stats: DashboardStats = {
+ stats: DashboardStats = {
     total_customers: 0,
     active_customers: 0,
     blacklisted: 0,
@@ -41,8 +40,11 @@ stats: DashboardStats = {
     total_documents: 0,
     pending_documents: 0,
     total_staff: 0,
+    agreements_pending: 0,
+agreements_submitted: 0,
+agreements_expired: 0,
   };
-
+  
   get firstName(): string {
     const user = this.authService.getCurrentUser();
     return user?.first_name || 'Staff';

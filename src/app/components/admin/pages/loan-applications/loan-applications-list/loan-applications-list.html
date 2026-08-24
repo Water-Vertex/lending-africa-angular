@@ -194,7 +194,7 @@
               <td class="px-6 py-4 text-sm text-gray-600">
                 {{ app.duration_months }} months
               </td>
-              <td class="px-6 py-4 text-sm">
+              <!-- <td class="px-6 py-4 text-sm">
                 <div class="flex items-center gap-2">
                   <select
                     [ngModel]="app.status"
@@ -207,7 +207,29 @@
                   </select>
                   <i *ngIf="updatingId === app.id" class="fas fa-spinner fa-spin text-gray-400 text-xs"></i>
                 </div>
-              </td>
+              </td> -->
+             
+             <td class="px-6 py-4 whitespace-nowrap">
+  <div class="flex flex-col gap-1">
+    <span class="px-2 py-1 rounded-full text-xs font-medium capitalize inline-block w-fit"
+          [ngClass]="getStatusClass(app.status)">
+      {{ app.status.replace('_', ' ') }}
+    </span>
+    <!-- Agreement badge -->
+    <span *ngIf="app.agreement?.status === 'submitted'"
+          class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 inline-flex items-center gap-1 w-fit">
+      <i class="fas fa-file-signature text-[10px]"></i> Agreement Received
+    </span>
+    <span *ngIf="app.agreement?.status === 'pending' && app.status === 'approved'"
+          class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 inline-flex items-center gap-1 w-fit">
+      <i class="fas fa-clock text-[10px]"></i> Awaiting Signature
+    </span>
+    <span *ngIf="app.agreement?.status === 'expired'"
+          class="px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700 inline-flex items-center gap-1 w-fit">
+      <i class="fas fa-times-circle text-[10px]"></i> Agreement Expired
+    </span>
+  </div>
+</td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                 {{ formatDate(app.created_at) }}
               </td>

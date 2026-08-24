@@ -33,6 +33,9 @@ export interface DashboardStats {
 
   // Staff
   total_staff: number;
+  agreements_pending: number;
+agreements_submitted: number;
+agreements_expired: number;
 }
 
 export interface DashboardResponse {

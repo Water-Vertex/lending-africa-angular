@@ -57,6 +57,8 @@ import { AgreementList } from './components/admin/pages/agreement/agreement-list
 import { AgreementAdd } from './components/admin/pages/agreement/agreement-add/agreement-add';
 import { AgreementEdit } from './components/admin/pages/agreement/agreement-edit/agreement-edit';
 import { CustomerByStaffEdit } from './components/staff/pages/customer/customer-edit/customer-edit';
+import { ForgotPassword } from './components/auth/forgot-password/forgot-password';
+import { ResetPassword } from './components/auth/reset-password/reset-password';
 
 
 export const routes: Routes = [
@@ -76,6 +78,8 @@ export const routes: Routes = [
     path: 'logout',
     component: Logout
   },
+{ path: 'forgot-password', component: ForgotPassword },
+{ path: 'reset-password',  component: ResetPassword  },
 
   {
     path: 'admin',
@@ -169,6 +173,7 @@ export const routes: Routes = [
 { path: 'customers/add', component: CustomerAdd },
 { path: 'customers/:id', component: CustomerDetail },
 { path: 'customers/edit/:id', component: CustomerEdit },
+
 
 
 // Staff Routes

@@ -15,6 +15,8 @@ import { isPlatformBrowser } from '@angular/common';
 export class AuthService {
   private adminApiUrl = environment.adminApiUrl;
   private staffApiUrl = environment.StaffApiUrl;   
+  private apiUrl = environment.apiUrl;   
+
 
   private currentUserSubject = new BehaviorSubject<User | null>(null);
   currentUser$ = this.currentUserSubject.asObservable();
@@ -187,4 +189,16 @@ export class AuthService {
       localStorage.removeItem('user');
     }
   }
+  forgotPassword(email: string): Observable<any> {
+  return this.http.post(`${this.apiUrl}/auth/forgot-password`, { email });
+}
+
+resetPassword(data: {
+  email: string;
+  token: string;
+  password: string;
+  password_confirmation: string;
+}): Observable<any> {
+  return this.http.post(`${this.apiUrl}/auth/reset-password`, data);
+}
 }

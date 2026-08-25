@@ -58,6 +58,9 @@ import { AgreementAdd } from './components/admin/pages/agreement/agreement-add/a
 import { AgreementEdit } from './components/admin/pages/agreement/agreement-edit/agreement-edit';
 import { CustomerByStaffEdit } from './components/staff/pages/customer/customer-edit/customer-edit';
 
+// ✅ Naye Components Import Karein
+import { ForgotPassword } from './components/staff/pages/password/forgot-password/forgot-password';
+import { ResetPassword } from './components/staff/pages/password/reset-password/reset-password';
 
 export const routes: Routes = [
 
@@ -95,61 +98,61 @@ export const routes: Routes = [
       },
 
      // Roles Routes
-{ path: 'roles', component: RoleList },
-{ path: 'roles/add', component: RoleAdd },
-{ path: 'roles/edit/:id', component: RoleEdit },
+      { path: 'roles', component: RoleList },
+      { path: 'roles/add', component: RoleAdd },
+      { path: 'roles/edit/:id', component: RoleEdit },
 
-// Users Routes
-{ path: 'users', component: UserList },
-{ path: 'users/add', component: UserAdd },
-{ path: 'users/edit/:id', component: UserEdit },
+      // Users Routes
+      { path: 'users', component: UserList },
+      { path: 'users/add', component: UserAdd },
+      { path: 'users/edit/:id', component: UserEdit },
 
-// Loan Products Routes
-{ path: 'loan-products/list', component: LoanProductList },
-{ path: 'loan-products/add', component: LoanProductForm },
-{ path: 'loan-products/edit/:id', component: LoanProductForm },
+      // Loan Products Routes
+      { path: 'loan-products/list', component: LoanProductList },
+      { path: 'loan-products/add', component: LoanProductForm },
+      { path: 'loan-products/edit/:id', component: LoanProductForm },
 
-// Collateral Types Routes
-{ path: 'collateral-types', component: CollateralTypesList },
-{ path: 'collateral-types/add', component: CollateralTypesAdd },
-{ path: 'collateral-types/edit/:id', component: CollateralTypesEdit },
+      // Collateral Types Routes
+      { path: 'collateral-types', component: CollateralTypesList },
+      { path: 'collateral-types/add', component: CollateralTypesAdd },
+      { path: 'collateral-types/edit/:id', component: CollateralTypesEdit },
 
-// Collaterals Routes
-{ path: 'collaterals', component: CollateralsList },
-{ path: 'collaterals/add', component: CollateralsAdd },
-{ path: 'collaterals/edit/:id', component: CollateralsEdit },
+      // Collaterals Routes
+      { path: 'collaterals', component: CollateralsList },
+      { path: 'collaterals/add', component: CollateralsAdd },
+      { path: 'collaterals/edit/:id', component: CollateralsEdit },
 
-     
-// FAQ Routes
-{ path: 'faqs', component: FaqListComponent },
-{ path: 'faqs/add', component: FaqAddComponent },
-{ path: 'faqs/edit/:id', component: FaqEditComponent },
+      // FAQ Routes
+      { path: 'faqs', component: FaqListComponent },
+      { path: 'faqs/add', component: FaqAddComponent },
+      { path: 'faqs/edit/:id', component: FaqEditComponent },
 
-// Contact Us Inquiries Route
-{ path: 'contacts', component: ContactList },
+      // Contact Us Inquiries Route
+      { path: 'contacts', component: ContactList },
 
-// Policy Routes
-{ path: 'policies', component: PolicyList },
-{ path: 'policies/add', component: PolicyAdd},
-{ path: 'policies/edit/:id', component: PolicyEdit },
-// Agreement Routes
-{ path: 'agreements', component: AgreementList, title: 'Loan Agreements' },
-{ path: 'agreements/add', component: AgreementAdd, title: 'Add Agreement' },
-{ path: 'agreements/edit/:id', component: AgreementEdit, title: 'Edit Agreement' },
+      // Policy Routes
+      { path: 'policies', component: PolicyList },
+      { path: 'policies/add', component: PolicyAdd},
+      { path: 'policies/edit/:id', component: PolicyEdit },
+      
+      // Agreement Routes
+      { path: 'agreements', component: AgreementList, title: 'Loan Agreements' },
+      { path: 'agreements/add', component: AgreementAdd, title: 'Add Agreement' },
+      { path: 'agreements/edit/:id', component: AgreementEdit, title: 'Edit Agreement' },
 
-
-
-// admin routes array ke andar:
-{
-  path: 'password',
-  component: PasswordReset,
-  title: 'Change Password',
-},
-{
-  path: 'loan-applications',
-  component: LoanApplicationsListComponent,
-  title: 'Loan Applications',
-},
+      // Admin Password
+      {
+        path: 'password',
+        component: PasswordReset,
+        title: 'Change Password',
+      },
+      
+      {
+        path: 'loan-applications',
+        component: LoanApplicationsListComponent,
+        title: 'Loan Applications',
+      },
+      
       // Banks Routes
       { 
         path: 'banks', 
@@ -164,56 +167,72 @@ export const routes: Routes = [
         component: BankEdit 
       },
 
-// Customers Routes
-{ path: 'customers/list', component: CustomerList },
-{ path: 'customers/add', component: CustomerAdd },
-{ path: 'customers/:id', component: CustomerDetail },
-{ path: 'customers/edit/:id', component: CustomerEdit },
+      // Customers Routes
+      { path: 'customers/list', component: CustomerList },
+      { path: 'customers/add', component: CustomerAdd },
+      { path: 'customers/:id', component: CustomerDetail },
+      { path: 'customers/edit/:id', component: CustomerEdit },
 
-
-// Staff Routes
-{ path: 'staff', component: StaffList },
-{ path: 'staff/add', component: StaffAdd },
-{ path: 'staff/edit/:id', component: StaffEdit },
-{
-  path: 'loan-applications/:id',
-  component: LoanApplicationDetailComponent,
-},
-// Loan Inquiries Routes
-{ path: 'loan-inquiries', component: LoanInquiresListComponent, title: 'Loan Application Inquiries' },
-
+      // Staff Routes
+      { path: 'staff', component: StaffList },
+      { path: 'staff/add', component: StaffAdd },
+      { path: 'staff/edit/:id', component: StaffEdit },
+      
+      {
+        path: 'loan-applications/:id',
+        component: LoanApplicationDetailComponent,
+      },
+      
+      // Loan Inquiries Routes
+      { path: 'loan-inquiries', component: LoanInquiresListComponent, title: 'Loan Application Inquiries' },
     ]
   },
 
+  // ============================================================
+  // ✅ STAFF AUTH ROUTES (PUBLIC - No Auth Required)
+  // ============================================================
+  
+  { 
+    path: 'staff/login', 
+    component: StaffLogin 
+  },
 
+  // ✅ Staff Forgot Password - Public Route
+  { 
+    path: 'staff/forgot-password', 
+    component: ForgotPassword 
+  },
 
- { path: 'staff/login', component: StaffLogin },
+  // ✅ Staff Reset Password - Public Route (token & email query params ke saath)
+  { 
+    path: 'staff/reset-password', 
+    component: ResetPassword 
+  },
 
+  // ============================================================
+  // ✅ STAFF PROTECTED ROUTES (Auth Required)
+  // ============================================================
+  
   {
     path: 'staff',
     component: StaffLayout,
     canActivate: [staffAuthGuard],
     children: [
       { path: 'logout', component: StaffLogout },
-      { path: 'dashboard', component:  StaffDashboard  },
+      { path: 'dashboard', component: StaffDashboard },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-        { path: 'customers/add', component: CustomerByStaff, title: 'Register Customer' },
-        {  path: 'customers/detail', component: CustomerDetail},
-       { path: 'customers/success',component: CustomerDetail,},
-       { path: 'profile', component: ProfileEdit },
-       { path: 'customers', component: CustomerListStaff},
-         { path: 'customers/edit/:id', component: CustomerByStaffEdit},
-        { path: 'password-reset', component: StaffPasswordReset},
+      { path: 'customers/add', component: CustomerByStaff, title: 'Register Customer' },
+      { path: 'customers/detail', component: CustomerDetail},
+      { path: 'customers/success', component: CustomerDetail },
+      { path: 'profile', component: ProfileEdit },
+      { path: 'customers', component: CustomerListStaff },
+      { path: 'customers/edit/:id', component: CustomerByStaffEdit },
+      { path: 'password-reset', component: StaffPasswordReset },
     ],
   },
 
-
-
-
- {
+  {
     path: '**',
     redirectTo: 'login'
   },
-
-
 ];

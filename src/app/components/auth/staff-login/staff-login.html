@@ -128,13 +128,15 @@
             </div>
           </div>
 
-          <!-- Remember me -->
+          <!-- Remember me + Forgot Password -->
           <div class="flex items-center justify-between">
             <label class="flex items-center gap-2.5 cursor-pointer select-none">
               <input type="checkbox" formControlName="remember" class="w-4 h-4 rounded border-gray-300 accent-[#6DBE3B] cursor-pointer"/>
               <span class="text-sm text-gray-600 font-medium">Keep me logged in</span>
             </label>
-            <a href="#" class="text-sm font-medium text-[#6DBE3B] hover:text-[#58A02E] transition-colors">
+            
+            <!-- ✅ Forgot Password Link - Sahi RouterLink -->
+            <a routerLink="/staff/forgot-password" class="text-sm font-medium text-[#6DBE3B] hover:text-[#58A02E] transition-colors">
               Forgot password?
             </a>
           </div>
@@ -153,16 +155,6 @@
             </svg>
             <span>{{ isLoading ? 'Signing in...' : 'Sign In' }}</span>
           </button>
-
-          <!-- Admin Redirect -->
-          <div class="text-center mt-4">
-            <p class="text-sm text-gray-500">
-              Are you an admin?
-              <a href="/login" class="text-[#6DBE3B] hover:text-[#58A02E] font-medium transition-colors">
-                Go to Admin Login
-              </a>
-            </p>
-          </div>
 
         </form>
 

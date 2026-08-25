@@ -2,13 +2,18 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { AuthService } from '../../../services/auth.service';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';  // ✅ RouterLink import
 
 @Component({
   selector: 'app-staff-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [
+    CommonModule, 
+    ReactiveFormsModule,
+    RouterLink  // ✅ RouterLink add
+  ],
   templateUrl: './staff-login.html',
+  styleUrls: ['./staff-login.css']
 })
 export class StaffLogin {
   private fb          = inject(FormBuilder);
@@ -40,7 +45,6 @@ export class StaffLogin {
       this.authService.staffLogin(this.staffLoginForm.value).subscribe({
         next: (response) => {
           this.isLoading = false;
-          // Redirect to staff dashboard after successful login
           this.router.navigate(['/staff/dashboard']);
         },
         error: (error) => {

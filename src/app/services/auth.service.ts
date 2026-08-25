@@ -1,5 +1,3 @@
-
-
 import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, BehaviorSubject } from 'rxjs';
@@ -14,7 +12,8 @@ import { isPlatformBrowser } from '@angular/common';
 })
 export class AuthService {
   private adminApiUrl = environment.adminApiUrl;
-  private staffApiUrl = environment.StaffApiUrl;   
+  private staffApiUrl = environment.StaffApiUrl;   // ✅ Staff API URL
+  private apiUrl = environment.apiUrl;   
 
   private currentUserSubject = new BehaviorSubject<User | null>(null);
   currentUser$ = this.currentUserSubject.asObservable();
@@ -54,7 +53,7 @@ export class AuthService {
     );
   }
 
-  // ========== STAFF LOGIN ==========               👈 naya
+  // ========== STAFF LOGIN ==========
   staffLogin(credentials: { staff_code: string; password: string }) {
     return this.http.post<any>(`${this.staffApiUrl}/login`, credentials).pipe(
       tap(res => {
@@ -90,7 +89,7 @@ export class AuthService {
     );
   }
 
-  // ========== STAFF LOGOUT ==========               👈 naya
+  // ========== STAFF LOGOUT ==========
   staffLogout(): Observable<any> {
     const token = this.getToken();
     let headers = new HttpHeaders({
@@ -186,5 +185,55 @@ export class AuthService {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
     }
+  }
+
+  // ============================================================
+  // ✅ ADMIN FORGOT / RESET PASSWORD 
+  //    (apiUrl se kaam karega - auth/forgot-password)
+  // ============================================================
+
+  /**
+   * Admin Forgot Password
+   */
+  forgotPassword(email: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/auth/forgot-password`, { email });
+  }
+
+  /**
+   * Admin Reset Password
+   */
+  resetPassword(data: {
+    email: string;
+    token: string;
+    password: string;
+    password_confirmation: string;
+  }): Observable<any> {
+    return this.http.post(`${this.apiUrl}/auth/reset-password`, data);
+  }
+
+  // ============================================================
+  // ✅ STAFF FORGOT / RESET PASSWORD 
+  //    (staffApiUrl se kaam karega - /forgot-password)
+  // ============================================================
+
+  /**
+   * Staff Forgot Password - Send reset link to staff email
+   * 👈 staffApiUrl use kar raha hai: environment.StaffApiUrl
+   */
+  staffForgotPassword(data: { email: string }): Observable<any> {
+    return this.http.post(`${this.staffApiUrl}/forgot-password`, data);
+  }
+
+  /**
+   * Staff Reset Password - Set new password using token
+   * 👈 staffApiUrl use kar raha hai: environment.StaffApiUrl
+   */
+  staffResetPassword(data: {
+    email: string;
+    token: string;
+    password: string;
+    password_confirmation: string;
+  }): Observable<any> {
+    return this.http.post(`${this.staffApiUrl}/reset-password`, data);
   }
 }

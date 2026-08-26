@@ -92,18 +92,7 @@
                     <i class="fas fa-envelope"></i> Request Info
                 </button>
 
-                <!-- Quick Status Change -->
-                <div class="flex items-center gap-2 ml-auto">
-                    <span class="text-xs font-bold text-gray-900 uppercase tracking-wider">Quick Status</span>
-                    <select
-                        [ngModel]="application.status"
-                        (ngModelChange)="onStatusChange($event)"
-                        [disabled]="updatingStatus"
-                        class="px-3 py-2 rounded-lg text-sm font-medium border border-gray-300 focus:outline-none focus:border-[#4CAF50] disabled:opacity-50 disabled:cursor-not-allowed">
-                        <option *ngFor="let opt of statusOptions" [value]="opt.value">{{ opt.label }}</option>
-                    </select>
-                    <i *ngIf="updatingStatus" class="fas fa-spinner fa-spin text-gray-400"></i>
-                </div>
+                
             </div>
         </div>
 
@@ -310,95 +299,101 @@
                 </div>
             </div>
 
-            <!-- Card 6: Agreement -->
-            <div *ngIf="application.status === 'approved' || application.agreement" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col h-full">
-                <div class="px-5 py-3.5 bg-[#4CAF50]/10 border-b border-[#4CAF50]/20 flex items-center justify-between shrink-0 h-12">
-                    <div class="flex items-center gap-2">
-                        <i class="fas fa-file-signature text-[#4CAF50] w-4"></i>
-                        <h3 class="text-base font-semibold text-[#4CAF50]">Loan Agreement</h3>
+<!-- Card 6: Agreement -->
+<div *ngIf="application.status === 'approved' || application.agreement" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col h-full">
+    <div class="px-5 py-3.5 bg-[#4CAF50]/10 border-b border-[#4CAF50]/20 flex items-center justify-between shrink-0 h-12">
+        <div class="flex items-center gap-2">
+            <i class="fas fa-file-signature text-[#4CAF50] w-4"></i>
+            <h3 class="text-base font-semibold text-[#4CAF50]">Loan Agreement</h3>
+        </div>
+        <span *ngIf="application.agreement"
+              class="px-2.5 py-0.5 rounded-full text-xs font-medium"
+              [ngClass]="{
+                'bg-yellow-100 text-yellow-700': application.agreement.status === 'pending',
+                'bg-green-100 text-green-700': application.agreement.status === 'submitted',
+                'bg-red-100 text-red-700': application.agreement.status === 'expired'
+              }">
+            {{ application.agreement.status | titlecase }}
+        </span>
+    </div>
+    <div class="p-5 flex-1">
+        <ng-container *ngIf="application.agreement; else noAgreement">
+            <!-- Pending -->
+            <div *ngIf="application.agreement.status === 'pending'" class="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-4">
+                <div class="flex items-start gap-3">
+                    <i class="fas fa-clock text-yellow-600 mt-0.5"></i>
+                    <div>
+                        <p class="text-sm font-semibold text-yellow-800">Awaiting Customer Signature</p>
+                        <p class="text-xs text-yellow-700 mt-1">
+                            Agreement sent on {{ formatDate(application.agreement.agreement_sent_at) }}.
+                            Expires: <strong>{{ formatDate(application.agreement.agreement_token_expires_at) }}</strong>
+                        </p>
                     </div>
-                    <span *ngIf="application.agreement"
-                          class="px-2.5 py-0.5 rounded-full text-xs font-medium"
-                          [ngClass]="{
-                            'bg-yellow-100 text-yellow-700': application.agreement.status === 'pending',
-                            'bg-green-100 text-green-700': application.agreement.status === 'submitted',
-                            'bg-red-100 text-red-700': application.agreement.status === 'expired'
-                          }">
-                        {{ application.agreement.status | titlecase }}
-                    </span>
-                </div>
-                <div class="p-5 flex-1">
-                    <ng-container *ngIf="application.agreement; else noAgreement">
-                        <!-- Pending -->
-                        <div *ngIf="application.agreement.status === 'pending'" class="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-4">
-                            <div class="flex items-start gap-3">
-                                <i class="fas fa-clock text-yellow-600 mt-0.5"></i>
-                                <div>
-                                    <p class="text-sm font-semibold text-yellow-800">Awaiting Customer Signature</p>
-                                    <p class="text-xs text-yellow-700 mt-1">
-                                        Agreement sent on {{ formatDate(application.agreement.agreement_sent_at) }}.
-                                        Expires: <strong>{{ formatDate(application.agreement.agreement_token_expires_at) }}</strong>
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Expired -->
-                        <div *ngIf="application.agreement.status === 'expired'" class="bg-red-50 border border-red-200 rounded-xl p-4 mb-4">
-                            <div class="flex items-start gap-3">
-                                <i class="fas fa-times-circle text-red-500 mt-0.5"></i>
-                                <div>
-                                    <p class="text-sm font-semibold text-red-800">Agreement Expired</p>
-                                    <p class="text-xs text-red-700 mt-1">Customer did not submit the signed agreement within 7 days. Loan was automatically rejected.</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Submitted -->
-                        <div *ngIf="application.agreement.status === 'submitted'" class="bg-green-50 border border-green-200 rounded-xl p-4 mb-4">
-                            <div class="flex items-start gap-3">
-                                <i class="fas fa-check-circle text-green-600 mt-0.5"></i>
-                                <div>
-                                    <p class="text-sm font-semibold text-green-800">✅ Signed Agreement Received</p>
-                                    <p class="text-xs text-green-700 mt-1">
-                                        Submitted on {{ formatDate(application.agreement.signed_submitted_at) }}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- File info + download -->
-                        <div *ngIf="application.agreement.signed_file_path" class="mt-4">
-                            <div class="flex flex-col gap-3">
-                                <div class="flex justify-between items-center gap-2">
-                                    <span class="text-xs font-bold text-gray-900 uppercase tracking-wider">File Name</span>
-                                    <span class="text-sm font-normal text-gray-800 text-right truncate max-w-[150px]">{{ application.agreement.signed_file_original_name }}</span>
-                                </div>
-                                <div class="flex justify-end gap-2 mt-2">
-                                    <a *ngIf="application.agreement.signed_file_url"
-                                       [href]="application.agreement.signed_file_url"
-                                       target="_blank"
-                                       class="px-3 py-1.5 text-xs font-medium text-blue-700 bg-blue-50 rounded-lg hover:bg-blue-100 transition flex items-center gap-1">
-                                        <i class="fas fa-eye"></i> View
-                                    </a>
-                                    <a *ngIf="application.agreement.signed_file_url"
-                                       [href]="application.agreement.signed_file_url"
-                                       download
-                                       class="px-3 py-1.5 text-xs font-medium text-green-700 bg-green-50 rounded-lg hover:bg-green-100 transition flex items-center gap-1">
-                                        <i class="fas fa-download"></i> Download
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </ng-container>
-                    <ng-template #noAgreement>
-                        <div class="text-center py-8 flex flex-col items-center justify-center h-full">
-                            <i class="fas fa-file-signature text-gray-300 text-2xl mb-2"></i>
-                            <p class="text-sm text-gray-400">Agreement will be generated when loan is approved</p>
-                        </div>
-                    </ng-template>
                 </div>
             </div>
+
+            <!-- Expired -->
+            <div *ngIf="application.agreement.status === 'expired'" class="bg-red-50 border border-red-200 rounded-xl p-4 mb-4">
+                <div class="flex items-start gap-3">
+                    <i class="fas fa-times-circle text-red-500 mt-0.5"></i>
+                    <div>
+                        <p class="text-sm font-semibold text-red-800">Agreement Expired</p>
+                        <p class="text-xs text-red-700 mt-1">Customer did not submit the signed agreement within 7 days. Loan was automatically rejected.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submitted -->
+            <div *ngIf="application.agreement.status === 'submitted'" class="bg-green-50 border border-green-200 rounded-xl p-4 mb-4">
+                <div class="flex items-start gap-3">
+                    <i class="fas fa-check-circle text-green-600 mt-0.5"></i>
+                    <div>
+                        <p class="text-sm font-semibold text-green-800">✅ Signed Agreement Received</p>
+                        <p class="text-xs text-green-700 mt-1">
+                            Submitted on {{ formatDate(application.agreement.signed_submitted_at) }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- File info + download -->
+            <div *ngIf="application.agreement.signed_file_path" class="mt-4">
+                <div class="flex flex-col gap-3">
+                    <div class="flex justify-between items-center gap-2">
+                        <span class="text-xs font-bold text-gray-900 uppercase tracking-wider">File Name</span>
+                        <span class="text-sm font-normal text-gray-800 text-right truncate max-w-[150px]">
+                            {{ application.agreement.signed_file_original_name || 'agreement.pdf' }}
+                        </span>
+                    </div>
+                    <div class="flex justify-end gap-2 mt-2">
+                        <!-- View Button -->
+                        <a *ngIf="application.agreement.signed_file_url"
+                           [href]="application.agreement.signed_file_url"
+                           target="_blank"
+                           class="px-3 py-1.5 text-xs font-medium text-blue-700 bg-blue-50 rounded-lg hover:bg-blue-100 transition flex items-center gap-1">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                        <!-- Download Button - Calls component method -->
+                        <button *ngIf="application.agreement.signed_file_url"
+                                (click)="downloadAgreement()"
+                                [disabled]="downloadingFile"
+                                class="px-3 py-1.5 text-xs font-medium text-green-700 bg-green-50 rounded-lg hover:bg-green-100 transition flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fas fa-spinner fa-spin" *ngIf="downloadingFile"></i>
+                            <i class="fas fa-download" *ngIf="!downloadingFile"></i>
+                            {{ downloadingFile ? 'Downloading...' : 'Download' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </ng-container>
+        <ng-template #noAgreement>
+            <div class="text-center py-8 flex flex-col items-center justify-center h-full">
+                <i class="fas fa-file-signature text-gray-300 text-2xl mb-2"></i>
+                <p class="text-sm text-gray-400">Agreement will be generated when loan is approved</p>
+            </div>
+        </ng-template>
+    </div>
+</div>
 
         </div>
         <!-- End Grid -->

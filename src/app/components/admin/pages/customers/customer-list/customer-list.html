@@ -21,14 +21,14 @@
                 </button>
 
                 <!-- Add New Customer button -->
-                <a
+                <!-- <a
                     routerLink="/admin/customers/add"
                     class="px-4 py-2.5 text-white rounded-lg transition-all duration-200 flex items-center justify-center space-x-2 text-sm font-medium hover:opacity-80"
                     style="background-color: #4CAF50;"
                 >
                     <i class="fas fa-user-plus"></i>
                     <span>Add New Customer</span>
-                </a>
+                </a> -->
             </div>
         </div>
     </div>
@@ -191,14 +191,14 @@
                             >
                                 <i class="fas fa-eye mr-1"></i> View
                             </a>
-                            <a
+                            <!-- <a
                                 [routerLink]="['/admin/customers/edit', customer.id]"
                                 class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 hover:opacity-80"
                                 style="background-color: #3EE5CF; color: #007B77;"
                             >
                                 <i class="fas fa-edit mr-1"></i> Edit
-                            </a>
-                            <button
+                            </a> -->
+                            <!-- <button
                                 (click)="confirmDelete(customer.id!)"
                                 [disabled]="deleting === customer.id"
                                 class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-80"
@@ -206,7 +206,7 @@
                             >
                                 <i class="fas mr-1" [ngClass]="deleting === customer.id ? 'fa-spinner fa-spin' : 'fa-trash'"></i>
                                 {{ deleting === customer.id ? 'Deleting...' : 'Delete' }}
-                            </button>
+                            </button> -->
                         </div>
                     </div>
                 </div>
@@ -258,14 +258,14 @@
                                     >
                                         <i class="fas fa-eye mr-1"></i> View
                                     </a>
-                                    <a
+                                    <!-- <a
                                         [routerLink]="['/admin/customers/edit', customer.id]"
                                         class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 hover:opacity-80"
                                         style="background-color: #3EE5CF; color: #007B77;"
                                     >
                                         <i class="fas fa-edit mr-1"></i> Edit
-                                    </a>
-                                    <button
+                                    </a> -->
+                                    <!-- <button
                                         (click)="confirmDelete(customer.id!)"
                                         [disabled]="deleting === customer.id"
                                         class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-80"
@@ -273,7 +273,7 @@
                                     >
                                         <i class="fas mr-1" [ngClass]="deleting === customer.id ? 'fa-spinner fa-spin' : 'fa-trash'"></i>
                                         {{ deleting === customer.id ? 'Deleting...' : 'Delete' }}
-                                    </button>
+                                    </button> -->
                                 </div>
                             </td>
                         </tr>

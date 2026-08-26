@@ -15,20 +15,26 @@
                     <i class="fas fa-arrow-left"></i>
                     <span>Back to List</span>
                 </a>
-                <a *ngIf="customer"
+                <a routerLink="/admin/loan-applications"
+                   class="px-4 py-2.5 text-white rounded-lg transition-all duration-200 flex items-center space-x-2 text-sm font-medium hover:opacity-80"
+                   style="background-color: #20242a;">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Back to Applications</span>
+                </a>
+                <!-- <a *ngIf="customer"
                    [routerLink]="['/admin/customers/edit', customer.id]"
                    class="px-4 py-2.5 text-white rounded-lg transition-all duration-200 flex items-center space-x-2 text-sm font-medium hover:opacity-80"
                    style="background-color: #F97316;">
                     <i class="fas fa-edit"></i>
                     <span>Edit</span>
-                </a>
-                <button *ngIf="customer"
+                </a> -->
+                <!-- <button *ngIf="customer"
                         (click)="openDeleteModal()"
                         class="px-4 py-2.5 text-white rounded-lg transition-all duration-200 flex items-center space-x-2 text-sm font-medium hover:opacity-80"
                         style="background-color: #DC3545;">
                     <i class="fas fa-trash"></i>
                     <span>Delete</span>
-                </button>
+                </button> -->
             </div>
         </div>
     </div>

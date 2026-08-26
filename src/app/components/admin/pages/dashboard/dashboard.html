@@ -212,7 +212,7 @@
     </div>
 
     <!-- Blacklisted Customers -->
-    <div class="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-md transition-shadow duration-200">
+    <!-- <div class="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-md transition-shadow duration-200">
       <div class="flex items-center justify-between mb-3">
         <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-red-50">
           <i class="fas fa-user-slash text-red-500"></i>
@@ -231,7 +231,7 @@
           View all <i class="fas fa-arrow-right ml-1 text-[10px]"></i>
         </a>
       </div>
-    </div>
+    </div> -->
 
   </div>
 
@@ -243,11 +243,11 @@
       <h3 class="text-base font-bold text-gray-900 mb-4">Application Pipeline</h3>
       <div class="space-y-4">
         @for (item of [
-          { label: 'Disbursed',    count: stats.disbursed_loans,     total: stats.total_applications, color: '#4CAF50', bg: '#E8F5E9' },
+        
           { label: 'Approved',     count: stats.approved_loans,      total: stats.total_applications, color: '#2196F3', bg: '#E3F2FD' },
           { label: 'Under Review', count: stats.pending_applications, total: stats.total_applications, color: '#FF9800', bg: '#FFF3E0' },
           { label: 'Rejected',     count: stats.rejected_loans,      total: stats.total_applications, color: '#F44336', bg: '#FFEBEE' },
-          { label: 'Closed',       count: stats.closed_loans,        total: stats.total_applications, color: '#9E9E9E', bg: '#F5F5F5' }
+         
         ]; track item.label) {
           <div>
             <div class="flex items-center justify-between mb-1.5">
@@ -373,18 +373,7 @@
           </div>
           <span class="font-bold text-gray-900">{{ stats.active_customers }}</span>
         </div>
-        <div class="flex items-center justify-between p-3 rounded-lg bg-red-50">
-          <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-lg flex items-center justify-center bg-red-100">
-              <i class="fas fa-ban text-red-500"></i>
-            </div>
-            <div>
-              <span class="text-sm font-medium text-gray-700">Blacklisted</span>
-              <p class="text-xs text-gray-400">Restricted access</p>
-            </div>
-          </div>
-          <span class="font-bold text-red-600">{{ stats.blacklisted }}</span>
-        </div>
+       
       </div>
     </div>
 
@@ -393,11 +382,11 @@
       <h3 class="text-base font-bold text-gray-900 mb-4">Loan Status Summary</h3>
       <div class="space-y-2">
         @for (item of [
-          { label: 'Disbursed',    value: stats.disbursed_loans,     cls: 'bg-green-50 text-green-700',  dot: '#4CAF50' },
+         
           { label: 'Approved',     value: stats.approved_loans,      cls: 'bg-blue-50 text-blue-700',    dot: '#2196F3' },
           { label: 'Under Review', value: stats.pending_applications, cls: 'bg-amber-50 text-amber-700',  dot: '#FF9800' },
           { label: 'Rejected',     value: stats.rejected_loans,      cls: 'bg-red-50 text-red-700',      dot: '#F44336' },
-          { label: 'Closed',       value: stats.closed_loans,        cls: 'bg-gray-50 text-gray-700',    dot: '#9E9E9E' }
+         
         ]; track item.label) {
           <div class="flex items-center justify-between py-2.5 border-b border-gray-50 last:border-0">
             <div class="flex items-center gap-2">

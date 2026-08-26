@@ -13,7 +13,6 @@
     background-color: rgba(255,255,255,0.15);
     border-radius: 9999px;
   }
-  /* Remove default disclosure arrow on <details><summary> */
   .no-marker::-webkit-details-marker { display: none; }
   .no-marker { list-style: none; }
 </style>
@@ -27,9 +26,7 @@
 
 <div class="flex h-screen bg-[#f5f7fa] overflow-hidden">
 
-  <!-- ============================================================
-       SIDEBAR
-  ============================================================ -->
+  <!-- SIDEBAR -->
   <aside
     [class.translate-x-0]="sidebarOpen"
     [class.-translate-x-full]="!sidebarOpen"
@@ -72,237 +69,278 @@
     <!-- Navigation -->
     <nav class="flex-1 overflow-y-auto py-2 px-2 space-y-1 sidebar-nav-scroll">
 
-      <!-- =========================================================
-           1. DASHBOARD (flat, top priority)
-      ========================================================== -->
-      <a routerLink="/admin/dashboard" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Dashboard"
-         [ngClass]="sidebarCollapsed
-           ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-           : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-         class="flex items-center text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-        <i class="fas fa-chart-pie text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-        <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Dashboard</span>
-      </a>
+      <!-- 🟢 PERMISSIONS LOADER -->
+      <div *ngIf="isLoadingPermissions" class="flex flex-col items-center justify-center py-10 space-y-3">
+        <div class="w-6 h-6 border-2 border-white/20 border-t-[#4CAF50] rounded-full animate-spin"></div>
+        <span *ngIf="!sidebarCollapsed" class="text-xs text-white/50 animate-pulse">Loading menu...</span>
+      </div>
 
-      <!-- =========================================================
-           2. LOAN APPLICATIONS (submenu — Applications, Loan Products, Loan Inquiries)
-      ========================================================== -->
-      <ng-container *ngIf="!sidebarCollapsed; else loansCollapsed">
-        <details class="group no-marker" open>
-          <summary class="no-marker flex items-center justify-between gap-3 px-3 py-2.5 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent cursor-pointer">
-            <span class="flex items-center gap-3">
-              <i class="fas fa-hand-holding-usd text-sm w-4 text-center flex-shrink-0"></i>
-              <span class="text-sm">Loan Applications</span>
-            </span>
-            <i class="fas fa-chevron-right text-[10px] text-white/30 transition-transform duration-200 group-open:rotate-90"></i>
-          </summary>
+      <!-- MAIN MENU (LOADER HETNE PAR DIKHEGA) -->
+      <ng-container *ngIf="!isLoadingPermissions">
 
-          <div class="pl-6 mt-1 space-y-1">
-            <a routerLink="/admin/loan-applications" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Applications"
-               class="flex flex-row items-center gap-3 px-3 py-2 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-              <i class="fas fa-file-alt text-sm w-4 text-center flex-shrink-0"></i>
-              <span class="text-sm">Applications</span>
-            </a>
+        <!-- 1. DASHBOARD -->
+        <a 
+          *ngIf="hasPermission('view_dashboard')" 
+          routerLink="/admin/dashboard" 
+          routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" 
+          title="Dashboard"
+          [ngClass]="sidebarCollapsed
+            ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
+            : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
+          class="flex items-center text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+          <i class="fas fa-chart-pie text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
+          <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Dashboard</span>
+        </a>
 
-            <a routerLink="/admin/loan-products/list" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Loan Products"
-               class="flex flex-row items-center gap-3 px-3 py-2 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-              <i class="fas fa-box-open text-sm w-4 text-center flex-shrink-0"></i>
-              <span class="text-sm">Loan Products</span>
-            </a>
+        <!-- 2. LOAN APPLICATIONS -->
+        <ng-container *ngIf="!sidebarCollapsed && (hasPermission('view_loan_applications') || hasPermission('view_loan_products') || hasPermission('view_loan_inquiries')); else loansCollapsed">
+          <details class="group no-marker" open>
+            <summary class="no-marker flex items-center justify-between gap-3 px-3 py-2.5 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent cursor-pointer">
+              <span class="flex items-center gap-3">
+                <i class="fas fa-hand-holding-usd text-sm w-4 text-center flex-shrink-0"></i>
+                <span class="text-sm">Loan Applications</span>
+              </span>
+              <i class="fas fa-chevron-right text-[10px] text-white/30 transition-transform duration-200 group-open:rotate-90"></i>
+            </summary>
 
-            <a routerLink="/admin/loan-inquiries" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Loan Inquiries"
-               class="flex flex-row items-center gap-3 px-3 py-2 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-              <i class="fas fa-inbox text-sm w-4 text-center flex-shrink-0"></i>
-              <span class="text-sm">Loan Inquiries</span>
-            </a>
-          </div>
-        </details>
+            <div class="pl-6 mt-1 space-y-1">
+              <a 
+                *ngIf="hasPermission('view_loan_applications')" 
+                routerLink="/admin/loan-applications" 
+                routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" 
+                title="Applications"
+                class="flex flex-row items-center gap-3 px-3 py-2 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+                <i class="fas fa-file-alt text-sm w-4 text-center flex-shrink-0"></i>
+                <span class="text-sm">Applications</span>
+              </a>
+
+              <a 
+                *ngIf="hasPermission('view_loan_products')" 
+                routerLink="/admin/loan-products/list" 
+                routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" 
+                title="Loan Products"
+                class="flex flex-row items-center gap-3 px-3 py-2 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+                <i class="fas fa-box-open text-sm w-4 text-center flex-shrink-0"></i>
+                <span class="text-sm">Loan Products</span>
+              </a>
+
+              <a 
+                *ngIf="hasPermission('view_loan_inquiries')" 
+                routerLink="/admin/loan-inquiries" 
+                routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" 
+                title="Loan Inquiries"
+                class="flex flex-row items-center gap-3 px-3 py-2 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+                <i class="fas fa-inbox text-sm w-4 text-center flex-shrink-0"></i>
+                <span class="text-sm">Loan Inquiries</span>
+              </a>
+            </div>
+          </details>
+        </ng-container>
+
+        <ng-template #loansCollapsed>
+          <a 
+            *ngIf="hasPermission('view_loan_applications')" 
+            routerLink="/admin/loan-applications" 
+            routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" 
+            title="Applications"
+            class="flex flex-col items-center gap-1 py-3 px-1 rounded-lg mx-1 text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+            <i class="fas fa-file-alt text-base text-center flex-shrink-0"></i>
+            <span class="text-[10px] leading-tight">Applications</span>
+          </a>
+          <a 
+            *ngIf="hasPermission('view_loan_products')" 
+            routerLink="/admin/loan-products/list" 
+            routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" 
+            title="Loan Products"
+            class="flex flex-col items-center gap-1 py-3 px-1 rounded-lg mx-1 text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+            <i class="fas fa-box-open text-base text-center flex-shrink-0"></i>
+            <span class="text-[10px] leading-tight text-center">Loan Products</span>
+          </a>
+          <a 
+            *ngIf="hasPermission('view_loan_inquiries')" 
+            routerLink="/admin/loan-inquiries" 
+            routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" 
+            title="Loan Inquiries"
+            class="flex flex-col items-center gap-1 py-3 px-1 rounded-lg mx-1 text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+            <i class="fas fa-inbox text-base text-center flex-shrink-0"></i>
+            <span class="text-[10px] leading-tight text-center">Loan Inquiries</span>
+          </a>
+        </ng-template>
+
+        <!-- 3. CUSTOMERS -->
+        <a 
+          *ngIf="hasPermission('view_customers')" 
+          routerLink="/admin/customers/list" 
+          routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" 
+          title="Customers"
+          [ngClass]="sidebarCollapsed
+            ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
+            : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
+          class="flex items-center text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+          <i class="fas fa-users text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
+          <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Customers</span>
+        </a>
+
+        <!-- 4. STAFF -->
+        <a 
+          *ngIf="hasPermission('view_staff')" 
+          routerLink="/admin/staff" 
+          routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" 
+          title="Staff"
+          [ngClass]="sidebarCollapsed
+            ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
+            : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
+          class="flex items-center text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+          <i class="fas fa-user-tie text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
+          <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Staff</span>
+        </a>
+
+        <!-- 6. USERS -->
+        <a 
+          *ngIf="hasPermission('view_users')" 
+          routerLink="/admin/users" 
+          routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" 
+          title="Users"
+          [ngClass]="sidebarCollapsed
+            ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
+            : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
+          class="flex items-center text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+          <i class="fas fa-user-gear text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
+          <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Users</span>
+        </a>
+
+        <!-- 7. ROLES -->
+        <a 
+          *ngIf="hasPermission('view_roles')" 
+          routerLink="/admin/roles" 
+          routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" 
+          title="Roles"
+          [ngClass]="sidebarCollapsed
+            ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
+            : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
+          class="flex items-center text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+          <i class="fas fa-user-shield text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
+          <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Roles</span>
+        </a>
+
+        <!-- 7b. PERMISSIONS -->
+        <a 
+          *ngIf="hasPermission('view_permissions')" 
+          routerLink="/admin/permissions" 
+          routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" 
+          title="Permissions"
+          [ngClass]="sidebarCollapsed
+            ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
+            : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
+          class="flex items-center text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+          <i class="fas fa-key text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
+          <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Permissions</span>
+        </a>
+
+        <!-- 8. BANKS -->
+        <a 
+          *ngIf="hasPermission('view_banks')" 
+          routerLink="/admin/banks" 
+          routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" 
+          title="Banks"
+          [ngClass]="sidebarCollapsed
+            ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
+            : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
+          class="flex items-center text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+          <i class="fas fa-university text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
+          <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Banks</span>
+        </a>
+
+        <!-- 9. AGREEMENTS -->
+        <a 
+          *ngIf="hasPermission('view_agreements')" 
+          routerLink="/admin/agreements" 
+          routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" 
+          title="Agreements"
+          [ngClass]="sidebarCollapsed
+            ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
+            : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
+          class="flex items-center text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+          <i class="fas fa-file-contract text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
+          <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Agreements</span>
+        </a>
+
+        <!-- 10. CONFIGURATION -->
+        <ng-container *ngIf="!sidebarCollapsed && (hasPermission('view_faqs') || hasPermission('view_contacts') || hasPermission('view_policies')); else configCollapsed">
+          <details class="group no-marker">
+            <summary class="no-marker flex items-center justify-between gap-3 px-3 py-2.5 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent cursor-pointer">
+              <span class="flex items-center gap-3">
+                <i class="fas fa-file-lines text-sm w-4 text-center flex-shrink-0"></i>
+                <span class="text-sm">Configuration</span>
+              </span>
+              <i class="fas fa-chevron-right text-[10px] text-white/30 transition-transform duration-200 group-open:rotate-90"></i>
+            </summary>
+
+            <div class="pl-6 mt-1 space-y-1">
+              <a 
+                *ngIf="hasPermission('view_faqs')" 
+                routerLink="/admin/faqs" 
+                routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" 
+                title="FAQs"
+                class="flex flex-row items-center gap-3 px-3 py-2 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+                <i class="fas fa-circle-question text-sm w-4 text-center flex-shrink-0"></i>
+                <span class="text-sm">FAQs</span>
+              </a>
+
+              <a 
+                *ngIf="hasPermission('view_contacts')" 
+                routerLink="/admin/contacts" 
+                routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" 
+                title="Contact"
+                class="flex flex-row items-center gap-3 px-3 py-2 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+                <i class="fas fa-envelope text-sm w-4 text-center flex-shrink-0"></i>
+                <span class="text-sm">Contact</span>
+              </a>
+
+              <a 
+                *ngIf="hasPermission('view_policies')" 
+                routerLink="/admin/policies" 
+                routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" 
+                title="Policies"
+                class="flex flex-row items-center gap-3 px-3 py-2 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+                <i class="fas fa-file-lines text-sm w-4 text-center flex-shrink-0"></i>
+                <span class="text-sm">Policies</span>
+              </a>
+            </div>
+          </details>
+        </ng-container>
+
+        <ng-template #configCollapsed>
+          <a 
+            *ngIf="hasPermission('view_faqs')" 
+            routerLink="/admin/faqs" 
+            routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" 
+            title="FAQs"
+            class="flex flex-col items-center gap-1 py-3 px-1 rounded-lg mx-1 text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+            <i class="fas fa-circle-question text-base text-center flex-shrink-0"></i>
+            <span class="text-[10px] leading-tight">FAQs</span>
+          </a>
+          <a 
+            *ngIf="hasPermission('view_contacts')" 
+            routerLink="/admin/contacts" 
+            routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" 
+            title="Contact"
+            class="flex flex-col items-center gap-1 py-3 px-1 rounded-lg mx-1 text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+            <i class="fas fa-envelope text-base text-center flex-shrink-0"></i>
+            <span class="text-[10px] leading-tight">Contact</span>
+          </a>
+          <a 
+            *ngIf="hasPermission('view_policies')" 
+            routerLink="/admin/policies" 
+            routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" 
+            title="Policies"
+            class="flex flex-col items-center gap-1 py-3 px-1 rounded-lg mx-1 text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
+            <i class="fas fa-file-lines text-base text-center flex-shrink-0"></i>
+            <span class="text-[10px] leading-tight">Policies</span>
+          </a>
+        </ng-template>
+
       </ng-container>
-
-      <ng-template #loansCollapsed>
-        <a routerLink="/admin/loan-applications" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Applications"
-           class="flex flex-col items-center gap-1 py-3 px-1 rounded-lg mx-1 text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-          <i class="fas fa-file-alt text-base text-center flex-shrink-0"></i>
-          <span class="text-[10px] leading-tight">Applications</span>
-        </a>
-        <a routerLink="/admin/loan-products/list" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Loan Products"
-           class="flex flex-col items-center gap-1 py-3 px-1 rounded-lg mx-1 text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-          <i class="fas fa-box-open text-base text-center flex-shrink-0"></i>
-          <span class="text-[10px] leading-tight text-center">Loan Products</span>
-        </a>
-        <a routerLink="/admin/loan-inquiries" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Loan Inquiries"
-           class="flex flex-col items-center gap-1 py-3 px-1 rounded-lg mx-1 text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-          <i class="fas fa-inbox text-base text-center flex-shrink-0"></i>
-          <span class="text-[10px] leading-tight text-center">Loan Inquiries</span>
-        </a>
-      </ng-template>
-
-      <!-- =========================================================
-           3. CUSTOMERS (flat)
-      ========================================================== -->
-      <a routerLink="/admin/customers/list" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Customers"
-         [ngClass]="sidebarCollapsed
-           ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-           : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-         class="flex items-center text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-        <i class="fas fa-users text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-        <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Customers</span>
-      </a>
-
-      <!-- =========================================================
-           4. STAFF (flat)
-      ========================================================== -->
-      <a routerLink="/admin/staff" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Staff"
-         [ngClass]="sidebarCollapsed
-           ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-           : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-         class="flex items-center text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-        <i class="fas fa-user-tie text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-        <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Staff</span>
-      </a>
-
-      <!-- =========================================================
-           5. COLLATERALS (submenu — Collateral Types, Collaterals)
-      ========================================================== -->
-      <ng-container *ngIf="!sidebarCollapsed; else collateralCollapsed">
-        <details class="group no-marker">
-          <summary class="no-marker flex items-center justify-between gap-3 px-3 py-2.5 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent cursor-pointer">
-            <span class="flex items-center gap-3">
-              <i class="fas fa-warehouse text-sm w-4 text-center flex-shrink-0"></i>
-              <span class="text-sm">Collaterals</span>
-            </span>
-            <i class="fas fa-chevron-right text-[10px] text-white/30 transition-transform duration-200 group-open:rotate-90"></i>
-          </summary>
-
-          <div class="pl-6 mt-1 space-y-1">
-            <a routerLink="/admin/collateral-types" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Collateral Types"
-               class="flex flex-row items-center gap-3 px-3 py-2 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-              <i class="fas fa-tags text-sm w-4 text-center flex-shrink-0"></i>
-              <span class="text-sm">Collateral Types</span>
-            </a>
-
-            <a routerLink="/admin/collaterals" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Collaterals"
-               class="flex flex-row items-center gap-3 px-3 py-2 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-              <i class="fas fa-warehouse text-sm w-4 text-center flex-shrink-0"></i>
-              <span class="text-sm">Collaterals</span>
-            </a>
-          </div>
-        </details>
-      </ng-container>
-
-      <ng-template #collateralCollapsed>
-        <a routerLink="/admin/collateral-types" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Collateral Types"
-           class="flex flex-col items-center gap-1 py-3 px-1 rounded-lg mx-1 text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-          <i class="fas fa-tags text-base text-center flex-shrink-0"></i>
-          <span class="text-[10px] leading-tight text-center">Collateral Types</span>
-        </a>
-        <a routerLink="/admin/collaterals" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Collaterals"
-           class="flex flex-col items-center gap-1 py-3 px-1 rounded-lg mx-1 text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-          <i class="fas fa-warehouse text-base text-center flex-shrink-0"></i>
-          <span class="text-[10px] leading-tight">Collaterals</span>
-        </a>
-      </ng-template>
-
-      <!-- =========================================================
-           6. USERS (flat)
-      ========================================================== -->
-      <a routerLink="/admin/users" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Users"
-         [ngClass]="sidebarCollapsed
-           ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-           : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-         class="flex items-center text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-        <i class="fas fa-user-gear text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-        <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Users</span>
-      </a>
-
-      <!-- =========================================================
-           7. ROLES (flat)
-      ========================================================== -->
-      <a routerLink="/admin/roles" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Roles"
-         [ngClass]="sidebarCollapsed
-           ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-           : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-         class="flex items-center text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-        <i class="fas fa-user-shield text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-        <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Roles</span>
-      </a>
-
-      <!-- =========================================================
-           8. BANKS (flat)
-      ========================================================== -->
-      <a routerLink="/admin/banks" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Banks"
-         [ngClass]="sidebarCollapsed
-           ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-           : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-         class="flex items-center text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-        <i class="fas fa-university text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-        <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Banks</span>
-      </a>
-
-      <!-- =========================================================
-           9. AGREEMENTS (flat)
-      ========================================================== -->
-      <a routerLink="/admin/agreements" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Agreements"
-         [ngClass]="sidebarCollapsed
-           ? 'flex-col gap-1 py-3 px-1 rounded-lg mx-1'
-           : 'flex-row gap-3 px-3 py-2.5 rounded-r justify-start'"
-         class="flex items-center text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-        <i class="fas fa-file-contract text-center flex-shrink-0" [ngClass]="sidebarCollapsed ? 'text-base' : 'text-sm w-4'"></i>
-        <span [ngClass]="sidebarCollapsed ? 'text-[10px] leading-tight' : 'text-sm'">Agreements</span>
-      </a>
-
-      <!-- =========================================================
-           10. CONFIGURATION (submenu — FAQs, Contact, Policies)
-      ========================================================== -->
-      <ng-container *ngIf="!sidebarCollapsed; else configCollapsed">
-        <details class="group no-marker">
-          <summary class="no-marker flex items-center justify-between gap-3 px-3 py-2.5 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent cursor-pointer">
-            <span class="flex items-center gap-3">
-              <i class="fas fa-file-lines text-sm w-4 text-center flex-shrink-0"></i>
-              <span class="text-sm">Configuration</span>
-            </span>
-            <i class="fas fa-chevron-right text-[10px] text-white/30 transition-transform duration-200 group-open:rotate-90"></i>
-          </summary>
-
-          <div class="pl-6 mt-1 space-y-1">
-            <a routerLink="/admin/faqs" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="FAQs"
-               class="flex flex-row items-center gap-3 px-3 py-2 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-              <i class="fas fa-circle-question text-sm w-4 text-center flex-shrink-0"></i>
-              <span class="text-sm">FAQs</span>
-            </a>
-
-            <a routerLink="/admin/contacts" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Contact"
-               class="flex flex-row items-center gap-3 px-3 py-2 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-              <i class="fas fa-envelope text-sm w-4 text-center flex-shrink-0"></i>
-              <span class="text-sm">Contact</span>
-            </a>
-
-            <a routerLink="/admin/policies" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Policies"
-               class="flex flex-row items-center gap-3 px-3 py-2 rounded-r text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-              <i class="fas fa-file-lines text-sm w-4 text-center flex-shrink-0"></i>
-              <span class="text-sm">Policies</span>
-            </a>
-          </div>
-        </details>
-      </ng-container>
-
-      <ng-template #configCollapsed>
-        <a routerLink="/admin/faqs" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="FAQs"
-           class="flex flex-col items-center gap-1 py-3 px-1 rounded-lg mx-1 text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-          <i class="fas fa-circle-question text-base text-center flex-shrink-0"></i>
-          <span class="text-[10px] leading-tight">FAQs</span>
-        </a>
-        <a routerLink="/admin/contacts" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Contact"
-           class="flex flex-col items-center gap-1 py-3 px-1 rounded-lg mx-1 text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-          <i class="fas fa-envelope text-base text-center flex-shrink-0"></i>
-          <span class="text-[10px] leading-tight">Contact</span>
-        </a>
-        <a routerLink="/admin/policies" routerLinkActive="bg-[#4CAF50]/15 text-white border-[#4CAF50]" title="Policies"
-           class="flex flex-col items-center gap-1 py-3 px-1 rounded-lg mx-1 text-sm font-medium text-gray-300 hover:bg-[#4CAF50]/10 hover:text-white transition-all duration-150 border-l-[3px] border-transparent">
-          <i class="fas fa-file-lines text-base text-center flex-shrink-0"></i>
-          <span class="text-[10px] leading-tight">Policies</span>
-        </a>
-      </ng-template>
 
     </nav>
 
@@ -320,15 +358,12 @@
     </div>
   </aside>
 
-  <!-- ============================================================
-       MAIN CONTENT
-  ============================================================ -->
+  <!-- MAIN CONTENT -->
   <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
 
     <!-- Topbar -->
     <header class="flex-shrink-0 bg-white border-b border-gray-200 px-4 lg:px-6 h-16 flex items-center justify-between gap-4">
 
-      <!-- Left -->
       <div class="flex items-center gap-1">
         <button (click)="toggleSidebar()" class="lg:hidden p-2 rounded text-gray-500 hover:bg-gray-100 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -345,7 +380,6 @@
         <span class="text-sm font-semibold text-gray-800 ml-1 mr-2 hidden sm:inline">Admin Console</span>
       </div>
 
-      <!-- Right -->
       <div class="flex items-center gap-2 sm:gap-3 relative">
         <span class="text-sm text-gray-500 hidden md:inline">Welcome, <span class="font-semibold text-gray-700">{{ getFullName() }}</span></span>
 

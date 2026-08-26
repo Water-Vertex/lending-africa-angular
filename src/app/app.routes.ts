@@ -58,9 +58,13 @@ import { AgreementAdd } from './components/admin/pages/agreement/agreement-add/a
 import { AgreementEdit } from './components/admin/pages/agreement/agreement-edit/agreement-edit';
 import { CustomerByStaffEdit } from './components/staff/pages/customer/customer-edit/customer-edit';
 
-// ✅ Naye Components Import Karein
-import { ForgotPassword } from './components/staff/pages/password/forgot-password/forgot-password';
-import { ResetPassword } from './components/staff/pages/password/reset-password/reset-password';
+
+import { StaffForgotPassword } from './components/staff/pages/password/forgot-password/forgot-password';
+
+import { ForgotPassword } from './components/auth/forgot-password/forgot-password';
+import { ResetPassword } from './components/auth/reset-password/reset-password';
+import { StaffResetPassword } from './components/staff/pages/password/reset-password/reset-password';
+import { Permissions } from './components/admin/pages/permissions/permissions/permissions';
 
 export const routes: Routes = [
 
@@ -79,6 +83,8 @@ export const routes: Routes = [
     path: 'logout',
     component: Logout
   },
+  { path: 'forgot-password', component: ForgotPassword },
+{ path: 'reset-password',  component: ResetPassword  },
 
   {
     path: 'admin',
@@ -101,6 +107,8 @@ export const routes: Routes = [
       { path: 'roles', component: RoleList },
       { path: 'roles/add', component: RoleAdd },
       { path: 'roles/edit/:id', component: RoleEdit },
+
+       { path: 'permissions', component: Permissions },
 
       // Users Routes
       { path: 'users', component: UserList },
@@ -200,13 +208,13 @@ export const routes: Routes = [
   // ✅ Staff Forgot Password - Public Route
   { 
     path: 'staff/forgot-password', 
-    component: ForgotPassword 
+    component: StaffForgotPassword 
   },
 
   // ✅ Staff Reset Password - Public Route (token & email query params ke saath)
   { 
     path: 'staff/reset-password', 
-    component: ResetPassword 
+    component: StaffResetPassword
   },
 
   // ============================================================

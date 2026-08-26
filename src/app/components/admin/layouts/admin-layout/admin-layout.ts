@@ -1,8 +1,9 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../../services/auth.service';
 import { User } from '../../../../models/user.model';
+
 @Component({
   selector: 'app-admin-layout',
   standalone: true,
@@ -11,22 +12,50 @@ import { User } from '../../../../models/user.model';
 })
 export class AdminLayout implements OnInit {
   private authService = inject(AuthService);
-  private router      = inject(Router);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+  
   currentUser: User | null = null;
   userInitials = 'A';
-sidebarOpen      = false; // mobile off-canvas open/close
-sidebarCollapsed = true;  // default: compact view (icon + small label)
-userMenuOpen     = false;
+  sidebarOpen = false;
+  sidebarCollapsed = false;
+  userMenuOpen = false;
+  userPermissions: string[] = [];
+  
+  // 🟢 Loader state
+  isLoadingPermissions = true;
+
   ngOnInit(): void {
+    // Current User Load
     this.authService.currentUser$.subscribe(user => {
-      this.currentUser = user;
+      this.currentUser = user || this.authService.getCurrentUser();
       this.setUserInitials();
+      this.cdr.detectChanges();
     });
-    if (!this.currentUser) {
-      this.currentUser = this.authService.getCurrentUser();
-      this.setUserInitials();
+
+    // Load Permissions with Loader control
+    if (this.authService.isLoggedIn()) {
+      this.isLoadingPermissions = true;
+      this.authService.loadUserPermissions().subscribe({
+        next: (perms) => {
+          this.userPermissions = perms;
+          this.isLoadingPermissions = false;
+          this.cdr.detectChanges();
+        },
+        error: () => {
+          this.isLoadingPermissions = false;
+          this.cdr.detectChanges();
+        }
+      });
+    } else {
+      this.isLoadingPermissions = false;
     }
   }
+
+  hasPermission(permissionName: string): boolean {
+    return this.userPermissions.includes(permissionName);
+  }
+
   setUserInitials(): void {
     if (this.currentUser?.first_name) {
       this.userInitials = this.currentUser.first_name.charAt(0).toUpperCase();
@@ -34,40 +63,33 @@ userMenuOpen     = false;
       this.userInitials = this.currentUser.email.charAt(0).toUpperCase();
     }
   }
+
   getFullName(): string {
-    if (this.currentUser?.first_name && this.currentUser?.last_name) {
-      return `${this.currentUser.first_name} ${this.currentUser.last_name}`;
-    }
-    return 'Admin';
+    return this.currentUser?.first_name && this.currentUser?.last_name
+      ? `${this.currentUser.first_name} ${this.currentUser.last_name}`
+      : 'Admin';
   }
+
   getEmail(): string {
     return this.currentUser?.email || '';
   }
-  toggleSidebar(): void {
-    this.sidebarOpen = !this.sidebarOpen;
-  }
-  closeSidebar(): void {
-    this.sidebarOpen = false;
-  }
-  toggleCollapse(): void {
-    this.sidebarCollapsed = !this.sidebarCollapsed;
-  }
-  collapseSidebar(): void {
-    this.sidebarCollapsed = true;
-  }
-  expandSidebar(): void {
-    this.sidebarCollapsed = false;
-  }
-  toggleUserMenu(): void {
-    this.userMenuOpen = !this.userMenuOpen;
-  }
+
+  toggleSidebar(): void { this.sidebarOpen = !this.sidebarOpen; }
+  closeSidebar(): void { this.sidebarOpen = false; }
+  toggleCollapse(): void { this.sidebarCollapsed = !this.sidebarCollapsed; }
+  collapseSidebar(): void { this.sidebarCollapsed = true; }
+  expandSidebar(): void { this.sidebarCollapsed = false; }
+  toggleUserMenu(): void { this.userMenuOpen = !this.userMenuOpen; }
+
   logout(): void {
     this.authService.logout().subscribe({
-      next: () => this.router.navigate(['/admin/login']),
-      error: () => {
-        this.authService.clearAuthData();
-        this.router.navigate(['/admin/login']);
-      }
+      next: () => this.handleLogoutSuccess(),
+      error: () => this.handleLogoutSuccess()
     });
+  }
+
+  private handleLogoutSuccess(): void {
+    this.authService.clearAuthData();
+    this.router.navigate(['/admin/login']);
   }
 }

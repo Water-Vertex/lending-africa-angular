@@ -60,4 +60,13 @@ requestAdditionalInfo(id: number, message: string): Observable<any> {
   return this.http.post(`${this.baseUrl}/${id}/request-additional-info`, { message });
 }
 
+
+// ── Download Agreement ──────────────────────────────────────────────────────
+downloadAgreement(applicationId: number): Observable<any> {
+    return this.http.get(`${this.baseUrl}/${applicationId}/download-agreement`, {
+        responseType: 'blob',
+        observe: 'response',
+    });
+}
+
 }

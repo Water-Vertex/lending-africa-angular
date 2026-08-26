@@ -17,6 +17,7 @@ export class LoanApplicationDetailComponent implements OnInit {
   isLoading    = false;
   error: string | null = null;
   updatingStatus = false;
+  downloadingFile = false;
   applicationId!: number;
 
   // Staff info
@@ -77,6 +78,60 @@ export class LoanApplicationDetailComponent implements OnInit {
         this.isLoading = false;
         this.cdr.detectChanges();
       },
+    });
+  }
+
+  // ── Download Agreement Method ─────────────────────────────────────────────
+  downloadAgreement(): void {
+    if (!this.application || !this.application.id) {
+      alert('No application found');
+      return;
+    }
+
+    if (!this.application.agreement || !this.application.agreement.signed_file_path) {
+      alert('No signed agreement file available to download');
+      return;
+    }
+
+    this.downloadingFile = true;
+    this.cdr.detectChanges();
+
+    this.loanApplicationService.downloadAgreement(this.application.id).subscribe({
+      next: (response: any) => {
+        // Get filename from Content-Disposition header
+        let fileName = 'signed_agreement.pdf';
+        const contentDisposition = response.headers.get('Content-Disposition');
+        if (contentDisposition) {
+          const matches = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/.exec(contentDisposition);
+          if (matches != null && matches[1]) {
+            fileName = matches[1].replace(/['"]/g, '');
+          }
+        }
+
+        // Create blob URL and download
+        const blob = response.body;
+        const blobUrl = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        // Cleanup
+        setTimeout(() => {
+          window.URL.revokeObjectURL(blobUrl);
+        }, 1000);
+
+        this.downloadingFile = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Download failed:', err);
+        alert('Failed to download file. Please try again.');
+        this.downloadingFile = false;
+        this.cdr.detectChanges();
+      }
     });
   }
 

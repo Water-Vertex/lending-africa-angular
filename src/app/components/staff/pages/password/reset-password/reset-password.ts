@@ -27,7 +27,7 @@ function passwordsMatchValidator(control: AbstractControl): ValidationErrors | n
   templateUrl: './reset-password.html',
   styleUrl: './reset-password.css'
 })
-export class ResetPassword implements OnInit {
+export class StaffResetPassword  implements OnInit {
   resetPasswordForm: FormGroup;
 
   isLoading = false;

@@ -6,22 +6,29 @@ import { Router } from '@angular/router';
 import { LoginRequest, User } from '../models/user.model';
 import { environment } from '../../environments/environment';
 import { isPlatformBrowser } from '@angular/common';
+import { PermissionService } from './permission.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
   private adminApiUrl = environment.adminApiUrl;
-  private staffApiUrl = environment.StaffApiUrl;   // ✅ Staff API URL
-  private apiUrl = environment.apiUrl;   
+  private staffApiUrl = environment.StaffApiUrl;
+  private apiUrl = environment.apiUrl;
 
   private currentUserSubject = new BehaviorSubject<User | null>(null);
   currentUser$ = this.currentUserSubject.asObservable();
+  
+  // ✅ Permissions Subject
+  private userPermissionsSubject = new BehaviorSubject<string[]>([]);
+  userPermissions$ = this.userPermissionsSubject.asObservable();
+  
   private isInitialized = false;
 
   constructor(
     private http: HttpClient,
     private router: Router,
+    private permissionService: PermissionService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     this.initialize();
@@ -41,28 +48,30 @@ export class AuthService {
       this.currentUserSubject.next(userData);
     }
   }
+// ========== ADMIN LOGIN ==========
+login(credentials: LoginRequest) {
+  return this.http.post<any>(`${this.adminApiUrl}/login`, credentials).pipe(
+    tap(res => {
+      if (res.success) {
+        this.storeAuth(res.token, res.user);
+        // ✅ Sirf ADMIN ke liye permissions load karein
+        this.loadUserPermissions().subscribe();
+      }
+    })
+  );
+}
 
-  // ========== ADMIN LOGIN ==========
-  login(credentials: LoginRequest) {
-    return this.http.post<any>(`${this.adminApiUrl}/login`, credentials).pipe(
-      tap(res => {
-        if (res.success) {
-          this.storeAuth(res.token, res.user);
-        }
-      })
-    );
-  }
-
-  // ========== STAFF LOGIN ==========
-  staffLogin(credentials: { staff_code: string; password: string }) {
-    return this.http.post<any>(`${this.staffApiUrl}/login`, credentials).pipe(
-      tap(res => {
-        if (res.success) {
-          this.storeAuth(res.token, res.staff);
-        }
-      })
-    );
-  }
+// ========== STAFF LOGIN ==========
+staffLogin(credentials: { staff_code: string; password: string }) {
+  return this.http.post<any>(`${this.staffApiUrl}/login`, credentials).pipe(
+    tap(res => {
+      if (res.success) {
+        this.storeAuth(res.token, res.staff);
+       
+      }
+    })
+  );
+}
 
   // ========== ADMIN LOGOUT ==========
   logout(): Observable<any> {
@@ -114,11 +123,48 @@ export class AuthService {
     );
   }
 
+  // ============================================================
+  // ✅ PERMISSIONS METHODS
+  // ============================================================
+
+  /**
+   * Load current user's permissions from API
+   */
+  loadUserPermissions(): Observable<string[]> {
+    return this.permissionService.getUserPermissions().pipe(
+      tap((permissions) => {
+        this.userPermissionsSubject.next(permissions);
+        if (isPlatformBrowser(this.platformId)) {
+          localStorage.setItem('user_permissions', JSON.stringify(permissions));
+        }
+      })
+    );
+  }
+
+  /**
+   * Check if user has a specific permission
+   */
+  hasPermission(permissionName: string): boolean {
+    const permissions = this.userPermissionsSubject.getValue();
+    return permissions.includes(permissionName);
+  }
+
+  /**
+   * Get current user permissions
+   */
+  getPermissions(): string[] {
+    return this.userPermissionsSubject.getValue();
+  }
+
   // ========== SHARED HELPERS ==========
 
   clearAuthData(): void {
     this.clearStorage();
     this.currentUserSubject.next(null);
+    this.userPermissionsSubject.next([]);
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem('user_permissions');
+    }
   }
 
   isLoggedIn(): boolean {
@@ -163,8 +209,7 @@ export class AuthService {
     }
     try {
       return JSON.parse(userStr);
-    } catch (error) {
-      console.error('Invalid JSON in storage:', error);
+    } catch {
       localStorage.removeItem('user');
       return null;
     }
@@ -175,8 +220,21 @@ export class AuthService {
     const user = this.getUser();
     if (token && user) {
       this.currentUserSubject.next(user);
+      
+      // ✅ Storage se permissions load karein
+      if (isPlatformBrowser(this.platformId)) {
+        const perms = localStorage.getItem('user_permissions');
+        if (perms) {
+          try {
+            this.userPermissionsSubject.next(JSON.parse(perms));
+          } catch {
+            // Silently fail
+          }
+        }
+      }
     } else {
       this.currentUserSubject.next(null);
+      this.userPermissionsSubject.next([]);
     }
   }
 
@@ -188,8 +246,7 @@ export class AuthService {
   }
 
   // ============================================================
-  // ✅ ADMIN FORGOT / RESET PASSWORD 
-  //    (apiUrl se kaam karega - auth/forgot-password)
+  // FORGOT / RESET PASSWORD
   // ============================================================
 
   /**
@@ -211,22 +268,15 @@ export class AuthService {
     return this.http.post(`${this.apiUrl}/auth/reset-password`, data);
   }
 
-  // ============================================================
-  // ✅ STAFF FORGOT / RESET PASSWORD 
-  //    (staffApiUrl se kaam karega - /forgot-password)
-  // ============================================================
-
   /**
-   * Staff Forgot Password - Send reset link to staff email
-   * 👈 staffApiUrl use kar raha hai: environment.StaffApiUrl
+   * Staff Forgot Password
    */
   staffForgotPassword(data: { email: string }): Observable<any> {
     return this.http.post(`${this.staffApiUrl}/forgot-password`, data);
   }
 
   /**
-   * Staff Reset Password - Set new password using token
-   * 👈 staffApiUrl use kar raha hai: environment.StaffApiUrl
+   * Staff Reset Password
    */
   staffResetPassword(data: {
     email: string;
@@ -237,3 +287,5 @@ export class AuthService {
     return this.http.post(`${this.staffApiUrl}/reset-password`, data);
   }
 }
+
+

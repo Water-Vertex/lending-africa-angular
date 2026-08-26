@@ -11,7 +11,7 @@ import { AuthService } from '../../../../../services/auth.service';
   templateUrl: './forgot-password.html',
   styleUrl: './forgot-password.css'
 })
-export class ForgotPassword {
+export class StaffForgotPassword {
   forgotPasswordForm: FormGroup;
 
   isLoading = false;
